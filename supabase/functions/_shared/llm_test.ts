@@ -242,8 +242,8 @@ Deno.test("retries a truncated Anthropic converse response with a larger token b
   assertEquals(result.attempts, 2);
   assertEquals(result.failureReasons, ["max_tokens"]);
   assertEquals(requests, [
-    { model: "claude-sonnet-5-5", maxTokens: 500 },
-    { model: "claude-sonnet-5-5", maxTokens: 2048 },
+    { model: "claude-sonnet-5-5", maxTokens: 2000 },
+    { model: "claude-sonnet-5-5", maxTokens: 8000 },
   ]);
 });
 
