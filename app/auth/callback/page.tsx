@@ -18,24 +18,43 @@ export default function AuthCallback() {
       router.replace("/today");
       return;
     }
-    const code = new URLSearchParams(window.location.search).get("code");
-    if (!code) {
-      setFailed(true);
-      return;
-    }
     let active = true;
     void (async () => {
       try {
-        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-        if (!active) return;
-        if (error || !data.session) {
-          setFailed(true);
-          return;
+        const params = new URLSearchParams(window.location.search);
+        const tokenHash = params.get("token_hash");
+        const otpType = params.get("type") as Parameters<typeof supabase.auth.verifyOtp>[0]["type"] | null;
+        const code = params.get("code");
+        let sessionUserId: string | null = null;
+
+        if (tokenHash && otpType) {
+          const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType });
+          if (error) throw error;
+          sessionUserId = data.session?.user.id ?? null;
+        } else if (code) {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          if (error) throw error;
+          sessionUserId = data.session?.user.id ?? null;
+        } else {
+          const hash = new URLSearchParams(window.location.hash.slice(1));
+          const accessToken = hash.get("access_token");
+          const refreshToken = hash.get("refresh_token");
+          if (accessToken && refreshToken) {
+            const { data, error } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+            if (error) throw error;
+            sessionUserId = data.session?.user.id ?? null;
+          }
         }
+
+        if (!active) return;
+        if (!sessionUserId) throw new Error("Authentication callback did not return a session");
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
           .select("onboarded")
-          .eq("user_id", data.session.user.id)
+          .eq("user_id", sessionUserId)
           .maybeSingle();
         if (!active) return;
         if (profileError) {
