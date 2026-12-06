@@ -54,7 +54,7 @@ const focusBase = {
     {
       q: { zh: "为什么是 J'aime le café，不是 J'aime du café？", en: "Why J'aime le café and not du café?" },
       a: { zh: "aimer、adorer、préférer 说的是“喜欢这一类东西”，用定冠词 le/la/les。吃喝“一些”时才用 du/de la：Je bois du café（我喝点咖啡）。", en: "aimer/adorer/préférer talk about a thing in general, so they take le/la/les. Use du/de la for \"some\": Je bois du café." },
-      keys: ["du", "le", "冠词", "article", "aime"],
+      keys: ["du café", "du ", "aime le", "partitive"],
     },
     {
       q: { zh: "否定句里冠词要变吗？", en: "Does the article change in the negative?" },

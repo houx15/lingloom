@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { GrammarFocus, LangCode, L10n } from "@/lib/types";
+import type { GrammarFocus, GrammarQA, LangCode, L10n } from "@/lib/types";
 import { answerFor } from "@/lib/askai";
 import { useL } from "@/lib/l10n";
 import { Mascot } from "./Mascot";
@@ -38,7 +38,7 @@ export function AskAI({ open, onClose, focus, prefill }: { open: boolean; onClos
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, prefill]);
 
-  const ask = (question: string) => {
+  const ask = (question: string, preset?: GrammarQA) => {
     const clean = question.trim();
     if (!clean || thinking) return;
     const id = nextId.current++;
@@ -46,7 +46,7 @@ export function AskAI({ open, onClose, focus, prefill }: { open: boolean; onClos
     setInput("");
     setThinking(true);
     timer.current = window.setTimeout(() => {
-      const match = answerFor(focus.qa, clean);
+      const match = preset ?? answerFor(focus.qa, clean);
       const fallback: L10n = {
         zh: "原型阶段还没接入模型；正式版会结合当前句子实时回答。可以先试试上面的常见问题。",
         en: "The prototype isn't connected to a model yet. The full version will answer using the current sentence; try one of the suggested questions for now.",
@@ -68,7 +68,7 @@ export function AskAI({ open, onClose, focus, prefill }: { open: boolean; onClos
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {(focus.qa ?? []).map((item, i) => (
-          <button key={`${i}-${item.keys[0]}`} onClick={() => ask(L(item.q))} disabled={thinking} className="min-h-11 rounded-2xl bg-grammar-soft px-3 text-left text-sm text-grammar-ink disabled:opacity-50">
+          <button key={`${i}-${item.keys[0]}`} onClick={() => ask(L(item.q), item)} disabled={thinking} className="min-h-11 rounded-2xl bg-grammar-soft px-3 text-left text-sm text-grammar-ink disabled:opacity-50">
             {L(item.q)}
           </button>
         ))}

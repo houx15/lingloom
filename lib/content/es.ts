@@ -53,7 +53,7 @@ const focusBase = {
     {
       q: { zh: "为什么是 me gusta 不是 yo gusto？", en: "Why me gusta and not yo gusto?" },
       a: { zh: "gustar 的意思更接近“让…喜欢”：东西是主语，人是间接宾语。Me gusta el café＝咖啡让我喜欢。所以动词跟着“东西”变，不跟着“我”变。", en: "gustar works like \"to please\": the thing is the subject and the person is the indirect object. Me gusta el café = coffee pleases me, so the verb agrees with the thing, not with \"me\"." },
-      keys: ["gusto", "gusta", "为什么", "why"],
+      keys: ["gusto", "me gusta", "yo gust", "why"],
     },
     {
       q: { zh: "什么时候用 gustan？", en: "When do I use gustan?" },

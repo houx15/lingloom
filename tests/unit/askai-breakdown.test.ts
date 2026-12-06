@@ -18,6 +18,15 @@ describe("prototype grammar answers", () => {
   it("returns no match when no keys are present", () => {
     expect(answerFor(qa, "天气怎么样")).toBeNull();
   });
+
+  it("matches every prepared question in both UI languages", () => {
+    for (const text of ALL_TEXTS) {
+      for (const item of text.focus.qa ?? []) {
+        expect(answerFor(text.focus.qa, item.q.zh)).toBe(item);
+        expect(answerFor(text.focus.qa, item.q.en)).toBe(item);
+      }
+    }
+  });
 });
 
 describe("sentence breakdown data", () => {
