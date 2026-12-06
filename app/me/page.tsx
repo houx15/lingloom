@@ -14,7 +14,7 @@ import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/components/SyncProvider";
+import { cancelPendingSync, useAuth } from "@/components/SyncProvider";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
 
@@ -27,8 +27,32 @@ export default function Me() {
   const [pulse, setPulse] = useState("");
   const [pulseSent, setPulseSent] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
   const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
+
+  const deleteAccount = async () => {
+    setDeleteError("");
+    if (supabase && email) {
+      setDeleting(true);
+      try {
+        const { error } = await supabase.rpc("delete_my_account");
+        if (error) throw error;
+      } catch {
+        setDeleteError(t("deleteFailed"));
+        setDeleting(false);
+        return;
+      }
+      cancelPendingSync();
+      await supabase.auth.signOut().catch(() => undefined);
+      useApp.getState().reset();
+      router.replace("/onboarding");
+      return;
+    }
+    app.reset();
+    router.replace("/onboarding");
+  };
 
   const exportData = () => {
     const s = useApp.getState();
@@ -170,9 +194,10 @@ export default function Me() {
         {confirmDel && (
           <Card className="mt-2 animate-rise border border-bad">
             <p className="text-sm">{t("deleteConfirm")}</p>
+            {deleteError && <p role="alert" className="mt-2 text-sm text-bad">{deleteError}</p>}
             <div className="mt-3 flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setConfirmDel(false)}>{tc("cancel")}</Button>
-              <button className="min-h-11 flex-1 rounded-2xl bg-bad font-semibold text-surface" onClick={() => { app.reset(); router.replace("/onboarding"); }}>{t("deleteYes")}</button>
+              <button disabled={deleting} className="min-h-11 flex-1 rounded-2xl bg-bad font-semibold text-surface disabled:opacity-60" onClick={() => { void deleteAccount(); }}>{t("deleteYes")}</button>
             </div>
           </Card>
         )}

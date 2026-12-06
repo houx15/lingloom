@@ -6,8 +6,13 @@ import { supabase } from "@/lib/supabase";
 import { useApp } from "@/lib/store";
 
 const AuthContext = createContext<{ email: string | null }>({ email: null });
+let cancelPendingSyncHandle: (() => void) | null = null;
 
 export const useAuth = () => useContext(AuthContext);
+
+export function cancelPendingSync() {
+  cancelPendingSyncHandle?.();
+}
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("sync");
@@ -24,6 +29,16 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     let hideToast: ReturnType<typeof setTimeout> | undefined;
     let previous: SyncState | null = null;
     const pending = new Set<SyncSlice>();
+    const cancelPending = () => {
+      if (debounce) clearTimeout(debounce);
+      debounce = undefined;
+      previous = null;
+      pending.clear();
+      userId.current = null;
+      ready.current = false;
+      generation.current++;
+    };
+    cancelPendingSyncHandle = cancelPending;
 
     const showFailure = () => {
       if (!active) return;
@@ -115,7 +130,8 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
       unsubscribeStore();
       window.removeEventListener(SYNC_ERROR_EVENT, handleErrorEvent);
-      if (debounce) clearTimeout(debounce);
+      cancelPending();
+      if (cancelPendingSyncHandle === cancelPending) cancelPendingSyncHandle = null;
       if (hideToast) clearTimeout(hideToast);
     };
   }, []);

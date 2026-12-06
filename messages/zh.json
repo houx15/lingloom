@@ -495,7 +495,8 @@
     "admin": "管理视图",
     "delete": "删除账号",
     "deleteConfirm": "会删除你的全部数据，包括录音，无法恢复。确定吗？",
-    "deleteYes": "删除"
+    "deleteYes": "删除",
+    "deleteFailed": "删除账号失败，请稍后重试。"
   },
   "library": {
     "where": "文本库",

@@ -495,7 +495,8 @@
     "admin": "Admin view",
     "delete": "Delete account",
     "deleteConfirm": "This deletes all your data, including recordings. It can't be undone. Continue?",
-    "deleteYes": "Delete"
+    "deleteYes": "Delete",
+    "deleteFailed": "Could not delete the account. Please try again."
   },
   "library": {
     "where": "Library",

@@ -338,5 +338,37 @@ rls("Supabase row-level security", () => {
     const roleUpdate = await userA.from("profiles").update({ role: "admin" }).eq("user_id", userAId!).select("*");
     expect(roleUpdate.error).not.toBeNull();
     expect(roleUpdate.error?.message).toContain("role can only be changed");
+
+    const anonDelete = await anon.rpc("delete_my_account");
+    expect(anonDelete.error).not.toBeNull();
+    const deletedUserId = userAId!;
+    const deleteResult = await userA.rpc("delete_my_account");
+    expect(deleteResult.error).toBeNull();
+    const deletedUser = await admin.auth.admin.getUserById(deletedUserId);
+    expect(deletedUser.error).not.toBeNull();
+    expect(deletedUser.data.user).toBeNull();
+    const remainingRows = await Promise.all([
+      admin.from("profiles").select("*").eq("user_id", deletedUserId),
+      admin.from("user_languages").select("*").eq("user_id", deletedUserId),
+      admin.from("theme_progress").select("*").eq("user_id", deletedUserId),
+      admin.from("user_words").select("*").eq("user_id", deletedUserId),
+      admin.from("custom_words").select("*").eq("user_id", deletedUserId),
+      admin.from("user_cards").select("*").eq("user_id", deletedUserId),
+      admin.from("review_logs").select("*").eq("user_id", deletedUserId),
+      admin.from("user_mnemonics").select("*").eq("user_id", deletedUserId),
+      admin.from("texts").select("*").eq("user_id", deletedUserId),
+      admin.from("outputs").select("*").eq("user_id", deletedUserId),
+      admin.from("sessions").select("*").eq("user_id", deletedUserId),
+      admin.from("daily_activity").select("*").eq("user_id", deletedUserId),
+      admin.from("feedback").select("*").eq("user_id", deletedUserId),
+      admin.from("events").select("*").eq("user_id", deletedUserId),
+      admin.from("text_sentences").select("*").eq("text_id", textAId!),
+      admin.from("text_new_word_snapshot").select("*").eq("text_id", textAId!),
+    ]);
+    for (const result of remainingRows) {
+      if (result.error) throw result.error;
+      expect(result.data ?? []).toHaveLength(0);
+    }
+    userAId = undefined;
   });
 });
