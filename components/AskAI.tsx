@@ -2,7 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { GrammarFocus, GrammarQA, LangCode, L10n } from "@/lib/types";
+import type {
+  GrammarFocus,
+  GrammarQA,
+  LangCode,
+  L10n,
+  Sentence,
+} from "@/lib/types";
 import { answerFor } from "@/lib/askai";
 import { askAI, type AiExample } from "@/lib/ai";
 import { useL } from "@/lib/l10n";
@@ -12,7 +18,21 @@ import { Button, Sheet } from "./ui";
 
 type Message = { id: number; from: "user" | "assistant"; text: string; live?: boolean; examples?: AiExample[] };
 
-export function AskAI({ open, onClose, focus, lang, prefill }: { open: boolean; onClose: () => void; focus: GrammarFocus; lang: LangCode; prefill?: string }) {
+export function AskAI({
+  open,
+  onClose,
+  focus,
+  lang,
+  sentences,
+  prefill,
+}: {
+  open: boolean;
+  onClose: () => void;
+  focus: GrammarFocus;
+  lang: LangCode;
+  sentences: Sentence[];
+  prefill?: string;
+}) {
   const t = useTranslations("askai");
   const common = useTranslations("common");
   const L = useL();
@@ -53,7 +73,9 @@ export function AskAI({ open, onClose, focus, lang, prefill }: { open: boolean; 
     setInput("");
     setThinking(true);
 
-    const live = preset ? null : await askAI(lang, uiLang, focus, clean);
+    const live = preset
+      ? null
+      : await askAI(lang, uiLang, focus, clean, sentences);
     if (currentGeneration !== generation.current) return;
     if (live) {
       setMessages((items) => [...items, {

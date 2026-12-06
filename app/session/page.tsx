@@ -245,7 +245,14 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
         <Button block tone="grammar" className="mt-6" onClick={() => setPhase("practice")}>
           {t("practiceN", { n: exercises.length })}
         </Button>
-        <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
+        <AskAI
+          open={askOpen}
+          onClose={() => setAskOpen(false)}
+          focus={text.focus}
+          lang={lang}
+          sentences={text.sentences}
+          prefill={askPrefill}
+        />
       </div>
     );
   }
@@ -275,7 +282,14 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
           onAsk={(question) => { setAskPrefill(question); setAskOpen(true); }}
         />
       )}
-      <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
+      <AskAI
+        open={askOpen}
+        onClose={() => setAskOpen(false)}
+        focus={text.focus}
+        lang={lang}
+        sentences={text.sentences}
+        prefill={askPrefill}
+      />
     </div>
   );
 }

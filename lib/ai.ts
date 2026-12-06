@@ -156,8 +156,18 @@ export async function askAI(
   uiLang: UiLang,
   focus: GrammarFocus,
   question: string,
+  sentences?: Sentence[],
 ): Promise<AiAnswer | null> {
-  return requestAi("ask", { lang, uiLang, context: buildGrammarContext(lang, uiLang, focus), input: question }, isAskAnswer);
+  return requestAi(
+    "ask",
+    {
+      lang,
+      uiLang,
+      context: buildGrammarContext(lang, uiLang, focus, sentences),
+      input: question,
+    },
+    isAskAnswer,
+  );
 }
 
 export async function gradeOutput(
