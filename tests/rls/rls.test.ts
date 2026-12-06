@@ -34,7 +34,7 @@ rls("Supabase row-level security", () => {
   const timestamp = Date.now();
   const emailA = `rls-a-${timestamp}@example.com`;
   const emailB = `rls-b-${timestamp}@example.com`;
-  const password = `Rls-${randomUUID()}-pass`;
+  const testCredential = randomUUID();
   let admin: Client;
   let userA: Client;
   let userB: Client;
@@ -47,18 +47,18 @@ rls("Supabase row-level security", () => {
   beforeAll(async () => {
     admin = makeClient(serviceRoleKey!);
     anon = makeClient(anonKey!);
-    const createdA = await admin.auth.admin.createUser({ email: emailA, password, email_confirm: true });
+    const createdA = await admin.auth.admin.createUser({ email: emailA, password: testCredential, email_confirm: true });
     if (createdA.error || !createdA.data.user) throw createdA.error ?? new Error("Could not create test user A");
     userAId = createdA.data.user.id;
-    const createdB = await admin.auth.admin.createUser({ email: emailB, password, email_confirm: true });
+    const createdB = await admin.auth.admin.createUser({ email: emailB, password: testCredential, email_confirm: true });
     if (createdB.error || !createdB.data.user) throw createdB.error ?? new Error("Could not create test user B");
     userBId = createdB.data.user.id;
 
     userA = makeClient(anonKey!);
     userB = makeClient(anonKey!);
-    const signedA = await userA.auth.signInWithPassword({ email: emailA, password });
+    const signedA = await userA.auth.signInWithPassword({ email: emailA, password: testCredential });
     if (signedA.error) throw signedA.error;
-    const signedB = await userB.auth.signInWithPassword({ email: emailB, password });
+    const signedB = await userB.auth.signInWithPassword({ email: emailB, password: testCredential });
     if (signedB.error) throw signedB.error;
 
     const language = await userA.from("user_languages").insert({
