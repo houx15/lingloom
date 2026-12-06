@@ -56,7 +56,7 @@ Rules:
 - Correct only real errors: grammar, word choice, spelling, missing target grammar. Do not rewrite correct but simple sentences into more advanced ones.
 - "corrected" is the minimally edited version of the learner text. If there are no errors, it equals the input and is_correct is true.
 - Each error quotes the exact erroneous span from the learner text, gives its type, the grammar point id it relates to (use the current point id or one from the known list, or "other"), and a one-sentence explanation in ${UI_NAME[ui]}.
-- "naturalness" is optional: one short tip in ${UI_NAME[ui]} when the sentence is correct but a native speaker would phrase it differently; otherwise omit it.
+- "naturalness" is optional: one short tip in ${UI_NAME[ui]} when the sentence is correct but a native speaker would phrase it differently; otherwise omit it. Any phrasing you suggest must use only the known grammar listed above plus the target grammar.
 - Spanish: accept both Latin American and Peninsular usage. Japanese: accept both へ and に for direction, and polite or plain forms if consistent.
 
 ${GUARD}
