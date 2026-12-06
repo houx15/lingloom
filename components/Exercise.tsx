@@ -9,6 +9,7 @@ import { useL } from "@/lib/l10n";
 import { LANG_FONT } from "@/lib/langStyle";
 import { AidedInput } from "./AidedInput";
 import { Button } from "./ui";
+import { useApp } from "@/lib/store";
 
 export function Feedback({ verdict, answer }: { verdict: Verdict; answer: string }) {
   const t = useTranslations("exercise");
@@ -31,8 +32,10 @@ export function Feedback({ verdict, answer }: { verdict: Verdict; answer: string
   );
 }
 
-export function Exercise({ ex, lang, onDone }: { ex: Ex; lang: LangCode; onDone: (correct: boolean) => void }) {
+export function Exercise({ ex, lang, onDone, onAsk }: { ex: Ex; lang: LangCode; onDone: (correct: boolean) => void; onAsk?: (question: string) => void }) {
   const t = useTranslations("exercise");
+  const ta = useTranslations("askai");
+  const uiLang = useApp((s) => s.uiLang);
   const L = useL();
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -102,6 +105,16 @@ export function Exercise({ ex, lang, onDone }: { ex: Ex; lang: LangCode; onDone:
         </>
       )}
       {verdict && <Feedback verdict={verdict} answer={answerText} />}
+      {verdict && verdict !== "correct" && onAsk && (
+        <button
+          onClick={() => onAsk(ex.kind === "cloze" && picked
+            ? (uiLang === "zh" ? `为什么是「${answerText}」不是「${picked}」？` : `Why is it “${answerText}” instead of “${picked}”?`)
+            : (uiLang === "zh" ? `为什么这里是「${answerText}」？` : `Why is the answer “${answerText}” here?`))}
+          className="mt-2 min-h-11 rounded-xl px-2 text-sm font-semibold text-grammar-ink"
+        >
+          {ta("why")}
+        </button>
+      )}
       <Button
         block
         tone="grammar"

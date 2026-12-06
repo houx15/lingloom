@@ -8,6 +8,7 @@ import { TopBar } from "@/components/TopBar";
 import { Button, Card, Chip, Pill } from "@/components/ui";
 import { Reader } from "@/components/Reader";
 import { WordSheet } from "@/components/WordSheet";
+import { CustomWordSheet } from "@/components/CustomWordSheet";
 import { useApp, type LibraryEntry } from "@/lib/store";
 import { findText, LANG_META, WORDS } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
@@ -30,6 +31,7 @@ export default function LibraryPage() {
   const [lang, setLang] = useState<LangCode | "all">("all");
   const [open, setOpen] = useState<LibraryEntry | null>(null);
   const [word, setWord] = useState<Word | null>(null);
+  const [unknown, setUnknown] = useState<string | null>(null);
   const items = useMemo(() => [...app.library, ...SEED].filter((e) => lang === "all" || e.lang === lang), [app.library, lang]);
 
   if (open) {
@@ -47,10 +49,11 @@ export default function LibraryPage() {
             <p className="mt-1">{t("compareLine", { a: firstNew, b: unknownNow })}</p>
             <p className="mt-1 text-sm text-ink-2">{t("coverage", { a: Math.round((1 - firstNew / total) * 100), b: Math.round((1 - unknownNow / total) * 100) })}</p>
           </Card>
-          <div className="mt-4"><Reader sentences={text.sentences} lang={open.lang} onWord={setWord} textKey={text.id} /></div>
+          <div className="mt-4"><Reader sentences={text.sentences} lang={open.lang} onWord={setWord} onUnknown={setUnknown} textKey={text.id} /></div>
           <Button block variant="secondary" className="mt-4" onClick={() => router.push("/learn")}>{t("continue")} <ArrowRight size={16} /></Button>
         </div>
         <WordSheet word={word} lang={open.lang} onClose={() => setWord(null)} />
+        <CustomWordSheet key={unknown ?? "unknown-word"} surface={unknown} lang={open.lang} onClose={() => setUnknown(null)} />
       </div>
     );
   }

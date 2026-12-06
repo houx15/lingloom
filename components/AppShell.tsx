@@ -21,8 +21,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname().replace(/\/$/, "") || "/";
   const t = useTranslations("nav");
   const onboarded = useApp((s) => s.onboarded);
+  const wordMemoryActive = useApp((s) => s.wordMemoryActive);
   const router = useRouter();
-  const full = FULLSCREEN.some((p) => path.startsWith(p));
+  const full = FULLSCREEN.some((p) => path.startsWith(p)) || (path === "/words" && wordMemoryActive);
   useEffect(() => {
     if (!onboarded && !path.startsWith("/onboarding") && !path.startsWith("/admin")) router.replace("/onboarding");
   }, [onboarded, path, router]);

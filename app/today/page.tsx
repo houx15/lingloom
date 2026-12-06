@@ -102,6 +102,7 @@ export default function Today() {
           </Link>
         ))}
         <Link href="/intro" className="rounded-2xl bg-surface p-3 text-center text-[13px] text-ink-2 shadow-card">{t("intro")}</Link>
+        <Link href="/words" className="rounded-2xl bg-vocab-soft p-3 text-center text-[13px] font-medium text-vocab-ink shadow-card">{t("wordMemory")}</Link>
       </div>
 
       <SectionTitle action={<Link href="/journey" className="text-xs text-ink-3">{t("seeJourney")}</Link>}>{t("theme")}</SectionTitle>

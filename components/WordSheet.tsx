@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Sparkles, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import { BookmarkPlus, BookmarkCheck, Sparkles, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
 import clsx from "clsx";
 import { Pill, Sheet } from "./ui";
 import type { LangCode, Word } from "@/lib/types";
@@ -57,6 +57,7 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
   const rate = useApp((s) => s.rate);
   const userMn = useApp((s) => s.userMnemonics);
   const set = useApp((s) => s.set);
+  const setWordStatus = useApp((s) => s.setWordStatus);
   const silent = useApp((s) => s.silent);
   const [draft, setDraft] = useState<string | null>(null);
   const statusMap = useApp((s) => s.wordStatus);
@@ -88,6 +89,13 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
         <Pill tone={status === "new" ? "output" : status === "learning" ? "sound" : "vocab"}>{t(`st_${status}`)}</Pill>
       </div>
       <p className="mt-4 text-lg">{L(word.gloss)}</p>
+      <button
+        onClick={() => setWordStatus(lang, word.id, status === "learning" ? (word.status === "learning" ? "new" : word.status) : "learning")}
+        className={clsx("mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold", status === "learning" ? "bg-vocab-soft text-vocab-ink" : "bg-surface-2 text-ink-2")}
+      >
+        {status === "learning" ? <BookmarkCheck size={17} /> : <BookmarkPlus size={17} />}
+        {status === "learning" ? t("collected") : t("collect")}
+      </button>
 
       {word.transfer && (
         <div className="mt-4 rounded-2xl bg-output-soft p-3 text-sm text-output-ink">

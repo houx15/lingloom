@@ -10,6 +10,9 @@ import { Reader, sentenceText } from "@/components/Reader";
 import { WordSheet } from "@/components/WordSheet";
 import { PipelineLoader } from "@/components/PipelineLoader";
 import { Exercise } from "@/components/Exercise";
+import { AskAI } from "@/components/AskAI";
+import { Breakdown } from "@/components/Breakdown";
+import { CustomWordSheet } from "@/components/CustomWordSheet";
 import { AidedInput } from "@/components/AidedInput";
 import { Mascot } from "@/components/Mascot";
 import { Tip } from "@/components/Tip";
@@ -83,6 +86,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
   const { s, text, lang } = useSessionText();
   const app = useApp();
   const [word, setWord] = useState<Word | null>(null);
+  const [unknown, setUnknown] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [rate, setRate] = useState(1);
   const stopRef = useRef(false);
@@ -167,6 +171,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
         sentences={text.sentences}
         lang={lang}
         onWord={setWord}
+        onUnknown={setUnknown}
         playing={playing}
         onPlay={(i) => ((stopRef.current = false), playFrom(i, false))}
         textKey={text.id}
@@ -186,6 +191,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
         {t("toGrammar")}
       </Button>
       <WordSheet word={word} lang={lang} onClose={() => setWord(null)} />
+      <CustomWordSheet key={unknown ?? "unknown-word"} surface={unknown} lang={lang} onClose={() => setUnknown(null)} />
     </div>
   );
 }
@@ -198,6 +204,8 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
   const anchor = useApp((x) => x.anchor);
   const exercises = text.focus.exercises.slice(0, sessionSize(anchor).exercises + 1);
   const [phase, setPhase] = useState<"learn" | "practice">(s.exerciseIdx > 0 ? "practice" : "learn");
+  const [askOpen, setAskOpen] = useState(false);
+  const [askPrefill, setAskPrefill] = useState<string | undefined>();
   const i = s.exerciseIdx;
   const ex = exercises[i];
   const mnKey = `mn:grammar:${text.focus.themeNo}:${lang}`;
@@ -221,6 +229,8 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
           <p className={clsx("mt-3 rounded-xl bg-surface p-2 text-lg", LANG_FONT[lang])}>{sentenceText(ex0, lang)}</p>
           <p className="mt-1 text-xs text-ink-2">{L(ex0.tr)}</p>
         </Card>
+        <button onClick={() => { setAskPrefill(undefined); setAskOpen(true); }} className="mt-2 min-h-11 rounded-xl px-2 text-sm font-semibold text-grammar-ink">{t("askAI")}</button>
+        {text.focus.breakdowns && <Breakdown items={text.focus.breakdowns} sentences={text.sentences} lang={lang} />}
         {text.focus.mnemonic && (
           <Card tone="vocab" className="mt-3">
             <p className="text-xs font-semibold text-vocab-ink">{t("mnemonic")}</p>
@@ -234,13 +244,17 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
         <Button block tone="grammar" className="mt-6" onClick={() => setPhase("practice")}>
           {t("practiceN", { n: exercises.length })}
         </Button>
+        <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
       </div>
     );
   }
 
   return (
     <div className="flex-1 px-5 pb-8">
-      <p className="mb-3 text-sm text-ink-3">{t("exerciseOf", { i: Math.min(i + 1, exercises.length), n: exercises.length })}</p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm text-ink-3">{t("exerciseOf", { i: Math.min(i + 1, exercises.length), n: exercises.length })}</p>
+        <button onClick={() => { setAskPrefill(undefined); setAskOpen(true); }} className="min-h-11 rounded-xl px-2 text-sm font-semibold text-grammar-ink">{t("askAIShort")}</button>
+      </div>
       {!ex && (
         <Button block tone="grammar" onClick={onNext}>
           {t("toWords")}
@@ -257,8 +271,10 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
               onNext();
             } else app.setSession({ exerciseIdx: i + 1, correct: s.correct + (ok ? 1 : 0) });
           }}
+          onAsk={(question) => { setAskPrefill(question); setAskOpen(true); }}
         />
       )}
+      <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
     </div>
   );
 }
@@ -280,8 +296,22 @@ function WordsStep({ onNext }: { onNext: () => void }) {
     return ids;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- snapshot the list when the step opens
   }, [text, lang]);
+  const moreWords = useMemo(() => {
+    const seen = new Set(newWords.map(({ w }) => w.id));
+    const found: { w: Word; si: number }[] = [];
+    text.sentences.forEach((sentence, si) => sentence.tokens.forEach((token) => {
+      const word = token.w ? WORDS[lang][token.w] : undefined;
+      const status = word ? statusMap[`${lang}:${word.id}`] ?? word.status : "new";
+      if (word && !seen.has(word.id) && (status === "learning" || status === "mastered")) {
+        seen.add(word.id);
+        found.push({ w: word, si });
+      }
+    }));
+    return found;
+  }, [newWords, text, lang, statusMap]);
   const [choice, setChoice] = useState<Record<string, "add" | "known" | "remove">>({});
-  const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length;
+  const [moreChoice, setMoreChoice] = useState<Record<string, boolean>>({});
+  const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length + moreWords.filter(({ w }) => moreChoice[w.id]).length;
 
   return (
     <div className="flex-1 px-5 pb-8">
@@ -313,6 +343,18 @@ function WordsStep({ onNext }: { onNext: () => void }) {
           );
         })}
       </div>
+      {moreWords.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-2 text-sm font-semibold">{t("moreWords")}</h3>
+          <div className="flex flex-wrap gap-2">
+            {moreWords.map(({ w }) => (
+              <button key={w.id} onClick={() => setMoreChoice((current) => ({ ...current, [w.id]: !current[w.id] }))} className={clsx("min-h-11 rounded-2xl border px-3 text-sm", moreChoice[w.id] ? "border-vocab-ink bg-vocab-soft text-vocab-ink" : "border-line bg-surface")}>
+                <span className={LANG_FONT[lang]}>{w.lemma}</span> · {L(w.gloss)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <Button
         block
         tone="vocab"
@@ -323,6 +365,7 @@ function WordsStep({ onNext }: { onNext: () => void }) {
             if (c === "add") app.setWordStatus(lang, w.id, "learning");
             if (c === "known") app.setWordStatus(lang, w.id, "mastered");
           });
+          moreWords.forEach(({ w }) => { if (moreChoice[w.id]) app.setWordStatus(lang, w.id, "learning"); });
           app.setSession({ newCount: newWords.length });
           onNext();
         }}

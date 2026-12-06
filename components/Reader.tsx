@@ -62,6 +62,7 @@ export function Reader({
   sentences,
   lang,
   onWord,
+  onUnknown,
   highlightGrammar,
   playing,
   onPlay,
@@ -70,6 +71,7 @@ export function Reader({
   sentences: Sentence[];
   lang: LangCode;
   onWord?: (w: Word) => void;
+  onUnknown?: (surface: string) => void;
   highlightGrammar?: boolean;
   playing?: number | null;
   onPlay?: (i: number) => void;
@@ -92,14 +94,16 @@ export function Reader({
                 const status = w ? wordStatus[`${lang}:${w.id}`] ?? w.status : undefined;
                 const space = lang !== "ja" && ti > 0 && !tok.p && !s.tokens[ti - 1].join;
                 const prev = ti > 0 ? s.tokens[ti - 1] : undefined;
+                const unknown = !w && !tok.p && !!onUnknown;
                 return (
                   <Fragment key={ti}>
                     {space && (prev?.li && showSilent && lang === "fr" ? <span className="text-sound-ink">‿</span> : " ")}
                     <span
-                      onClick={w && onWord ? () => onWord(w) : undefined}
+                      onClick={w && onWord ? () => onWord(w) : unknown ? () => onUnknown?.(tok.s) : undefined}
                       className={clsx(
                         "rounded-md",
                         w && onWord && "cursor-pointer",
+                        unknown && "cursor-pointer underline decoration-dotted underline-offset-4",
                         status === "new" && "bg-vocab-soft px-0.5",
                         highlightGrammar && tok.g && "bg-grammar-soft px-0.5 font-semibold text-grammar-ink underline decoration-grammar decoration-2 underline-offset-4",
                         showGender && w?.gender && !highlightGrammar && (w.gender === "m" ? "gender-m" : "gender-f"),

@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { RotateCcw } from "lucide-react";
+import { Brain, RotateCcw } from "lucide-react";
+import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Chip, Pill, SectionTitle } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
@@ -25,6 +26,7 @@ export default function Review() {
   const [filter, setFilter] = useState<WordStatus | "all">("all");
   const [word, setWord] = useState<Word | null>(null);
   const words = useMemo(() => Object.values(WORDS[code]).map((w) => ({ w, s: app.wordStatus[`${code}:${w.id}`] ?? w.status })), [code, app.wordStatus]);
+  const memoryCount = words.filter((item) => item.s === "learning").length + app.customWords.filter((word) => word.lang === code && word.gloss?.trim()).length;
   const shown = words.filter((x) => filter === "all" || x.s === filter);
   const light = st.mode === "light";
 
@@ -65,6 +67,12 @@ export default function Review() {
             <Pill key={k} tone={k === "E" ? "output" : k === "R2" ? "sound" : "vocab"}>{t(`type_${k}`)}</Pill>
           ))}
         </div>
+
+        <Link href="/words" className="mt-4 flex min-h-16 items-center gap-3 rounded-card bg-vocab-soft p-4 text-vocab-ink shadow-card">
+          <Brain size={22} />
+          <span className="flex-1 font-semibold">{t("memoryTitle")}</span>
+          <span className="text-sm">{t("memoryCount", { n: memoryCount })}</span>
+        </Link>
 
         <SectionTitle>{t("myWords", { n: words.length })}</SectionTitle>
         <div className="mb-3 flex gap-2">
