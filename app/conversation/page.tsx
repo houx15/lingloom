@@ -36,7 +36,9 @@ export default function Conversation() {
   const script = SCRIPTS[code];
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs, typing]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs, typing]);
 
   const begin = (id: string) => {
     setScenario(id);
