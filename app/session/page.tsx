@@ -349,7 +349,7 @@ function OutputStep({ onNext }: { onNext: () => void }) {
         <p className="text-[15px]">{L(text.focus.outputTask)}</p>
       </Card>
       <div className="mt-4">
-        <AidedInput lang={lang} value={value} onChange={(v) => { setValue(v); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
+        <AidedInput lang={lang} value={value} onChange={(v) => { setValue(v); setRes(null); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
       </div>
       {!app.silent && (
         <button className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm text-ink-2" onClick={() => setValue(text.focus.outputSample)}>
