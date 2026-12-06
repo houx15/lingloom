@@ -129,7 +129,7 @@ export const ES_TEXTS: SampleText[] = [
         { kind: "cloze", prompt: "A Coco le ___ el pescado.", options: ["encanta", "encantan"], answer: "encanta" },
         { kind: "transform", from: "Me gusta el gato.", instruction: { zh: "改成复数：los gatos", en: "Make it plural: los gatos" }, answer: "Me gustan los gatos." },
       ],
-      outputSample: "Me encantan los gatos.",
+      outputSample: "Me gustan mucho los gatos.",
     },
   },
 ];
