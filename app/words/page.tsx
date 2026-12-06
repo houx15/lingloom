@@ -43,7 +43,7 @@ const shuffle = <T,>(items: T[]) => {
 
 function sourceSentence(lang: LangCode, word: MemoryWord): Sentence | undefined {
   for (const text of TEXTS[lang]) {
-    const sentence = text.sentences.find((entry) => entry.tokens.some((token) => token.w === word.sourceId || token.s.includes(word.lemma)));
+    const sentence = text.sentences.find((entry) => entry.tokens.some((token) => (word.sourceId !== undefined && token.w === word.sourceId) || token.s.includes(word.lemma)));
     if (sentence) return sentence;
   }
   return undefined;
