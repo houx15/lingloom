@@ -323,6 +323,7 @@ function WordsStep({ onNext }: { onNext: () => void }) {
             if (c === "add") app.setWordStatus(lang, w.id, "learning");
             if (c === "known") app.setWordStatus(lang, w.id, "mastered");
           });
+          app.setSession({ newCount: newWords.length });
           onNext();
         }}
       >
@@ -399,7 +400,7 @@ function DoneStep() {
   const { s, text, lang } = useSessionText();
   const [celebrate, setCelebrate] = useState(true);
   const minutes = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
-  const newCount = useMemo(() => new Set(text.sentences.flatMap((x) => x.tokens.filter((tk) => tk.w && WORDS[lang][tk.w]?.status === "new").map((tk) => tk.w))).size, [text, lang]);
+  const newCount = s.newCount ?? 0;
   const saved = useRef(false);
   useEffect(() => {
     if (saved.current || s.saved) return;

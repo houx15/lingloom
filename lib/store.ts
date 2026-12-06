@@ -20,6 +20,7 @@ export type ActiveSession = {
   correct: number;
   output?: string;
   saved?: boolean;
+  newCount?: number;
 };
 
 export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
