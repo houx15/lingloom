@@ -18,7 +18,10 @@
     "syncedAccount": "进度已同步",
     "guestAccount": "当前为本地访客模式",
     "login": "登录",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "aiBadge": "AI",
+    "exampleBadge": "示例",
+    "checking": "正在检查…"
   },
   "auth": {
     "title": "登录以同步进度",
@@ -301,7 +304,8 @@
     "thinking": "思考中…",
     "placeholder": "输入你的问题…",
     "send": "发送",
-    "why": "问 AI 为什么"
+    "why": "问 AI 为什么",
+    "examples": "例句"
   },
   "breakdown": {
     "title": "逐句拆解",
@@ -392,7 +396,8 @@
     "sub": "AI 只用你学过的语法和词，每轮最多 2 个新词。",
     "free": "从我的兴趣话题开始",
     "freeSub": "用你最近的话题自由聊",
-    "protoScript": "原型：对话为预设脚本",
+    "protoScript": "登录后使用实时 AI；不可用时会切换到示例脚本",
+    "feedback": "本轮反馈",
     "listen": "播放",
     "translate": "翻译",
     "turnOf": "第 {i}/{n} 轮",
