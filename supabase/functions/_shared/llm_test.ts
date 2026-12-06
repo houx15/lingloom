@@ -97,6 +97,36 @@ Deno.test("resolves legacy LLM_CONFIG when split values are absent", () => {
   });
 });
 
+Deno.test("requires HTTPS except for local provider endpoints", () => {
+  for (
+    const baseUrl of [
+      "https://llm.example.test",
+      "http://localhost:54321",
+      "http://127.0.0.1:54321",
+    ]
+  ) {
+    assertEquals(
+      resolveLlmConfig(envFor({ LLM_BASE_URL: baseUrl })).baseUrl,
+      baseUrl,
+    );
+  }
+  for (
+    const baseUrl of [
+      "http://llm.example.test",
+      "http://attacker.localhost:54321",
+      "ftp://llm.example.test",
+    ]
+  ) {
+    let rejected = false;
+    try {
+      resolveLlmConfig(envFor({ LLM_BASE_URL: baseUrl }));
+    } catch (error) {
+      rejected = error instanceof Error && error.name === "LlmConfigError";
+    }
+    assert(rejected, `expected ${baseUrl} to be rejected`);
+  }
+});
+
 Deno.test("falls through to another model on 529", async () => {
   let calls = 0;
   const result = await callLLM(askOptions, {
