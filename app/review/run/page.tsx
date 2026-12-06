@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -42,6 +42,9 @@ export default function ReviewRun() {
   const card = deck[i];
   const now = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const options = useMemo(() => (card ? preview(card.card, now) : []), [card, now]);
+  useEffect(() => {
+    setTyped(card?.type === "E" ? card.error!.wrong : "");
+  }, [card?.id, card?.type, card?.error]);
 
   if (!card) {
     const minutes = Math.max(1, Math.round((Date.now() - started) / 60000));
@@ -56,7 +59,7 @@ export default function ReviewRun() {
     );
   }
 
-  const typedCard = card.type === "R3" || card.type === "K";
+  const typedCard = card.type === "R3" || card.type === "K" || card.type === "E";
   const answer = card.type === "K" ? card.word.reading! : card.type === "E" ? card.error!.right : card.word.lemma;
   const flip = () => {
     if (typedCard) setVerdict(judgeTyped(card.type === "K" ? romajiToKana(typed) : typed, answer));
@@ -103,7 +106,7 @@ export default function ReviewRun() {
           {card.type === "E" && (
             <>
               <p className="text-xs text-ink-3">{t("fixThis")}</p>
-              <p className={clsx("mt-2 text-2xl text-bad line-through decoration-1", font)}>{card.error!.wrong}</p>
+              <p className={clsx("mt-2 text-2xl", font)}>{card.error!.wrong}</p>
             </>
           )}
           <p className="mt-3 text-xs text-ink-3">{t(`q_${card.type}`)}</p>
@@ -122,7 +125,7 @@ export default function ReviewRun() {
 
         {typedCard && !flipped && (
           <div className="mt-4">
-            <AidedInput lang={code} value={typed} onChange={setTyped} onEnter={flip} placeholder={t("typeHere")} />
+            <AidedInput lang={code} value={typed} onChange={setTyped} onEnter={flip} rows={card.type === "E" ? 2 : 1} submitOnEnter={card.type === "E"} placeholder={t("typeHere")} />
           </div>
         )}
         {card.type === "G" && !flipped && (

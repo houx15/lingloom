@@ -8,7 +8,7 @@ import { ACCENT_KEYS } from "@/lib/core/answer";
 import { LANG_FONT } from "@/lib/langStyle";
 
 /** F7 input aids: romaji → kana for Japanese; accent key row for Spanish/French. */
-export function AidedInput({ lang, value, onChange, placeholder, rows = 1, onEnter }: { lang: LangCode; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number; onEnter?: () => void }) {
+export function AidedInput({ lang, value, onChange, placeholder, rows = 1, onEnter, submitOnEnter = false }: { lang: LangCode; value: string; onChange: (v: string) => void; placeholder?: string; rows?: number; onEnter?: () => void; submitOnEnter?: boolean }) {
   const t = useTranslations("input");
   const [kana, setKana] = useState(true);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -34,7 +34,7 @@ export function AidedInput({ lang, value, onChange, placeholder, rows = 1, onEnt
         autoCorrect="off"
         spellCheck={false}
         onKeyDown={(e) => {
-          if (e.key === "Enter" && onEnter && rows === 1) {
+          if (e.key === "Enter" && onEnter && (rows === 1 || submitOnEnter)) {
             e.preventDefault();
             onEnter();
           }
