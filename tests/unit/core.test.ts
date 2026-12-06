@@ -8,6 +8,7 @@ import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
 import { placementStart } from "@/lib/content/placement";
 import { buildDeck } from "@/lib/deck";
+import { WORDS } from "@/lib/content";
 import type { StoredCard } from "@/lib/store";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
 import { review, scheduler } from "@/lib/core/fsrs";
@@ -107,6 +108,30 @@ describe("review deck stored due state", () => {
     };
     const deck = buildDeck("ja", {}, true, 8, now, [stored]);
     expect(deck.some((card) => card.word.id === target.word.id && card.type === target.type)).toBe(false);
+  });
+
+  it("keeps a stored card type when an earlier word is added", () => {
+    const words = Object.values(WORDS.ja);
+    const targetIndex = words.findIndex((word, index) => word.id !== "kissaten" && index > 0);
+    const targetWord = words[targetIndex]!;
+    const earlierWord = words.slice(0, targetIndex).find((word) => word.id !== targetWord.id)!;
+    const statuses: Record<string, "new" | "learning"> = Object.fromEntries(words.map((word) => [`ja:${word.id}`, "new" as const]));
+    statuses[`ja:${targetWord.id}`] = "learning";
+    const before = buildDeck("ja", statuses, false, 8, now).find((card) => card.word.id === targetWord.id && card.type !== "E")!;
+    const stored: StoredCard = {
+      id: before.id,
+      lang: "ja",
+      wordId: targetWord.id,
+      type: before.type,
+      lapses: 1,
+      card: createEmptyCard(now),
+    };
+
+    const after = buildDeck("ja", {
+      ...statuses,
+      [`ja:${earlierWord.id}`]: "learning",
+    }, false, 8, now, [stored]).find((card) => card.word.id === targetWord.id && card.type !== "E")!;
+    expect(after.type).toBe(stored.type);
   });
 });
 

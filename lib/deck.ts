@@ -27,10 +27,13 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
   const words = Object.values(WORDS[lang]).filter((w) => (statuses[`${lang}:${w.id}`] ?? w.status) !== "new");
   const out: DeckCard[] = [];
   const mk = (type: CardType, w: Word, lapses = 0): DeckCard => {
-    const stored = storedCards.find((item) => item.lang === lang && item.type === type && item.wordId === w.id);
+    const stored = storedCards.find((item) => item.lang === lang
+      && item.wordId === w.id
+      && (type === "E" ? item.type === "E" : item.type !== "E"));
+    const cardType = stored?.type ?? type;
     return {
-      id: `${lang}:${type}:${w.id}`,
-      type,
+      id: `${lang}:${cardType}:${w.id}`,
+      type: cardType,
       word: w,
       lapses: stored?.lapses ?? lapses,
       source: sourceSentence(lang, w.id),
