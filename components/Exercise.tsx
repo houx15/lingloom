@@ -46,7 +46,10 @@ export function Exercise({ ex, lang, onDone }: { ex: Ex; lang: LangCode; onDone:
     let v: Verdict = "wrong";
     if (ex.kind === "cloze") v = picked === ex.answer ? "correct" : "wrong";
     if (ex.kind === "order") v = order.map((i) => ex.parts[i]).join(ex.joiner) === ex.answer.join(ex.joiner) ? "correct" : "wrong";
-    if (ex.kind === "transform") v = judgeTyped(typed, ex.answer);
+    if (ex.kind === "transform") {
+      const vs = [ex.answer, ...(ex.accept ?? [])].map((a) => judgeTyped(typed, a));
+      v = vs.includes("correct") ? "correct" : vs.includes("near") ? "near" : "wrong";
+    }
     setVerdict(v);
   };
 

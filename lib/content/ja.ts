@@ -87,7 +87,7 @@ export const JA_TEXTS: SampleText[] = [
         { kind: "cloze", prompt: "毎朝コーヒー＿飲みます。", options: ["を", "で", "へ"], answer: "を" },
         { kind: "cloze", prompt: "店＿パンを買います。", options: ["を", "で", "へ"], answer: "で" },
         { kind: "order", parts: ["飲みます", "コーヒー", "を"], answer: ["コーヒー", "を", "飲みます"], joiner: "" },
-        { kind: "transform", from: "飲みます", instruction: { zh: "改成否定（ません形）", en: "Make it negative (ません form)" }, answer: "飲みません" },
+        { kind: "transform", from: "飲みます", instruction: { zh: "改成否定（ません形）", en: "Make it negative (ません form)" }, answer: "飲みません", accept: ["のみません"] },
       ],
       outputSample: "私は毎朝パンを食べます。",
     },
@@ -118,7 +118,7 @@ export const JA_TEXTS: SampleText[] = [
       exercises: [
         { kind: "cloze", prompt: "台所＿ごはんを食べます。", options: ["を", "で", "へ"], answer: "で" },
         { kind: "cloze", prompt: "私の部屋＿来ます。", options: ["を", "で", "へ"], answer: "へ" },
-        { kind: "transform", from: "寝ます", instruction: { zh: "改成否定（ません形）", en: "Make it negative (ません form)" }, answer: "寝ません" },
+        { kind: "transform", from: "寝ます", instruction: { zh: "改成否定（ません形）", en: "Make it negative (ません form)" }, answer: "寝ません", accept: ["ねません"] },
       ],
       outputSample: "猫は毎日ミルクを飲みます。",
     },

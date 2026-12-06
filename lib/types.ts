@@ -43,7 +43,7 @@ export type Word = {
 export type Exercise =
   | { kind: "cloze"; prompt: string; options: string[]; answer: string }
   | { kind: "order"; parts: string[]; answer: string[]; joiner: string }
-  | { kind: "transform"; from: string; instruction: L10n; answer: string };
+  | { kind: "transform"; from: string; instruction: L10n; answer: string; accept?: string[] };
 
 export type GrammarFocus = {
   themeNo: number;
