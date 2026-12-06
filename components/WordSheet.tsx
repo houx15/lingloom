@@ -1,10 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { BookmarkPlus, BookmarkCheck, Sparkles, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
 import clsx from "clsx";
 import { Pill, Sheet } from "./ui";
-import type { LangCode, Word } from "@/lib/types";
+import type { LangCode, Word, WordStatus } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
@@ -61,8 +61,19 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
   const silent = useApp((s) => s.silent);
   const [draft, setDraft] = useState<string | null>(null);
   const statusMap = useApp((s) => s.wordStatus);
+  const statusKey = word ? `${lang}:${word.id}` : null;
+  const currentStatus = word ? statusMap[`${lang}:${word.id}`] ?? word.status : null;
+  const [statusAtOpen, setStatusAtOpen] = useState<{ key: string; status: WordStatus } | null>(null);
+  useEffect(() => {
+    if (!statusKey || !currentStatus) {
+      setStatusAtOpen(null);
+    } else {
+      setStatusAtOpen((current) => current?.key === statusKey ? current : { key: statusKey, status: currentStatus });
+    }
+  }, [statusKey, currentStatus]);
   if (!word) return null;
-  const status = statusMap[`${lang}:${word.id}`] ?? word.status;
+  const status = currentStatus ?? word.status;
+  const originalStatus = statusAtOpen?.key === statusKey ? statusAtOpen.status : status;
   const key = `mn:${lang}:${word.id}`;
   const own = userMn[`${lang}:${word.id}`];
   return (
@@ -90,7 +101,7 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
       </div>
       <p className="mt-4 text-lg">{L(word.gloss)}</p>
       <button
-        onClick={() => setWordStatus(lang, word.id, status === "learning" ? (word.status === "learning" ? "new" : word.status) : "learning")}
+        onClick={() => setWordStatus(lang, word.id, status === "learning" ? (originalStatus === "learning" ? "new" : originalStatus) : "learning")}
         className={clsx("mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold", status === "learning" ? "bg-vocab-soft text-vocab-ink" : "bg-surface-2 text-ink-2")}
       >
         {status === "learning" ? <BookmarkCheck size={17} /> : <BookmarkPlus size={17} />}
