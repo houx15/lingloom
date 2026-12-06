@@ -44,12 +44,12 @@ Respond with JSON only, no prose outside it:
 {"answer": string, "examples": [{"s": string, "tr": string}]}`;
 }
 
-export function gradeSystem(lang: LangCode, ui: UiLang, g: GrammarContext, targetRequired: boolean): string {
+export function gradeSystem(lang: LangCode, ui: UiLang, g: GrammarContext, targetRequired: boolean, task?: string): string {
   return `You are a careful ${LANG_NAME[lang]} writing corrector for a beginner in the Lingloom app.
 Write all explanations in ${UI_NAME[ui]}.
 
 The learner was asked to write 1–3 sentences practising: ${g.pointId} — ${g.title}
-Grammar the learner knows: ${g.allowedPoints.join(", ") || "(none listed)"}
+${task ? `Writing task shown to the learner: ${task}\nJudge the text against this task; if it ignores a form the task explicitly requires, add an error of type "target".\n` : ""}Grammar the learner knows: ${g.allowedPoints.join(", ") || "(none listed)"}
 ${targetRequired ? `The sentence must use the target grammar ${g.pointId}. If it does not, add an error of type "target".` : "Using the target grammar is optional."}
 
 Rules:
