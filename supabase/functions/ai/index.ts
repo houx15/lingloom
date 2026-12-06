@@ -203,25 +203,45 @@ function jsonResponse(body: unknown, status: number, headers: Headers) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
-async function logEvent(
+async function reserveAiCall(
   service: SupabaseClient<AiDatabase>,
   userId: string,
-  props: {
-    task: string;
-    lang: string;
-    model: string;
-    attempts: number;
-    ms: number;
-    ok: boolean;
-    failure_reasons: string[];
-  },
+  task: string,
+  lang: string,
 ) {
-  const { error } = await service.from("events").insert({
+  const { data, error } = await service.from("events").insert({
     user_id: userId,
     name: "ai_call",
-    props: { ...props },
-  });
-  if (error) throw new Error("event_log_failed");
+    props: { task, lang, status: "pending" },
+  }).select("id").single();
+  if (error || !data) return null;
+  return data.id;
+}
+
+async function updateAiCall(
+  service: SupabaseClient<AiDatabase>,
+  id: number,
+  props: Json,
+  name = "ai_call",
+) {
+  const { error } = await service.from("events").update({ name, props }).eq(
+    "id",
+    id,
+  );
+  if (error) throw new Error("event_update_failed");
+}
+
+async function rejectAiCall(
+  service: SupabaseClient<AiDatabase>,
+  id: number,
+  props: Json,
+) {
+  try {
+    await updateAiCall(service, id, props, "ai_rejected");
+  } catch {
+    const { error } = await service.from("events").delete().eq("id", id);
+    if (error) throw new Error("event_reject_failed");
+  }
 }
 
 function buildSystem(request: AiRequest) {
@@ -303,6 +323,15 @@ async function handleRequest(request: Request): Promise<Response> {
   const service = createClient<AiDatabase>(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const reservationId = await reserveAiCall(
+    service,
+    authData.user.id,
+    body.task,
+    body.lang,
+  );
+  if (reservationId === null) {
+    return jsonResponse({ error: "event_log_failed" }, 502, headers);
+  }
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const { count, error: countError } = await service
     .from("events")
@@ -311,18 +340,25 @@ async function handleRequest(request: Request): Promise<Response> {
     .eq("name", "ai_call")
     .gte("at", since);
   if (countError) {
+    await rejectAiCall(service, reservationId, {
+      task: body.task,
+      lang: body.lang,
+      status: "rejected",
+      failure_reasons: ["rate_limit_unavailable"],
+    }).catch(() => undefined);
     return jsonResponse({ error: "rate_limit_unavailable" }, 502, headers);
   }
   if ((count ?? 0) > MAX_CALLS_PER_DAY) {
-    await logEvent(service, authData.user.id, {
-      task: body.task,
-      lang: body.lang,
-      model: "rate_limited",
-      attempts: 0,
-      ms: 0,
-      ok: false,
-      failure_reasons: ["rate_limited"],
-    }).catch(() => undefined);
+    try {
+      await rejectAiCall(service, reservationId, {
+        task: body.task,
+        lang: body.lang,
+        status: "rejected",
+        failure_reasons: ["rate_limited"],
+      });
+    } catch {
+      return jsonResponse({ error: "rate_limit_unavailable" }, 502, headers);
+    }
     return jsonResponse({ error: "rate_limited" }, 429, headers);
   }
 
@@ -336,9 +372,10 @@ async function handleRequest(request: Request): Promise<Response> {
     if (!isAiResult(body.task, result.data)) {
       throw new Error("upstream_invalid_shape");
     }
-    await logEvent(service, authData.user.id, {
+    await updateAiCall(service, reservationId, {
       task: body.task,
       lang: body.lang,
+      status: "completed",
       model: result.model,
       attempts: result.attempts,
       ms: result.ms,
@@ -357,14 +394,18 @@ async function handleRequest(request: Request): Promise<Response> {
     );
   } catch (error) {
     const failure = error instanceof LlmCallError ? error : null;
-    await logEvent(service, authData.user.id, {
+    await updateAiCall(service, reservationId, {
       task: body.task,
       lang: body.lang,
+      status: "failed",
       model: failure?.model ?? "unavailable",
       attempts: failure?.attempts ?? 0,
       ms: failure?.ms ?? 0,
       ok: false,
-      failure_reasons: failure?.failureReasons ?? [],
+      failure_reasons: failure?.failureReasons ??
+        (error instanceof Error && error.message === "upstream_invalid_shape"
+          ? ["upstream_invalid_shape"]
+          : ["upstream_failed"]),
     }).catch(() => undefined);
     return jsonResponse({ error: "upstream_unavailable" }, 502, headers);
   }
