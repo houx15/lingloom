@@ -462,7 +462,8 @@ async function pushActivity(userId: string, state: SyncState, previous: SyncStat
 export async function pushChangedSlices(userId: string, state: SyncState, previous: SyncState, slices: Set<SyncSlice>, full = false) {
   if (!supabase || !slices.size) return;
   const jobs: Promise<void>[] = [];
-  if (slices.has("profile")) jobs.push(pushProfile(userId, state, previous, full));
+  const includeProfile = slices.has("profile");
+  if (includeProfile && !full) jobs.push(pushProfile(userId, state, previous, full));
   if (slices.has("langs")) jobs.push(pushLangs(userId, state, previous, full));
   if (slices.has("wordStatus")) jobs.push(pushWords(userId, state, previous, full));
   if (slices.has("cards")) jobs.push(pushCards(userId, state, previous, full));
@@ -471,6 +472,7 @@ export async function pushChangedSlices(userId: string, state: SyncState, previo
   if (slices.has("library")) jobs.push(pushLibrary(userId, state, previous, full));
   if (slices.has("doneByDate")) jobs.push(pushActivity(userId, state, previous, full));
   await Promise.all(jobs);
+  if (includeProfile && full) await pushProfile(userId, state, previous, true);
 }
 
 export async function initializeUserSync(userId: string, email?: string | null) {
