@@ -36,7 +36,7 @@ export default function LibraryPage() {
     const text = findText(open.textId)!;
     const firstNew = open.newWords;
     const stillUnknown = text.sentences.flatMap((s) => s.tokens).filter((tk, i, arr) => tk.w && (app.wordStatus[`${open.lang}:${tk.w}`] ?? WORDS[open.lang][tk.w].status) === "new" && arr.findIndex((x) => x.w === tk.w) === i).length;
-    const unknownNow = Math.min(stillUnknown, Math.max(0, firstNew - 4));
+    const unknownNow = Math.min(stillUnknown, firstNew);
     const total = text.sentences.flatMap((s) => s.tokens).filter((tk) => !tk.p).length;
     return (
       <div className="min-h-dvh">
