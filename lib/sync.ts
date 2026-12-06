@@ -51,6 +51,15 @@ type RemoteSnapshot = {
 
 const changed = (a: unknown, b: unknown) => JSON.stringify(a) !== JSON.stringify(b);
 
+export function diffRowsByKey<T, K>(current: readonly T[], previous: readonly T[], getKey: (row: T) => K, full = false) {
+  const previousValues = new Map(previous.map((row) => [getKey(row), JSON.stringify(row)]));
+  const currentKeys = new Set(current.map(getKey));
+  return {
+    upsert: current.filter((row) => full || previousValues.get(getKey(row)) !== JSON.stringify(row)),
+    removed: [...previousValues.keys()].filter((key) => !currentKeys.has(key)),
+  };
+}
+
 export function changedSyncSlices(previous: SyncState, next: SyncState): Set<SyncSlice> {
   const slices = new Set<SyncSlice>();
   if (PROFILE_KEYS.some((key) => changed(previous[key], next[key]))) slices.add("profile");
@@ -320,126 +329,147 @@ function activityRows(userId: string, doneByDate: SyncState["doneByDate"]) {
   });
 }
 
-async function pushProfile(userId: string, state: SyncState) {
+async function pushProfile(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const { error } = await supabase.from("profiles").update(profileRow(userId, state)).eq("user_id", userId);
+  const row = profileRow(userId, state);
+  const oldRow = profileRow(userId, previous);
+  const { upsert } = diffRowsByKey([row], [oldRow], (item) => item.user_id, full);
+  if (!upsert.length) return;
+  const { error } = await supabase.from("profiles").update(row).eq("user_id", userId);
   if (error) throw error;
 }
 
-async function pushLangs(userId: string, state: SyncState, previous: SyncState) {
+async function pushLangs(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = languageRows(userId, state.langs);
+  const currentRows = languageRows(userId, state.langs);
+  const previousRows = languageRows(userId, previous.langs);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => `${row.user_id}:${row.language}`, full);
   if (rows.length) {
     const { error } = await supabase.from("user_languages").upsert(rows, { onConflict: "user_id,language" });
     if (error) throw error;
   }
-  const removed = previous.langs.map((lang) => lang.code).filter((code) => !state.langs.some((lang) => lang.code === code));
   if (removed.length) {
-    const { error } = await supabase.from("user_languages").delete().eq("user_id", userId).in("language", removed);
+    const languages = removed.map((key) => key.split(":").at(-1)!);
+    const { error } = await supabase.from("user_languages").delete().eq("user_id", userId).in("language", languages);
     if (error) throw error;
   }
 }
 
-async function pushWords(userId: string, state: SyncState, previous: SyncState) {
+async function pushWords(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = wordRows(userId, state);
+  const currentRows = wordRows(userId, state);
+  const previousRows = wordRows(userId, previous);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => `${row.language}:${row.word_id}`, full);
   if (rows.length) {
     const { error } = await supabase.from("user_words").upsert(rows, { onConflict: "user_id,language,word_id" });
     if (error) throw error;
   }
-  const removed = Object.keys(previous.wordStatus).filter((key) => !(key in state.wordStatus)).flatMap((key) => {
-    const [language, wordId] = key.split(":");
-    return wordId && ["ja", "es", "fr"].includes(language) ? [{ language, wordId }] : [];
-  });
   for (const language of ["ja", "es", "fr"] as const) {
-    const ids = removed.filter((item) => item.language === language).map((item) => item.wordId);
+    const ids = removed.flatMap((key) => {
+      const [rowLanguage, wordId] = key.split(":");
+      return rowLanguage === language && wordId ? [wordId] : [];
+    });
     if (!ids.length) continue;
     const { error } = await supabase.from("user_words").delete().eq("user_id", userId).eq("language", language).in("word_id", ids);
     if (error) throw error;
   }
 }
 
-async function pushCards(userId: string, state: SyncState, previous: SyncState) {
+async function pushCards(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = cardRows(userId, state.cards);
+  const currentRows = cardRows(userId, state.cards);
+  const previousRows = cardRows(userId, previous.cards);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => `${row.language}:${row.word_id}:${row.card_type}`, full);
   if (rows.length) {
     const { error } = await supabase.from("user_cards").upsert(rows, { onConflict: "user_id,language,word_id,card_type" });
     if (error) throw error;
   }
-  const removed = previous.cards.filter((old) => !state.cards.some((current) => current.lang === old.lang && current.wordId === old.wordId && current.type === old.type));
-  for (const old of removed) {
-    const { error } = await supabase.from("user_cards").delete().eq("user_id", userId).eq("language", old.lang).eq("word_id", old.wordId).eq("card_type", old.type);
+  for (const key of removed) {
+    const [language, wordId, type] = key.split(":");
+    const { error } = await supabase.from("user_cards").delete().eq("user_id", userId).eq("language", language).eq("word_id", wordId).eq("card_type", type);
     if (error) throw error;
   }
 }
 
-async function pushMnemonics(userId: string, state: SyncState, previous: SyncState) {
+async function pushMnemonics(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = mnemonicRows(userId, state.userMnemonics);
+  const currentRows = mnemonicRows(userId, state.userMnemonics);
+  const previousRows = mnemonicRows(userId, previous.userMnemonics);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => `${row.language}:${row.word_id}`, full);
   if (rows.length) {
     const { error } = await supabase.from("user_mnemonics").upsert(rows, { onConflict: "user_id,language,word_id" });
     if (error) throw error;
   }
-  const removed = Object.keys(previous.userMnemonics).filter((key) => !(key in state.userMnemonics)).flatMap((key) => {
-    const [language, wordId] = key.split(":");
-    return wordId && ["ja", "es", "fr"].includes(language) ? [{ language, wordId }] : [];
-  });
   for (const language of ["ja", "es", "fr"] as const) {
-    const ids = removed.filter((item) => item.language === language).map((item) => item.wordId);
+    const ids = removed.flatMap((key) => {
+      const [rowLanguage, wordId] = key.split(":");
+      return rowLanguage === language && wordId ? [wordId] : [];
+    });
     if (!ids.length) continue;
     const { error } = await supabase.from("user_mnemonics").delete().eq("user_id", userId).eq("language", language).in("word_id", ids);
     if (error) throw error;
   }
 }
 
-async function pushCustomWords(userId: string, state: SyncState, previous: SyncState) {
+async function pushCustomWords(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = customWordRows(userId, state.customWords);
+  const currentRows = customWordRows(userId, state.customWords);
+  const previousRows = customWordRows(userId, previous.customWords);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => row.id, full);
   if (rows.length) {
     const { error } = await supabase.from("custom_words").upsert(rows, { onConflict: "id" });
     if (error) throw error;
   }
-  const removed = previous.customWords.map((word) => word.id).filter((id) => UUID.test(id) && !state.customWords.some((word) => word.id === id));
-  if (removed.length) {
-    const { error } = await supabase.from("custom_words").delete().eq("user_id", userId).in("id", removed);
+  const deletable = removed.filter((id) => UUID.test(id));
+  if (deletable.length) {
+    const { error } = await supabase.from("custom_words").delete().eq("user_id", userId).in("id", deletable);
     if (error) throw error;
   }
 }
 
-async function pushLibrary(userId: string, state: SyncState, previous: SyncState) {
+async function pushLibrary(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = textRows(userId, state.library);
+  const currentRows = textRows(userId, state.library);
+  const previousRows = textRows(userId, previous.library);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => row.id, full);
   if (rows.length) {
     const { error } = await supabase.from("texts").upsert(rows, { onConflict: "id" });
     if (error) throw error;
   }
-  const removed = previous.library.map((entry) => entry.id).filter((id) => UUID.test(id) && !state.library.some((entry) => entry.id === id));
-  if (removed.length) {
-    const { error } = await supabase.from("texts").delete().eq("user_id", userId).in("id", removed);
+  const deletable = removed.filter((id) => UUID.test(id));
+  if (deletable.length) {
+    const { error } = await supabase.from("texts").delete().eq("user_id", userId).in("id", deletable);
     if (error) throw error;
   }
 }
 
-async function pushActivity(userId: string, state: SyncState) {
+async function pushActivity(userId: string, state: SyncState, previous: SyncState, full: boolean) {
   if (!supabase) return;
-  const rows = activityRows(userId, state.doneByDate);
+  const currentRows = activityRows(userId, state.doneByDate);
+  const previousRows = activityRows(userId, previous.doneByDate);
+  const { upsert: rows, removed } = diffRowsByKey(currentRows, previousRows, (row) => `${row.date}:${row.language}`, full);
   if (rows.length) {
     const { error } = await supabase.from("daily_activity").upsert(rows, { onConflict: "user_id,date,language" });
     if (error) throw error;
   }
+  for (const key of removed) {
+    const [date, language] = key.split(":");
+    const { error } = await supabase.from("daily_activity").delete().eq("user_id", userId).eq("date", date).eq("language", language);
+    if (error) throw error;
+  }
 }
 
-export async function pushChangedSlices(userId: string, state: SyncState, previous: SyncState, slices: Set<SyncSlice>) {
+export async function pushChangedSlices(userId: string, state: SyncState, previous: SyncState, slices: Set<SyncSlice>, full = false) {
   if (!supabase || !slices.size) return;
   const jobs: Promise<void>[] = [];
-  if (slices.has("profile")) jobs.push(pushProfile(userId, state));
-  if (slices.has("langs")) jobs.push(pushLangs(userId, state, previous));
-  if (slices.has("wordStatus")) jobs.push(pushWords(userId, state, previous));
-  if (slices.has("cards")) jobs.push(pushCards(userId, state, previous));
-  if (slices.has("userMnemonics")) jobs.push(pushMnemonics(userId, state, previous));
-  if (slices.has("customWords")) jobs.push(pushCustomWords(userId, state, previous));
-  if (slices.has("library")) jobs.push(pushLibrary(userId, state, previous));
-  if (slices.has("doneByDate")) jobs.push(pushActivity(userId, state));
+  if (slices.has("profile")) jobs.push(pushProfile(userId, state, previous, full));
+  if (slices.has("langs")) jobs.push(pushLangs(userId, state, previous, full));
+  if (slices.has("wordStatus")) jobs.push(pushWords(userId, state, previous, full));
+  if (slices.has("cards")) jobs.push(pushCards(userId, state, previous, full));
+  if (slices.has("userMnemonics")) jobs.push(pushMnemonics(userId, state, previous, full));
+  if (slices.has("customWords")) jobs.push(pushCustomWords(userId, state, previous, full));
+  if (slices.has("library")) jobs.push(pushLibrary(userId, state, previous, full));
+  if (slices.has("doneByDate")) jobs.push(pushActivity(userId, state, previous, full));
   await Promise.all(jobs);
 }
 
@@ -453,7 +483,7 @@ export async function initializeUserSync(userId: string, email?: string | null) 
   if (hasLoginIntent && !snapshot.profile.onboarded && local.onboarded) {
     useApp.setState(normalizedLocalIds(local));
     const migrated = useApp.getState();
-    await pushChangedSlices(userId, migrated, migrated, new Set(ALL_SLICES));
+    await pushChangedSlices(userId, migrated, migrated, new Set(ALL_SLICES), true);
     useApp.setState({ ownerId: userId });
     return;
   }
