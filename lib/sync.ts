@@ -4,6 +4,7 @@ import type { LangCode, WordStatus } from "./types";
 import { useApp, type AppState, type CustomWord, type DoneByDate, type LibraryEntry, type StoredCard } from "./store";
 import { supabase } from "./supabase";
 import { consumeLoginIntent } from "./loginIntent";
+import { shouldResetLocal } from "./syncPolicy";
 
 export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
 export type SyncState = ReturnType<typeof useApp.getState>;
@@ -478,7 +479,7 @@ export async function pushChangedSlices(userId: string, state: SyncState, previo
 export async function initializeUserSync(userId: string, email?: string | null) {
   const hasLoginIntent = consumeLoginIntent(email);
   const current = useApp.getState();
-  if ((current.ownerId && current.ownerId !== userId) || !hasLoginIntent) current.reset();
+  if (shouldResetLocal(current.ownerId, userId, hasLoginIntent)) current.reset();
   const snapshot = await pullUser(userId);
   if (!snapshot.profile) throw new Error("Supabase profile is missing");
   const local = useApp.getState();
