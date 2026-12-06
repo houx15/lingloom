@@ -50,7 +50,10 @@ type AiDatabase = {
     CompositeTypes: Record<string, never>;
   };
 };
-type GrammarRequestContext = GrammarContext & { targetRequired?: boolean };
+type GrammarRequestContext = GrammarContext & {
+  targetRequired?: boolean;
+  task?: string;
+};
 type AiRequest = {
   task: AiTask;
   lang: LangCode;
@@ -118,14 +121,16 @@ function validContext(
     "explanation",
     "examples",
     "allowedPoints",
-  ], task === "grade" ? ["targetRequired"] : []) &&
+  ], task === "grade" ? ["targetRequired", "task"] : []) &&
     isShortString(value.pointId, 2000) &&
     isShortString(value.title, 2000) &&
     isShortString(value.explanation, 2000) &&
     isStringArray(value.examples) &&
     isStringArray(value.allowedPoints) &&
     (task !== "grade" || value.targetRequired === undefined ||
-      typeof value.targetRequired === "boolean");
+      typeof value.targetRequired === "boolean") &&
+    (task !== "grade" || value.task === undefined ||
+      isShortString(value.task, 500));
 }
 
 function validHistory(value: unknown): value is HistoryTurn[] {
@@ -255,12 +260,14 @@ function buildSystem(request: AiRequest) {
   if (request.task === "grade") {
     const context = request.context as GrammarContext & {
       targetRequired?: boolean;
+      task?: string;
     };
     return gradeSystem(
       request.lang,
       request.uiLang,
       context,
       context.targetRequired ?? true,
+      context.task,
     );
   }
   return converseSystem(

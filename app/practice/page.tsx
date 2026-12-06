@@ -67,7 +67,15 @@ function OutputPractice() {
   const check = async () => {
     const id = ++requestId.current;
     setChecking(true);
-    const result = await gradeOutput(code, app.uiLang, focus, v, TEXTS[code][0].sentences);
+    const result = await gradeOutput(
+      code,
+      app.uiLang,
+      focus,
+      v,
+      TEXTS[code][0].sentences,
+      true,
+      L(focus.outputTask),
+    );
     if (id !== requestId.current) return;
     setRes(result ?? mockCorrect(code, v, focus));
     setLive(result !== null);

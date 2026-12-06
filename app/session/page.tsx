@@ -392,7 +392,15 @@ function OutputStep({ onNext }: { onNext: () => void }) {
   const check = async () => {
     const id = ++requestId.current;
     setChecking(true);
-    const result = await gradeOutput(lang, app.uiLang, text.focus, value, text.sentences);
+    const result = await gradeOutput(
+      lang,
+      app.uiLang,
+      text.focus,
+      value,
+      text.sentences,
+      true,
+      L(text.focus.outputTask),
+    );
     if (id !== requestId.current) return;
     setRes(result ?? mockCorrect(lang, value, text.focus));
     setLive(result !== null);

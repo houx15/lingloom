@@ -13,6 +13,7 @@ type GrammarContext = {
   examples: string[];
   allowedPoints: string[];
   targetRequired?: boolean;
+  task?: string;
 };
 export type AiExample = { s: string; tr: string };
 export type AiAnswer = { answer: string; examples: AiExample[] };
@@ -166,10 +167,19 @@ export async function gradeOutput(
   input: string,
   sentences?: Sentence[],
   targetRequired = true,
+  task?: string,
 ): Promise<Correction | null> {
   const result = await requestAi(
     "grade",
-    { lang, uiLang, context: buildGrammarContext(lang, uiLang, focus, sentences, targetRequired), input },
+    {
+      lang,
+      uiLang,
+      context: {
+        ...buildGrammarContext(lang, uiLang, focus, sentences, targetRequired),
+        ...(task === undefined ? {} : { task }),
+      },
+      input,
+    },
     isGrade,
   );
   if (!result) return null;
