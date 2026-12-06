@@ -168,7 +168,8 @@
     "doneWords": "新词",
     "doneEx": "练习正确",
     "backHome": "回到今日",
-    "continueSeries": "再来一段"
+    "continueSeries": "再来一段",
+    "toWords": "下一步：生词"
   },
   "reader": {
     "tip": "点任意一个词查看释义和读音；浅色底的是生词。",

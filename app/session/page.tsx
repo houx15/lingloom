@@ -241,6 +241,11 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
   return (
     <div className="flex-1 px-5 pb-8">
       <p className="mb-3 text-sm text-ink-3">{t("exerciseOf", { i: Math.min(i + 1, exercises.length), n: exercises.length })}</p>
+      {!ex && (
+        <Button block tone="grammar" onClick={onNext}>
+          {t("toWords")}
+        </Button>
+      )}
       {ex && (
         <Exercise
           key={i}
@@ -263,15 +268,17 @@ function WordsStep({ onNext }: { onNext: () => void }) {
   const L = useL();
   const { text, lang } = useSessionText();
   const app = useApp();
+  const statusMap = useApp((x) => x.wordStatus);
   const newWords = useMemo(() => {
     const ids: { w: Word; si: number }[] = [];
     text.sentences.forEach((s, si) =>
       s.tokens.forEach((tok) => {
         const w = tok.w ? WORDS[lang][tok.w] : undefined;
-        if (w && w.status === "new" && !ids.find((x) => x.w.id === w.id)) ids.push({ w, si });
+        if (w && (statusMap[`${lang}:${w.id}`] ?? w.status) === "new" && !ids.find((x) => x.w.id === w.id)) ids.push({ w, si });
       }),
     );
     return ids;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- snapshot the list when the step opens
   }, [text, lang]);
   const [choice, setChoice] = useState<Record<string, "add" | "known" | "remove">>({});
   const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length;
@@ -395,12 +402,13 @@ function DoneStep() {
   const newCount = useMemo(() => new Set(text.sentences.flatMap((x) => x.tokens.filter((tk) => tk.w && WORDS[lang][tk.w]?.status === "new").map((tk) => tk.w))).size, [text, lang]);
   const saved = useRef(false);
   useEffect(() => {
-    if (saved.current) return;
+    if (saved.current || s.saved) return;
     saved.current = true;
-    app.markDone("A", minutes);
+    app.setSession({ saved: true });
+    app.markDone("A", minutes, lang);
     const series = app.library.filter((e) => e.topic === s.topic && e.lang === lang).length;
     app.addLibrary({ id: `${Date.now()}`, textId: text.id, lang, topic: s.topic, date: todayKey(), theme: text.focus.themeNo, newWords: newCount, series: series + 1 });
-  }, [app, minutes, s.topic, lang, text, newCount]);
+  }, [app, minutes, s.topic, s.saved, lang, text, newCount]);
   useEffect(() => {
     const id = window.setTimeout(() => setCelebrate(false), 1800);
     return () => clearTimeout(id);

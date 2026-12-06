@@ -168,7 +168,8 @@
     "doneWords": "new words",
     "doneEx": "exercises",
     "backHome": "Back to Today",
-    "continueSeries": "Another text"
+    "continueSeries": "Another text",
+    "toWords": "Next: new words"
   },
   "reader": {
     "tip": "Tap any word for meaning and sound; shaded words are new.",
