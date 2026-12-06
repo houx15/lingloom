@@ -36,9 +36,17 @@ const askOptions = {
   json: true as const,
 };
 
-Deno.test("normalizes base URLs and preserves full endpoints for both formats", () => {
+Deno.test("normalizes root, /v1, and full endpoints for both formats", () => {
   assertEquals(
     normalizeEndpoint("anthropic", "https://llm.example.test"),
+    "https://llm.example.test/v1/messages",
+  );
+  assertEquals(
+    normalizeEndpoint("anthropic", "https://llm.example.test/v1"),
+    "https://llm.example.test/v1/messages",
+  );
+  assertEquals(
+    normalizeEndpoint("anthropic", "https://llm.example.test/v1/"),
     "https://llm.example.test/v1/messages",
   );
   assertEquals(
@@ -46,7 +54,15 @@ Deno.test("normalizes base URLs and preserves full endpoints for both formats", 
     "https://llm.example.test/v1/messages",
   );
   assertEquals(
+    normalizeEndpoint("openai", "https://llm.example.test"),
+    "https://llm.example.test/chat/completions",
+  );
+  assertEquals(
     normalizeEndpoint("openai", "https://llm.example.test/v1"),
+    "https://llm.example.test/v1/chat/completions",
+  );
+  assertEquals(
+    normalizeEndpoint("openai", "https://llm.example.test/v1/"),
     "https://llm.example.test/v1/chat/completions",
   );
   assertEquals(

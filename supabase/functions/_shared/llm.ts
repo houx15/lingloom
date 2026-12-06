@@ -97,14 +97,15 @@ export function resolveLlmConfig(
 
 export function normalizeEndpoint(format: LlmFormat, baseUrl: string): string {
   const endpoint = baseUrl.trim();
-  const path = new URL(endpoint).pathname.replace(/\/+$/, "");
+  const url = new URL(endpoint);
+  const path = url.pathname.replace(/\/+$/, "");
   if (path.endsWith("/messages") || path.endsWith("/chat/completions")) {
     return endpoint;
   }
-  const url = new URL(endpoint);
-  url.pathname = `${path}${
-    format === "anthropic" ? "/v1/messages" : "/chat/completions"
-  }`;
+  const suffix = format === "anthropic"
+    ? path.endsWith("/v1") ? "/messages" : "/v1/messages"
+    : "/chat/completions";
+  url.pathname = `${path}${suffix}`;
   return url.toString();
 }
 
