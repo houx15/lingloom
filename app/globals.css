@@ -51,9 +51,12 @@
   --color-heat-3: #8ea597;
   --color-heat-4: #5f7f6c;
 
-  --color-mascot: #f4e6cf;
+  --color-mascot: #f6dcc0;
+  --color-mascot-hi: #fff4e6;
+  --color-mascot-deep: #e8bf98;
   --color-mascot-line: #c9ab7e;
-  --color-mascot-cheek: #e9b8ab;
+  --color-mascot-cheek: #ef9f95;
+  --color-mascot-eye: #3a3330;
 
   --radius-card: 1.25rem;
   --radius-chip: 999px;
