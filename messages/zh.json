@@ -12,7 +12,30 @@
     "light": "轻量",
     "weekdays": "一,二,三,四,五,六,日",
     "protoNote": "交互原型 · 内容为示例数据",
-    "dailyLimit": "每日新词上限 {n}"
+    "dailyLimit": "每日新词上限 {n}",
+    "account": "账号",
+    "loginToSync": "登录以同步进度",
+    "syncedAccount": "进度已同步",
+    "guestAccount": "当前为本地访客模式",
+    "login": "登录",
+    "signOut": "退出登录"
+  },
+  "auth": {
+    "title": "登录以同步进度",
+    "sub": "输入邮箱，我们会发送一次性登录链接。",
+    "email": "邮箱",
+    "emailPlaceholder": "name@example.com",
+    "send": "发送登录链接",
+    "sending": "正在发送…",
+    "sentTitle": "检查你的邮箱",
+    "sent": "登录链接已发送至 {email}。",
+    "sendFailed": "无法发送登录链接，请重试。",
+    "callback": "正在完成登录…",
+    "callbackError": "登录链接无效或已过期。",
+    "continue": "返回登录"
+  },
+  "sync": {
+    "failure": "同步失败，稍后重试"
   },
   "nav": {
     "today": "今日",
@@ -50,7 +73,8 @@
     "startIntro": "开始入门",
     "startFirst": "输入第一个话题",
     "startPlacement": "开始分级测试",
-    "goHome": "先去首页看看"
+    "goHome": "先去首页看看",
+    "loginSync": "登录以同步进度"
   },
   "today": {
     "where": "{lang} · 今日",

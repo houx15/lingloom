@@ -13,6 +13,8 @@ import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/components/SyncProvider";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
 
@@ -21,6 +23,7 @@ export default function Me() {
   const tc = useTranslations("common");
   const app = useApp();
   const router = useRouter();
+  const { email } = useAuth();
   const [pulse, setPulse] = useState("");
   const [pulseSent, setPulseSent] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -48,6 +51,23 @@ export default function Me() {
             <p className="text-xs text-ink-3">{t("since")}</p>
           </div>
         </div>
+
+        {supabase && (
+          <>
+            <SectionTitle>{tc("account")}</SectionTitle>
+            <Card className="flex items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{email ?? tc("loginToSync")}</p>
+                <p className="text-xs text-ink-3">{email ? tc("syncedAccount") : tc("guestAccount")}</p>
+              </div>
+              {email ? (
+                <Button variant="secondary" className="min-h-11" onClick={() => { void supabase?.auth.signOut(); }}>{tc("signOut")}</Button>
+              ) : (
+                <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
+              )}
+            </Card>
+          </>
+        )}
 
         <Link href="/library">
           <Card className="mt-4 flex items-center gap-3">

@@ -5,6 +5,7 @@ import zh from "@/messages/zh.json";
 import en from "@/messages/en.json";
 import { useApp } from "@/lib/store";
 import { useHydrated } from "@/lib/useHydrated";
+import { SyncProvider } from "@/components/SyncProvider";
 
 const MESSAGES = { zh, en };
 
@@ -18,7 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [ui, fontScale]);
   return (
     <NextIntlClientProvider locale={ui} messages={MESSAGES[ui]} timeZone="Asia/Shanghai">
-      {hydrated ? children : <Skeleton />}
+      {hydrated ? <SyncProvider>{children}</SyncProvider> : <Skeleton />}
     </NextIntlClientProvider>
   );
 }

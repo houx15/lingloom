@@ -15,7 +15,7 @@ const TABS = [
   { href: "/me", key: "me", icon: User },
 ] as const;
 
-const FULLSCREEN = ["/onboarding", "/session", "/review/run", "/practice", "/intro", "/placement", "/conversation"];
+const FULLSCREEN = ["/onboarding", "/session", "/review/run", "/practice", "/intro", "/placement", "/conversation", "/login", "/auth/callback"];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname().replace(/\/$/, "") || "/";
@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const full = FULLSCREEN.some((p) => path.startsWith(p)) || (path === "/words" && wordMemoryActive);
   useEffect(() => {
-    if (!onboarded && !path.startsWith("/onboarding") && !path.startsWith("/admin")) router.replace("/onboarding");
+    if (!onboarded && !path.startsWith("/onboarding") && !path.startsWith("/admin") && !path.startsWith("/login") && !path.startsWith("/auth/callback")) router.replace("/onboarding");
   }, [onboarded, path, router]);
   return (
     <div className="mx-auto min-h-dvh max-w-[430px] bg-bg">
