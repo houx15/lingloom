@@ -63,14 +63,27 @@ export default function Conversation() {
       text: message.text,
     }));
     const scenarioItem = SCENARIOS.find((item) => item.id === scenario);
-    const scenarioName = scenarioItem
-      ? L(scenarioItem.title)
-      : app.uiLang === "zh" ? "聊最近感兴趣的话题" : "talk about a recent interest";
+    const recentTopics = app.recentTopics.slice(0, 5);
+    let scenarioName: string;
+    if (scenarioItem) {
+      scenarioName = L(scenarioItem.title);
+    } else if (scenario === "free" && recentTopics.length > 0) {
+      scenarioName = app.uiLang === "zh"
+        ? `聊这些最近感兴趣的话题：${recentTopics.join("、")}`
+        : `Talk about these recent interests: ${recentTopics.join(", ")}`;
+    } else {
+      scenarioName = app.uiLang === "zh"
+        ? "聊最近感兴趣的话题"
+        : "talk about a recent interest";
+    }
     const role = scenario === "order"
       ? app.uiLang === "zh" ? "咖啡店店员" : "a cafe worker"
       : app.uiLang === "zh" ? "友好的对话伙伴" : "a friendly conversation partner";
     const knownWords = Object.values(WORDS[code])
-      .filter((word) => (app.wordStatus[word.id] ?? word.status) !== "new")
+      .filter((word) => {
+        const status = app.wordStatus[`${code}:${word.id}`] ?? word.status;
+        return status === "learning" || status === "mastered";
+      })
       .slice(0, 80)
       .map((word) => word.lemma);
     const context = {
@@ -141,6 +154,13 @@ export default function Conversation() {
 
   if (report) {
     const done = turn >= script.length - 1 && errors.length <= 2;
+    const shownWords = msgs.flatMap((message) => {
+      if (message.from !== "ai" || message.live || message.turn === undefined) {
+        return [];
+      }
+      const word = script[message.turn]?.newWord;
+      return word ? [word] : [];
+    });
     return (
       <div className="flex min-h-dvh flex-col">
         <TopBar where={`${langName} · ${t("report")}`} close={() => router.push("/today")} />
@@ -151,9 +171,12 @@ export default function Conversation() {
             <p className="text-sm text-ink-2">{t("taskCriteria")}</p>
           </div>
           <h2 className="mb-2 mt-6 font-semibold">{t("newWords")}</h2>
-          {script.filter((s) => s.newWord).map((s) => (
-            <Card key={s.newWord!.w} className="mb-2 flex items-center justify-between">
-              <span><span className={clsx("font-semibold", LANG_FONT[code])}>{s.newWord!.w}</span> <span className="text-sm text-ink-2">{L(s.newWord!.gloss)}</span></span>
+          {shownWords.map((word) => (
+            <Card key={word.w} className="mb-2 flex items-center justify-between">
+              <span>
+                <span className={clsx("font-semibold", LANG_FONT[code])}>{word.w}</span>{" "}
+                <span className="text-sm text-ink-2">{L(word.gloss)}</span>
+              </span>
               <Button variant="soft" className="min-h-9 px-3 text-xs">{t("addReview")}</Button>
             </Card>
           ))}
@@ -222,7 +245,9 @@ export default function Conversation() {
         <div className="border-t border-line bg-surface px-4 pb-4 pt-2">
           <div className="flex items-center gap-2">
             <Pill tone="output">{t("turnOf", { i: turn + 1, n: script.length - 1 })}</Pill>
-            <button onClick={() => setInput(cur.hint)} className="ml-auto flex min-h-9 items-center gap-1 rounded-xl px-2 text-xs text-output-ink"><Lightbulb size={14} />{t("hint")}</button>
+            {!msgs.some((message) => message.from === "ai" && message.live) && (
+              <button onClick={() => setInput(cur.hint)} className="ml-auto flex min-h-9 items-center gap-1 rounded-xl px-2 text-xs text-output-ink"><Lightbulb size={14} />{t("hint")}</button>
+            )}
           </div>
           <div className="mt-1 flex items-start gap-2">
             <div className="flex-1"><AidedInput lang={code} value={input} onChange={setInput} onEnter={send} placeholder={t("placeholder")} /></div>
