@@ -44,11 +44,9 @@ export default function Onboarding() {
             <span key={i} className={clsx("h-1.5 flex-1 rounded-full transition", i <= step ? "bg-ink" : "bg-line")} />
           ))}
         </div>
-        {step < STEPS - 1 && (
-          <button className="min-h-11 px-2 text-sm text-ink-2" onClick={next}>
-            {tc("skip")}
-          </button>
-        )}
+        <button className="min-h-11 px-2 text-sm text-ink-2" onClick={() => step === STEPS - 1 ? finish("today") : next()}>
+          {tc("skip")}
+        </button>
       </div>
 
       <div key={step} className="flex flex-1 animate-rise flex-col pt-8">
