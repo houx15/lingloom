@@ -34,6 +34,7 @@ export function AidedInput({ lang, value, onChange, placeholder, rows = 1, onEnt
         autoCorrect="off"
         spellCheck={false}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === "Enter" && onEnter && (rows === 1 || submitOnEnter)) {
             e.preventDefault();
             onEnter();
