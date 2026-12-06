@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* Design tokens — the only place raw color values may appear (AC-11.2). */
+@theme {
+  --color-bg: #f6f3ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #efebe5;
+  --color-line: #e3ded6;
+  --color-ink: #2e2c29;
+  --color-ink-2: #5f5b55;
+  --color-ink-3: #8e8981;
+
+  /* Category colors (Morandi): vocab / grammar / sound / output */
+  --color-vocab: #8ea597;
+  --color-vocab-soft: #e3ebe5;
+  --color-vocab-ink: #4a6656;
+  --color-grammar: #c79e9b;
+  --color-grammar-soft: #f3e4e2;
+  --color-grammar-ink: #8a5552;
+  --color-sound: #92a6bb;
+  --color-sound-soft: #e2e9f0;
+  --color-sound-ink: #4b6380;
+  --color-output: #cbb389;
+  --color-output-soft: #f2ead9;
+  --color-output-ink: #7a6234;
+
+  /* Language accents */
+  --color-ja: #ad8aa3;
+  --color-ja-soft: #f0e6ed;
+  --color-es: #cf9f7a;
+  --color-es-soft: #f6e9de;
+  --color-fr: #9897c0;
+  --color-fr-soft: #e8e7f3;
+
+  /* States */
+  --color-ok: #5f8f6c;
+  --color-ok-soft: #e1eee4;
+  --color-bad: #b86f62;
+  --color-bad-soft: #f5e2de;
+  --color-near: #b8913f;
+  --color-near-soft: #f5ecd6;
+
+  /* Grammatical gender — neutral, non-stereotyped */
+  --color-gender-m: #6f9a97;
+  --color-gender-f: #b9965a;
+
+  /* Heatmap scale */
+  --color-heat-0: #ebe7e1;
+  --color-heat-1: #d5dfd8;
+  --color-heat-2: #b2c7b9;
+  --color-heat-3: #8ea597;
+  --color-heat-4: #5f7f6c;
+
+  --color-mascot: #f4e6cf;
+  --color-mascot-line: #c9ab7e;
+  --color-mascot-cheek: #e9b8ab;
+
+  --radius-card: 1.25rem;
+  --radius-chip: 999px;
+  --shadow-card: 0 1px 2px rgb(46 44 41 / 0.04), 0 4px 16px rgb(46 44 41 / 0.06);
+  --shadow-pop: 0 8px 32px rgb(46 44 41 / 0.16);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-jp: var(--font-noto-jp), "Hiragino Sans", "Yu Gothic", sans-serif;
+
+  --animate-pop: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --animate-fade: fade 220ms ease-out;
+  --animate-rise: rise 280ms ease-out;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rise {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+html, body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-jp { font-family: var(--font-jp); }
+
+ruby rt {
+  font-size: max(10px, 0.5em);
+  color: var(--color-ink-2);
+}
+
+.gender-m { text-decoration: underline solid var(--color-gender-m) 2px; text-underline-offset: 6px; }
+.gender-f { text-decoration: underline dashed var(--color-gender-f) 2px; text-underline-offset: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

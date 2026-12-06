@@ -1,0 +1,118 @@
+import type { SampleText, Word } from "../types";
+import { POS } from "./pos";
+
+export const ES_WORDS: Record<string, Word> = {
+  ser: { id: "ser", lemma: "ser", pos: POS.v, gloss: { zh: "是", en: "to be" }, status: "mastered" },
+  gustar: { id: "gustar", lemma: "gustar", pos: POS.v, gloss: { zh: "让…喜欢", en: "to please (to like)" }, status: "learning",
+    mnemonic: { zh: "gustar 像“够斯塔”：够味儿，我喜欢", en: "Think \"gusto\": it gives me gusto → I like it" } },
+  mucho: { id: "mucho", lemma: "mucho", pos: POS.adv, gloss: { zh: "很，很多", en: "a lot, much" }, status: "mastered" },
+  cafe: { id: "cafe", lemma: "café", pos: POS.n, gender: "m", gloss: { zh: "咖啡；咖啡馆", en: "coffee; café" }, status: "mastered" },
+  cada: { id: "cada", lemma: "cada", pos: POS.a, gloss: { zh: "每个", en: "each, every" }, status: "learning" },
+  manana: { id: "manana", lemma: "mañana", pos: POS.n, gender: "f", gloss: { zh: "早上；明天", en: "morning; tomorrow" }, status: "learning" },
+  tomar: { id: "tomar", lemma: "tomar", pos: POS.v, gloss: { zh: "喝；拿", en: "to drink; to take" }, status: "learning" },
+  leche: { id: "leche", lemma: "leche", pos: POS.n, gender: "f", gloss: { zh: "牛奶", en: "milk" }, status: "new" },
+  hay: { id: "hay", lemma: "hay", pos: POS.exp, gloss: { zh: "有（存在）", en: "there is / are" }, status: "mastered" },
+  cafeteria: { id: "cafeteria", lemma: "cafetería", pos: POS.n, gender: "f", gloss: { zh: "咖啡馆", en: "café, coffee shop" }, status: "new",
+    transfer: { zh: "不是英语 cafeteria（自助食堂），在西语里就是咖啡馆。", en: "Not a self-service canteen — in Spanish it's a café." } },
+  pequeno: { id: "pequeno", lemma: "pequeño", pos: POS.a, gloss: { zh: "小的", en: "small" }, status: "learning" },
+  cerca: { id: "cerca", lemma: "cerca (de)", pos: POS.adv, gloss: { zh: "在…附近", en: "near" }, status: "new" },
+  casa: { id: "casa", lemma: "casa", pos: POS.n, gender: "f", gloss: { zh: "家，房子", en: "house, home" }, status: "mastered" },
+  encantar: { id: "encantar", lemma: "encantar", pos: POS.v, gloss: { zh: "让…非常喜欢", en: "to delight (to love)" }, status: "new" },
+  pastel: { id: "pastel", lemma: "pastel", pos: POS.n, gender: "m", gloss: { zh: "蛋糕，点心", en: "cake, pastry" }, status: "new" },
+  frio: { id: "frio", lemma: "frío", pos: POS.a, gloss: { zh: "冷的", en: "cold" }, status: "new" },
+  gato: { id: "gato", lemma: "gato", pos: POS.n, gender: "m", gloss: { zh: "猫", en: "cat" }, status: "learning" },
+  negro: { id: "negro", lemma: "negro", pos: POS.a, gloss: { zh: "黑色的", en: "black" }, status: "learning" },
+  muy: { id: "muy", lemma: "muy", pos: POS.adv, gloss: { zh: "很", en: "very" }, status: "mastered" },
+  dormir: { id: "dormir", lemma: "dormir", pos: POS.v, gloss: { zh: "睡觉", en: "to sleep" }, status: "new",
+    mnemonic: { zh: "dormir ≈ dormitory（宿舍）：宿舍就是睡觉的地方", en: "dormitory = where you dormir (sleep)" } },
+  sofa: { id: "sofa", lemma: "sofá", pos: POS.n, gender: "m", gloss: { zh: "沙发", en: "sofa" }, status: "new" },
+  tambien: { id: "tambien", lemma: "también", pos: POS.adv, gloss: { zh: "也", en: "also, too" }, status: "learning" },
+  pescado: { id: "pescado", lemma: "pescado", pos: POS.n, gender: "m", gloss: { zh: "鱼（食物）", en: "fish (as food)" }, status: "new",
+    mnemonic: { zh: "餐桌上的鱼是 pescado，水里游的鱼是 pez", en: "Fish on the plate: pescado; fish in the water: pez" } },
+  perro: { id: "perro", lemma: "perro", pos: POS.n, gender: "m", gloss: { zh: "狗", en: "dog" }, status: "learning" },
+};
+
+const focusBase = {
+  themeNo: 7,
+  title: { zh: "gustar 结构：me gusta / me gustan", en: "gustar: me gusta / me gustan" },
+  tags: {
+    gusta: { zh: "gustar", en: "gustar" },
+    encanta: { zh: "encantar", en: "encantar" },
+  },
+  explanation: {
+    zh: "gustar 的意思是“让…喜欢”，喜欢的东西才是主语。一样东西用 gusta，多样东西用 gustan：me gusta el café，me gustan los pasteles。me（我）、te（你）放在动词前；否定把 no 放在最前：No me gusta。encantar（非常喜欢）用法相同。",
+    en: "gustar means \"to please\": the thing you like is the subject. One thing → gusta, several → gustan: me gusta el café, me gustan los pasteles. me (me), te (you) go before the verb; no goes first: No me gusta. encantar (to love) works the same way.",
+  },
+  mnemonic: {
+    zh: "一样东西 gusta，多样东西 gustan；我 me 你 te，no 站最前",
+    en: "One thing: gusta; many: gustan. me, te before the verb; no goes first",
+  },
+  outputTask: { zh: "用 me gusta / me gustan 写一句：你喜欢吃什么或喝什么？", en: "Write one sentence with me gusta / me gustan: what food or drink do you like?" },
+  outputMarker: ["gusta", "encanta"],
+};
+
+export const ES_TEXTS: SampleText[] = [
+  {
+    id: "es-coffee",
+    lang: "es",
+    keywords: ["咖啡", "coffee", "café", "cafe"],
+    topic: { zh: "咖啡", en: "Coffee" },
+    genre: "diary",
+    sentences: [
+      { tokens: [{ s: "Soy", w: "ser" }, { s: "Ana", st: [0, 1] }, { s: "y" }, { s: "me", g: "gusta" }, { s: "gusta", w: "gustar", g: "gusta", st: [0, 3] }, { s: "mucho", w: "mucho", st: [0, 2] }, { s: "el" }, { s: "café", w: "cafe", st: [2, 4] }, { s: ".", p: true }],
+        tr: { zh: "我是安娜，我很喜欢咖啡。", en: "I'm Ana and I really like coffee." } },
+      { tokens: [{ s: "Cada", w: "cada", st: [0, 2] }, { s: "mañana", w: "manana", st: [2, 4] }, { s: "tomo", w: "tomar", st: [0, 2] }, { s: "un" }, { s: "café", w: "cafe", st: [2, 4] }, { s: "con" }, { s: "leche", w: "leche", st: [0, 2] }, { s: ".", p: true }],
+        tr: { zh: "每天早上我喝一杯加奶的咖啡。", en: "Every morning I have a coffee with milk." } },
+      { tokens: [{ s: "Hay", w: "hay" }, { s: "una", st: [0, 1] }, { s: "cafetería", w: "cafeteria", st: [6, 8] }, { s: "pequeña", w: "pequeno", st: [2, 5] }, { s: "cerca", w: "cerca", st: [0, 3] }, { s: "de" }, { s: "mi" }, { s: "casa", w: "casa", st: [0, 2] }, { s: ".", p: true }],
+        tr: { zh: "我家附近有一家小咖啡馆。", en: "There's a small café near my house." } },
+      { tokens: [{ s: "Me", g: "encanta" }, { s: "encantan", w: "encantar", g: "encanta", st: [2, 5] }, { s: "los" }, { s: "pasteles", w: "pastel", st: [3, 5] }, { s: "de" }, { s: "la" }, { s: "cafetería", w: "cafeteria", st: [6, 8] }, { s: ".", p: true }],
+        tr: { zh: "我超爱那家咖啡馆的点心。", en: "I love the pastries at the café." } },
+      { tokens: [{ s: "No", g: "gusta" }, { s: "me", g: "gusta" }, { s: "gusta", w: "gustar", g: "gusta", st: [0, 3] }, { s: "el" }, { s: "café", w: "cafe", st: [2, 4] }, { s: "frío", w: "frio", st: [0, 3] }, { s: ".", p: true }],
+        tr: { zh: "我不喜欢冷咖啡。", en: "I don't like cold coffee." } },
+      { tokens: [{ s: "¿", join: true }, { s: "Y" }, { s: "a" }, { s: "ti" }, { s: "?", p: true }, { s: "¿", join: true }, { s: "Te", g: "gusta" }, { s: "gusta", w: "gustar", g: "gusta", st: [0, 3] }, { s: "el" }, { s: "café", w: "cafe", st: [2, 4] }, { s: "?", p: true }],
+        tr: { zh: "你呢？你喜欢咖啡吗？", en: "And you? Do you like coffee?" } },
+    ],
+    focus: {
+      ...focusBase,
+      exampleIdx: 0,
+      exercises: [
+        { kind: "cloze", prompt: "Me ___ los pasteles.", options: ["gusta", "gustan", "gusto"], answer: "gustan" },
+        { kind: "cloze", prompt: "¿Te ___ el café?", options: ["gusta", "gustan", "gustas"], answer: "gusta" },
+        { kind: "order", parts: ["café", "gusta", "Me", "el"], answer: ["Me", "gusta", "el", "café"], joiner: " " },
+        { kind: "transform", from: "Me gusta el té.", instruction: { zh: "改成否定句", en: "Make it negative" }, answer: "No me gusta el té." },
+      ],
+      outputSample: "Me gustan los pasteles.",
+    },
+  },
+  {
+    id: "es-cat",
+    lang: "es",
+    keywords: ["猫", "cat", "gato", "宠物", "pet"],
+    topic: { zh: "我的猫", en: "My cat" },
+    genre: "intro",
+    sentences: [
+      { tokens: [{ s: "Coco", st: [0, 2] }, { s: "es", w: "ser" }, { s: "mi" }, { s: "gato", w: "gato", st: [0, 2] }, { s: ".", p: true }],
+        tr: { zh: "可可是我的猫。", en: "Coco is my cat." } },
+      { tokens: [{ s: "Es", w: "ser" }, { s: "negro", w: "negro", st: [0, 2] }, { s: "y" }, { s: "muy", w: "muy" }, { s: "pequeño", w: "pequeno", st: [2, 5] }, { s: ".", p: true }],
+        tr: { zh: "它是黑色的，很小。", en: "He's black and very small." } },
+      { tokens: [{ s: "A" }, { s: "Coco", st: [0, 2] }, { s: "le", g: "gusta" }, { s: "gusta", w: "gustar", g: "gusta", st: [0, 3] }, { s: "dormir", w: "dormir", st: [3, 6] }, { s: "en" }, { s: "el" }, { s: "sofá", w: "sofa", st: [2, 4] }, { s: ".", p: true }],
+        tr: { zh: "可可喜欢在沙发上睡觉。", en: "Coco likes to sleep on the sofa." } },
+      { tokens: [{ s: "También", w: "tambien", st: [3, 7] }, { s: "le", g: "encanta" }, { s: "encanta", w: "encantar", g: "encanta", st: [2, 5] }, { s: "el" }, { s: "pescado", w: "pescado", st: [3, 5] }, { s: ".", p: true }],
+        tr: { zh: "它也超爱吃鱼。", en: "He also loves fish." } },
+      { tokens: [{ s: "No", g: "gusta" }, { s: "le", g: "gusta" }, { s: "gustan", w: "gustar", g: "gusta", st: [0, 3] }, { s: "los" }, { s: "perros", w: "perro", st: [0, 2] }, { s: ".", p: true }],
+        tr: { zh: "它不喜欢狗。", en: "He doesn't like dogs." } },
+      { tokens: [{ s: "¡", join: true }, { s: "Me", g: "gusta" }, { s: "gusta", w: "gustar", g: "gusta", st: [0, 3] }, { s: "mucho", w: "mucho", st: [0, 2] }, { s: "mi" }, { s: "gato", w: "gato", st: [0, 2] }, { s: "!", p: true }],
+        tr: { zh: "我很喜欢我的猫！", en: "I really like my cat!" } },
+    ],
+    focus: {
+      ...focusBase,
+      exampleIdx: 2,
+      exercises: [
+        { kind: "cloze", prompt: "No le ___ los perros.", options: ["gusta", "gustan"], answer: "gustan" },
+        { kind: "cloze", prompt: "A Coco le ___ el pescado.", options: ["encanta", "encantan"], answer: "encanta" },
+        { kind: "transform", from: "Me gusta el gato.", instruction: { zh: "改成复数：los gatos", en: "Make it plural: los gatos" }, answer: "Me gustan los gatos." },
+      ],
+      outputSample: "Me encantan los gatos.",
+    },
+  },
+];

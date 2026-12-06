@@ -1,0 +1,175 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import clsx from "clsx";
+import { ChevronRight, Download, Library, Minus, Plus, Shield, Trash2 } from "lucide-react";
+import { TopBar } from "@/components/TopBar";
+import { Button, Card, Pill, Segmented, SectionTitle, Toggle } from "@/components/ui";
+import { Mascot } from "@/components/Mascot";
+import { defaultLang, useApp } from "@/lib/store";
+import { LANG_META } from "@/lib/content";
+import { LANG_SOFT } from "@/lib/langStyle";
+import type { LangCode } from "@/lib/types";
+import type { Anchor } from "@/lib/core/sizing";
+
+const ALL: LangCode[] = ["ja", "es", "fr"];
+
+export default function Me() {
+  const t = useTranslations("me");
+  const tc = useTranslations("common");
+  const app = useApp();
+  const router = useRouter();
+  const [pulse, setPulse] = useState("");
+  const [pulseSent, setPulseSent] = useState(false);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
+  const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
+
+  const exportData = () => {
+    const s = useApp.getState();
+    const data = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== "function"));
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lingloom-export.json";
+    a.click();
+  };
+
+  return (
+    <div>
+      <TopBar where={t("where")} />
+      <div className="px-5">
+        <div className="flex items-center gap-3">
+          <Mascot mood="happy" size={56} />
+          <div className="flex-1">
+            <input value={app.displayName} onChange={(e) => app.set({ displayName: e.target.value })} placeholder={t("namePh")} className="w-full bg-transparent text-xl font-bold outline-none placeholder:text-ink-3" />
+            <p className="text-xs text-ink-3">{t("since")}</p>
+          </div>
+        </div>
+
+        <Link href="/library">
+          <Card className="mt-4 flex items-center gap-3">
+            <Library size={20} className="text-vocab-ink" />
+            <div className="flex-1"><p className="font-semibold">{t("library")}</p><p className="text-xs text-ink-3">{t("librarySub", { n: app.library.length + 6 })}</p></div>
+            <ChevronRight size={18} className="text-ink-3" />
+          </Card>
+        </Link>
+
+        <SectionTitle>{t("langs")}</SectionTitle>
+        <div className="space-y-2">
+          {app.langs.map((l) => (
+            <Card key={l.code}>
+              <div className="flex items-center gap-3">
+                <span className={clsx("flex h-10 w-10 items-center justify-center rounded-2xl font-bold", LANG_SOFT[l.code])}>{LANG_META[l.code].flagText}</span>
+                <div className="flex-1">
+                  <p className="font-semibold">{LANG_META[l.code].name[app.uiLang]}</p>
+                  <p className="text-xs text-ink-3">{tc("themeN", { n: l.theme })}</p>
+                </div>
+                <div className="w-36"><Segmented value={l.mode} onChange={(v) => updateLang(l.code, { mode: v })} options={[{ value: "main", label: tc("main") }, { value: "light", label: tc("light") }]} /></div>
+              </div>
+              {l.mode === "main" && (
+                <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-sm">
+                  <span>{t("dailyLimit")}</span>
+                  <div className="flex items-center gap-2">
+                    <button aria-label="-" onClick={() => updateLang(l.code, { dailyLimit: Math.max(5, l.dailyLimit - 1) })} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-2"><Minus size={16} /></button>
+                    <span className="w-6 text-center font-semibold">{l.dailyLimit}</span>
+                    <button aria-label="+" onClick={() => updateLang(l.code, { dailyLimit: Math.min(20, l.dailyLimit + 1) })} className="flex h-10 w-10 items-center justify-center rounded-full bg-surface-2"><Plus size={16} /></button>
+                  </div>
+                </div>
+              )}
+              {l.code === "es" && (
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3 text-sm">
+                  <span>{t("accent")}</span>
+                  <div className="w-44"><Segmented value={l.accent ?? "latam"} onChange={(v) => updateLang("es", { accent: v })} options={[{ value: "latam", label: t("latam") }, { value: "spain", label: t("spain") }]} /></div>
+                </div>
+              )}
+            </Card>
+          ))}
+          {missing.map((c) => (
+            <button key={c} onClick={() => app.set({ langs: [...app.langs, defaultLang(c)] })} className="flex min-h-13 w-full items-center gap-2 rounded-card border border-dashed border-line px-4 text-sm text-ink-2">
+              <Plus size={16} /> {t("addLang", { lang: LANG_META[c].name[app.uiLang] })}
+            </button>
+          ))}
+        </div>
+
+        <SectionTitle>{t("study")}</SectionTitle>
+        <Card className="space-y-4">
+          <div>
+            <p className="mb-2 text-sm">{t("anchor")}</p>
+            <Segmented<Anchor> value={app.anchor} onChange={(v) => app.set({ anchor: v })} options={[5, 10, 15].map((m) => ({ value: m as Anchor, label: tc("minutes", { n: m }) }))} />
+            <p className="mt-1 text-[11px] text-ink-3">{t("anchorNote")}</p>
+          </div>
+          <Row label={t("silent")} sub={t("silentSub")}><Toggle checked={app.silent} onChange={(v) => app.set({ silent: v })} label={t("silent")} /></Row>
+          <Row label={t("autoAdjust")} sub={t("autoAdjustSub")}><Toggle checked={app.autoAdjust} onChange={(v) => app.set({ autoAdjust: v })} label={t("autoAdjust")} /></Row>
+          <Row label={t("reminder")} sub={t("reminderSub")}><Toggle checked={app.reminder} onChange={(v) => app.set({ reminder: v })} label={t("reminder")} /></Row>
+          {app.reminder && (
+            <div className="flex items-center justify-between text-sm">
+              <span>{t("reminderTime")}</span>
+              <input type="time" value={app.reminderTime} onChange={(e) => app.set({ reminderTime: e.target.value })} className="min-h-11 rounded-xl bg-surface-2 px-3" />
+            </div>
+          )}
+          {app.reminder && <p className="rounded-xl bg-output-soft p-2 text-[11px] text-output-ink">{t("iosNote")}</p>}
+        </Card>
+
+        <SectionTitle>{t("display")}</SectionTitle>
+        <Card className="space-y-4">
+          <div>
+            <p className="mb-2 text-sm">{t("uiLang")}</p>
+            <Segmented value={app.uiLang} onChange={(v) => app.set({ uiLang: v })} options={[{ value: "zh", label: "中文" }, { value: "en", label: "English" }]} />
+          </div>
+          <div>
+            <p className="mb-2 text-sm">{t("fontSize")}</p>
+            <Segmented value={app.fontScale} onChange={(v) => app.set({ fontScale: v })} options={[{ value: 0.9, label: "A-" }, { value: 1, label: "A" }, { value: 1.15, label: "A+" }]} />
+          </div>
+        </Card>
+
+        <SectionTitle>{t("pulse")}</SectionTitle>
+        <Card tone="output">
+          {pulseSent ? (
+            <p className="text-sm">{t("pulseThanks")}</p>
+          ) : (
+            <>
+              <p className="text-sm">{t("pulseQ")}</p>
+              <textarea value={pulse} onChange={(e) => setPulse(e.target.value)} rows={2} className="mt-2 w-full rounded-xl bg-surface p-2 text-sm outline-none" />
+              <div className="mt-2 flex gap-2">
+                <Button variant="secondary" className="min-h-10 flex-1" disabled={!pulse.trim()} onClick={() => setPulseSent(true)}>{t("send")}</Button>
+                <Button variant="ghost" className="min-h-10" onClick={() => setPulseSent(true)}>{tc("skip")}</Button>
+              </div>
+            </>
+          )}
+        </Card>
+
+        <SectionTitle>{t("data")}</SectionTitle>
+        <Card className="divide-y divide-line p-0">
+          <button onClick={exportData} className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-sm"><Download size={18} />{t("export")}</button>
+          <Link href="/admin" className="flex min-h-13 w-full items-center gap-3 px-4 text-sm"><Shield size={18} />{t("admin")}<Pill className="ml-auto">admin</Pill></Link>
+          <button onClick={() => setConfirmDel(true)} className="flex min-h-13 w-full items-center gap-3 px-4 text-left text-sm text-bad"><Trash2 size={18} />{t("delete")}</button>
+        </Card>
+        {confirmDel && (
+          <Card className="mt-2 animate-rise border border-bad">
+            <p className="text-sm">{t("deleteConfirm")}</p>
+            <div className="mt-3 flex gap-2">
+              <Button variant="secondary" className="flex-1" onClick={() => setConfirmDel(false)}>{tc("cancel")}</Button>
+              <button className="min-h-11 flex-1 rounded-2xl bg-bad font-semibold text-surface" onClick={() => { app.reset(); router.replace("/onboarding"); }}>{t("deleteYes")}</button>
+            </div>
+          </Card>
+        )}
+        <p className="mt-6 text-center text-[11px] text-ink-3">{tc("protoNote")}</p>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, sub, children }: { label: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <p className="text-sm">{label}</p>
+        {sub && <p className="text-[11px] text-ink-3">{sub}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}

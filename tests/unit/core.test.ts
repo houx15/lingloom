@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { romajiToKana as toKana } from "@/lib/core/romaji";
+import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
+import { computeStreaks, heatLevel } from "@/lib/core/streak";
+import { canAdvanceTheme } from "@/lib/core/advance";
+import { judgeTyped } from "@/lib/core/answer";
+import { shouldOfferMnemonic } from "@/lib/core/leech";
+import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
+import { placementStart } from "@/lib/content/placement";
+import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
+import { review, scheduler } from "@/lib/core/fsrs";
+
+describe("§4.2 recommendation (AC-F2.2)", () => {
+  it("recommends B when due reviews take ≥ 60% of the anchor", () => {
+    expect(recommendSession({ dueReviewMinutes: 6, anchorMinutes: 10, doneToday: { A: false, B: false } })).toBe("B");
+  });
+  it("recommends A otherwise", () => {
+    expect(recommendSession({ dueReviewMinutes: 5, anchorMinutes: 10, doneToday: { A: false, B: false } })).toBe("A");
+  });
+  it("recommends C once A and B are done", () => {
+    expect(recommendSession({ dueReviewMinutes: 9, anchorMinutes: 10, doneToday: { A: true, B: true } })).toBe("C");
+  });
+  it("rotates languages by day unless pinned", () => {
+    expect(suggestLanguage(["ja", "es"], 0)).toBe("ja");
+    expect(suggestLanguage(["ja", "es"], 1)).toBe("es");
+    expect(suggestLanguage(["ja", "es"], 1, "ja")).toBe("ja");
+  });
+});
+
+describe("F12a streaks and heat buckets (AC-F12.2)", () => {
+  it("buckets minutes into five levels", () => {
+    expect([0, 1, 9, 10, 19, 20, 29, 30, 90].map(heatLevel)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  });
+  it("two missed days per week do not break the streak", () => {
+    // Mon..Sun: studied except Wed & Sat
+    expect(computeStreaks([true, true, false, true, true, false, true], 1).current).toBe(5);
+  });
+  it("a third missed day in the same week breaks it", () => {
+    expect(computeStreaks([true, false, false, false, true, true, true], 1).current).toBe(3);
+  });
+  it("allowance resets on Monday across weeks", () => {
+    const wk = [true, true, false, true, true, false, true];
+    expect(computeStreaks([...wk, ...wk], 1).current).toBe(10);
+  });
+  it("today not yet studied does not break the streak", () => {
+    expect(computeStreaks([true, true, true, false], 1).current).toBe(3);
+  });
+});
+
+describe("§5.3 theme advance (AC-5.4)", () => {
+  const ok = { textsDone: 3, last10Accuracy: 0.8, reviewedNewWordRatio: 0.7 };
+  it("passes only when all three hold", () => expect(canAdvanceTheme(ok).ok).toBe(true));
+  it("fails on texts", () => expect(canAdvanceTheme({ ...ok, textsDone: 2 }).ok).toBe(false));
+  it("fails on accuracy", () => expect(canAdvanceTheme({ ...ok, last10Accuracy: 0.79 }).ok).toBe(false));
+  it("fails on words", () => expect(canAdvanceTheme({ ...ok, reviewedNewWordRatio: 0.69 }).ok).toBe(false));
+});
+
+describe("F7 accent judging (AC-F7.5)", () => {
+  it("missing accents are 'near'", () => expect(judgeTyped("cafeteria", "cafetería")).toBe("near"));
+  it("wrong letters are wrong", () => expect(judgeTyped("cafetaria", "cafetería")).toBe("wrong"));
+  it("exact is correct (case/punct-insensitive)", () => expect(judgeTyped("No me gusta el té", "No me gusta el té.")).toBe("correct"));
+});
+
+describe("F7 romaji → kana (AC-F7.4)", () => {
+  it.each([
+    ["kyou", "きょう"],
+    ["kitte", "きって"],
+    ["shinbun", "しんぶん"],
+    ["shimbun", "しんぶん"],
+    ["toukyou", "とうきょう"],
+    ["oneesan", "おねえさん"],
+  ])("%s → %s", (r, k) => expect(toKana(r)).toBe(k));
+});
+
+describe("§5.6 leech mnemonic (AC-5.10)", () => {
+  it("offers the mnemonic from the third lapse", () => {
+    expect(shouldOfferMnemonic(2)).toBe(false);
+    expect(shouldOfferMnemonic(3)).toBe(true);
+  });
+});
+
+describe("§4.1 sizing and F7 trimming (AC-3.4)", () => {
+  it("scales with the anchor", () => {
+    expect(sessionSize(5).newWords).toBeLessThan(sessionSize(10).newWords);
+    expect(sessionSize(15).newWords).toBeGreaterThan(sessionSize(10).newWords);
+  });
+  it("trims review sessions to the measured pace", () => {
+    expect(reviewCardBudget(10, 8)).toBe(75);
+    expect(reviewCardBudget(10, 12)).toBe(50);
+  });
+});
+
+describe("§5.2 placement (AC-5.3 logic)", () => {
+  it("stops after two consecutive wrong themes and starts at the first", () => {
+    const r = [1, 2, 3, 4].map((theme) => ({ theme, ok: theme < 3 }));
+    expect(placementStart(r)).toEqual({ start: 3, stop: true });
+  });
+  it("continues after a single miss", () => {
+    expect(placementStart([{ theme: 1, ok: true }, { theme: 2, ok: false }, { theme: 3, ok: true }]).stop).toBe(false);
+  });
+});
+
+describe("FSRS wrapper matches ts-fsrs reference (AC-F7.1)", () => {
+  it("produces identical scheduling", () => {
+    const ref = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: false }));
+    const now = new Date("2026-01-01T09:00:00Z");
+    let a = createEmptyCard(now);
+    let b = createEmptyCard(now);
+    const seq = [Rating.Good, Rating.Good, Rating.Again, Rating.Hard, Rating.Easy];
+    let t = now;
+    for (const g of seq) {
+      a = review(a, g, t);
+      b = ref.next(b, t, g).card;
+      expect(a.due.getTime()).toBe(b.due.getTime());
+      expect(a.stability).toBeCloseTo(b.stability, 10);
+      t = a.due;
+    }
+    expect(scheduler.parameters.request_retention).toBe(0.9);
+  });
+});
