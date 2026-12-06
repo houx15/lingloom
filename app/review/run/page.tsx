@@ -62,7 +62,12 @@ export default function ReviewRun() {
   const typedCard = card.type === "R3" || card.type === "K" || card.type === "E";
   const answer = card.type === "K" ? card.word.reading! : card.type === "E" ? card.error!.right : card.word.lemma;
   const flip = () => {
-    if (typedCard) setVerdict(judgeTyped(card.type === "K" ? romajiToKana(typed) : typed, answer));
+    if (card.type === "E") {
+      const verdicts = [card.error!.right, ...(card.error!.accept ?? [])].map((expected) => judgeTyped(typed, expected));
+      setVerdict(verdicts.includes("correct") ? "correct" : verdicts.includes("near") ? "near" : "wrong");
+    } else if (typedCard) {
+      setVerdict(judgeTyped(card.type === "K" ? romajiToKana(typed) : typed, answer));
+    }
     setFlipped(true);
   };
   const rate = (g: Grade, k: (typeof GRADE_KEYS)[number]) => {

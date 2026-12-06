@@ -3,7 +3,7 @@ import { TEXTS, WORDS } from "./content";
 import type { LangCode, Sentence, Word, WordStatus } from "./types";
 
 export type CardType = "R1" | "R2" | "R3" | "K" | "G" | "E";
-export type DeckCard = { id: string; type: CardType; word: Word; lapses: number; source?: { s: Sentence; textId: string }; card: Card; error?: { wrong: string; right: string } };
+export type DeckCard = { id: string; type: CardType; word: Word; lapses: number; source?: { s: Sentence; textId: string }; card: Card; error?: { wrong: string; right: string; accept?: string[] } };
 
 export function sourceSentence(lang: LangCode, wordId: string) {
   for (const t of TEXTS[lang]) for (const s of t.sentences) if (s.tokens.some((tk) => tk.w === wordId)) return { s, textId: t.id };
@@ -27,9 +27,9 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
     else if (i % 5 === 2) out.push(mk("R3", w));
     else out.push(mk("R1", w, i === 0 ? 3 : 0));
   });
-  const err = { ja: { wrong: "喫茶店で行きます。", right: "喫茶店へ行きます。", w: "kissaten" }, es: { wrong: "Me gusta los pasteles.", right: "Me gustan los pasteles.", w: "pastel" }, fr: { wrong: "J'aime du café.", right: "J'aime le café.", w: "cafe" } }[lang];
+  const err: { wrong: string; right: string; w: string; accept?: string[] } = { ja: { wrong: "喫茶店で行きます。", right: "喫茶店へ行きます。", w: "kissaten", accept: ["喫茶店に行きます。"] }, es: { wrong: "Me gusta los pasteles.", right: "Me gustan los pasteles.", w: "pastel" }, fr: { wrong: "J'aime du café.", right: "J'aime le café.", w: "cafe" } }[lang];
   const ew = WORDS[lang][err.w];
-  const e = { ...mk("E", ew), id: `${lang}:E:1`, error: { wrong: err.wrong, right: err.right } };
+  const e = { ...mk("E", ew), id: `${lang}:E:1`, error: { wrong: err.wrong, right: err.right, ...(err.accept ? { accept: err.accept } : {}) } };
   // interleave: put the leech first-ish, the error card third
   const sorted = [...out.filter((c) => c.lapses >= 3), ...out.filter((c) => c.lapses < 3)];
   sorted.splice(2, 0, e);

@@ -7,6 +7,7 @@ import { judgeTyped } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
 import { placementStart } from "@/lib/content/placement";
+import { buildDeck } from "@/lib/deck";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
 import { review, scheduler } from "@/lib/core/fsrs";
 
@@ -59,6 +60,17 @@ describe("F7 accent judging (AC-F7.5)", () => {
   it("missing accents are 'near'", () => expect(judgeTyped("cafeteria", "cafetería")).toBe("near"));
   it("wrong letters are wrong", () => expect(judgeTyped("cafetaria", "cafetería")).toBe("wrong"));
   it("exact is correct (case/punct-insensitive)", () => expect(judgeTyped("No me gusta el té", "No me gusta el té.")).toBe("correct"));
+});
+
+describe("review error cards", () => {
+  it("keeps the accepted Japanese alternative on the E card", () => {
+    const errorCard = buildDeck("ja", {}, true, 8).find((card) => card.type === "E");
+    expect(errorCard?.error).toEqual({
+      wrong: "喫茶店で行きます。",
+      right: "喫茶店へ行きます。",
+      accept: ["喫茶店に行きます。"],
+    });
+  });
 });
 
 describe("F7 romaji → kana (AC-F7.4)", () => {
