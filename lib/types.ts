@@ -45,6 +45,13 @@ export type Exercise =
   | { kind: "order"; parts: string[]; answer: string[]; joiner: string }
   | { kind: "transform"; from: string; instruction: L10n; answer: string; accept?: string[] };
 
+export type BreakdownRole = "topic" | "time" | "place" | "direction" | "object" | "verb" | "particle" | "modifier" | "predicate";
+export type BreakdownPart = { s: string; reading?: string; role: BreakdownRole; label: L10n; note: L10n };
+/** Step-by-step dissection of one sentence of the text, plus same-pattern examples. */
+export type Breakdown = { sentenceIdx: number; parts: BreakdownPart[]; pattern: L10n; steps: L10n[]; examples: { s: string; tr: L10n; hi: string }[] };
+/** Prepared answer for the prototype "Ask AI" panel; `keys` are matched against free questions. */
+export type GrammarQA = { q: L10n; a: L10n; keys: string[] };
+
 export type GrammarFocus = {
   themeNo: number;
   title: L10n;
@@ -56,6 +63,8 @@ export type GrammarFocus = {
   outputTask: L10n;
   outputMarker: string[];
   outputSample: string;
+  breakdowns?: Breakdown[];
+  qa?: GrammarQA[];
 };
 
 export type SampleText = {

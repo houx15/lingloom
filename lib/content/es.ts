@@ -49,6 +49,23 @@ const focusBase = {
   },
   outputTask: { zh: "用 me gusta / me gustan 写一句：你喜欢吃什么或喝什么？", en: "Write one sentence with me gusta / me gustan: what food or drink do you like?" },
   outputMarker: ["gusta", "encanta"],
+  qa: [
+    {
+      q: { zh: "为什么是 me gusta 不是 yo gusto？", en: "Why me gusta and not yo gusto?" },
+      a: { zh: "gustar 的意思更接近“让…喜欢”：东西是主语，人是间接宾语。Me gusta el café＝咖啡让我喜欢。所以动词跟着“东西”变，不跟着“我”变。", en: "gustar works like \"to please\": the thing is the subject and the person is the indirect object. Me gusta el café = coffee pleases me, so the verb agrees with the thing, not with \"me\"." },
+      keys: ["gusto", "gusta", "为什么", "why"],
+    },
+    {
+      q: { zh: "什么时候用 gustan？", en: "When do I use gustan?" },
+      a: { zh: "喜欢的东西是复数时：Me gustan los gatos（我喜欢猫们）。单数或动词原形用 gusta：Me gusta leer。", en: "When the liked thing is plural: Me gustan los gatos. Singular nouns or infinitives take gusta: Me gusta leer." },
+      keys: ["gustan", "复数", "plural"],
+    },
+    {
+      q: { zh: "为什么要加 el / la？", en: "Why add el / la?" },
+      a: { zh: "西语说“喜欢某类东西”时要带定冠词：Me gusta el té（我喜欢茶），不说 Me gusta té。", en: "Spanish uses the definite article for things in general: Me gusta el té, not Me gusta té." },
+      keys: ["el", "la", "冠词", "article"],
+    },
+  ],
 };
 
 export const ES_TEXTS: SampleText[] = [

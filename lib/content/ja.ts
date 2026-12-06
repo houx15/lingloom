@@ -1,5 +1,6 @@
 import type { SampleText, Word } from "../types";
 import { POS } from "./pos";
+import { JA_CAT_BREAKDOWNS, JA_COFFEE_BREAKDOWNS, JA_GRAMMAR_QA } from "./ja-grammar";
 
 export const JA_WORDS: Record<string, Word> = {
   watashi: { id: "watashi", lemma: "私", reading: "わたし", pos: POS.pron, gloss: { zh: "我", en: "I, me" }, pitch: "0", status: "mastered" },
@@ -57,6 +58,7 @@ const focusBase = {
   },
   outputTask: { zh: "用「〜を〜ます」写一句：你每天早上做什么？", en: "Write one sentence with 〜を〜ます: what do you do every morning?" },
   outputMarker: ["ます"],
+  qa: JA_GRAMMAR_QA,
 };
 
 export const JA_TEXTS: SampleText[] = [
@@ -83,6 +85,7 @@ export const JA_TEXTS: SampleText[] = [
     focus: {
       ...focusBase,
       exampleIdx: 0,
+      breakdowns: JA_COFFEE_BREAKDOWNS,
       exercises: [
         { kind: "cloze", prompt: "毎朝コーヒー＿飲みます。", options: ["を", "で", "へ"], answer: "を" },
         { kind: "cloze", prompt: "店＿パンを買います。", options: ["を", "で", "へ"], answer: "で" },
@@ -115,6 +118,7 @@ export const JA_TEXTS: SampleText[] = [
     focus: {
       ...focusBase,
       exampleIdx: 3,
+      breakdowns: JA_CAT_BREAKDOWNS,
       exercises: [
         { kind: "cloze", prompt: "台所＿ごはんを食べます。", options: ["を", "で", "へ"], answer: "で" },
         { kind: "cloze", prompt: "私の部屋＿来ます。", options: ["を", "で", "へ"], answer: "へ" },

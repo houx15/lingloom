@@ -50,6 +50,23 @@ const focusBase = {
   },
   outputTask: { zh: "用 aimer 或 adorer 写一句：你喜欢喝什么？", en: "Write one sentence with aimer or adorer: what do you like to drink?" },
   outputMarker: ["aime", "adore", "préfère"],
+  qa: [
+    {
+      q: { zh: "为什么是 J'aime le café，不是 J'aime du café？", en: "Why J'aime le café and not du café?" },
+      a: { zh: "aimer、adorer、préférer 说的是“喜欢这一类东西”，用定冠词 le/la/les。吃喝“一些”时才用 du/de la：Je bois du café（我喝点咖啡）。", en: "aimer/adorer/préférer talk about a thing in general, so they take le/la/les. Use du/de la for \"some\": Je bois du café." },
+      keys: ["du", "le", "冠词", "article", "aime"],
+    },
+    {
+      q: { zh: "否定句里冠词要变吗？", en: "Does the article change in the negative?" },
+      a: { zh: "喜欢类动词不变：Je n'aime pas le café。但“吃/喝一些”的 du 在否定时变 de：Je ne bois pas de café。", en: "Not with liking verbs: Je n'aime pas le café. But partitive du becomes de: Je ne bois pas de café." },
+      keys: ["否定", "pas", "negative", "ne"],
+    },
+    {
+      q: { zh: "J' 为什么有撇号？", en: "Why the apostrophe in J'?" },
+      a: { zh: "je 后面接元音开头的词时省掉 e：je + aime → j'aime。le/la 也一样：l'eau。", en: "je drops its e before a vowel: je + aime → j'aime. Same for le/la: l'eau." },
+      keys: ["j'", "撇号", "apostrophe", "elision"],
+    },
+  ],
 };
 
 export const FR_TEXTS: SampleText[] = [
