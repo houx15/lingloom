@@ -7,8 +7,13 @@ import { useApp } from "@/lib/store";
 
 const AuthContext = createContext<{ email: string | null }>({ email: null });
 let cancelPendingSyncHandle: (() => void) | null = null;
+let flushPendingSyncHandle: (() => Promise<void>) | null = null;
 
 export const useAuth = () => useContext(AuthContext);
+
+export async function flushPendingSync() {
+  await flushPendingSyncHandle?.();
+}
 
 export function cancelPendingSync() {
   cancelPendingSyncHandle?.();
@@ -81,6 +86,14 @@ export function SyncProvider({ children }: { children: ReactNode }) {
         reportSyncError(error);
       }
     };
+    flushPendingSyncHandle = flush;
+
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") void flush();
+    };
+    const flushOnPageHide = () => { void flush(); };
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    window.addEventListener("pagehide", flushOnPageHide);
 
     const unsubscribeStore = useApp.subscribe((state, oldState) => {
       if (!userId.current || !ready.current) return;
@@ -130,8 +143,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       subscription.unsubscribe();
       unsubscribeStore();
       window.removeEventListener(SYNC_ERROR_EVENT, handleErrorEvent);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      window.removeEventListener("pagehide", flushOnPageHide);
       cancelPending();
       if (cancelPendingSyncHandle === cancelPending) cancelPendingSyncHandle = null;
+      if (flushPendingSyncHandle === flush) flushPendingSyncHandle = null;
       if (hideToast) clearTimeout(hideToast);
     };
   }, []);

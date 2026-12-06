@@ -14,7 +14,7 @@ import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
 import { supabase } from "@/lib/supabase";
-import { cancelPendingSync, useAuth } from "@/components/SyncProvider";
+import { cancelPendingSync, flushPendingSync, useAuth } from "@/components/SyncProvider";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
 
@@ -85,7 +85,7 @@ export default function Me() {
                 <p className="text-xs text-ink-3">{email ? tc("syncedAccount") : tc("guestAccount")}</p>
               </div>
               {email ? (
-                <Button variant="secondary" className="min-h-11" onClick={() => { void supabase?.auth.signOut(); }}>{tc("signOut")}</Button>
+                <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase.auth.signOut(); })(); }}>{tc("signOut")}</Button>
               ) : (
                 <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
               )}
