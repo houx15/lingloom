@@ -19,6 +19,7 @@ export type ActiveSession = {
   exerciseIdx: number;
   correct: number;
   output?: string;
+  saved?: boolean;
 };
 
 export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
@@ -47,7 +48,7 @@ type State = {
   library: LibraryEntry[];
   recentTopics: string[];
   session: ActiveSession | null;
-  doneByDate: Record<string, { A?: boolean; B?: boolean; C?: boolean; minutes?: number }>;
+  doneByDate: Record<string, { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number }>;
   feedback: Record<string, "up" | "down">;
   flagged: string[];
   cards: StoredCard[];
@@ -55,7 +56,7 @@ type State = {
   tipsSeen: Record<string, boolean>;
   set: (p: Partial<State>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
-  markDone: (type: "A" | "B" | "C", minutes: number) => void;
+  markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
   addLibrary: (e: LibraryEntry) => void;
   addTopic: (t: string) => void;
@@ -103,11 +104,12 @@ export const useApp = create<State>()(
       set: (p) => set(p),
       setSession: (p) =>
         set((s) => ({ session: p === null ? null : ({ ...(s.session ?? {}), ...p } as ActiveSession) })),
-      markDone: (type, minutes) =>
+      markDone: (type, minutes, lang) =>
         set((s) => {
           const k = todayKey();
           const cur = s.doneByDate[k] ?? {};
-          return { doneByDate: { ...s.doneByDate, [k]: { ...cur, [type]: true, minutes: (cur.minutes ?? 0) + minutes } } };
+          const langs = Array.isArray(cur[type]) ? cur[type]! : [];
+          return { doneByDate: { ...s.doneByDate, [k]: { ...cur, [type]: langs.includes(lang) ? langs : [...langs, lang], minutes: (cur.minutes ?? 0) + minutes } } };
         }),
       setWordStatus: (lang, id, st) => set((s) => ({ wordStatus: { ...s.wordStatus, [`${lang}:${id}`]: st } })),
       addLibrary: (e) => set((s) => ({ library: [e, ...s.library] })),

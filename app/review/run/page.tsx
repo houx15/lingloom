@@ -51,7 +51,7 @@ export default function ReviewRun() {
         <h1 className="mt-4 text-2xl font-bold">{t("doneTitle")}</h1>
         <p className="mt-1 text-ink-2">{t("doneSub", { n: deck.length, ok: tally.ok })}</p>
         <div className="flex-1" />
-        <Button block onClick={() => { app.markDone("B", minutes); router.push("/today"); }}>{t("backHome")}</Button>
+        <Button block onClick={() => { app.markDone("B", minutes, code); router.push("/today"); }}>{t("backHome")}</Button>
       </div>
     );
   }

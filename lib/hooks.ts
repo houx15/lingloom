@@ -24,10 +24,12 @@ export function useActivity() {
 
 export function useStats(code: LangCode) {
   const anchor = useApp((s) => s.anchor);
-  const done = useApp((s) => s.doneByDate[todayKey()]);
+  const day = useApp((s) => s.doneByDate[todayKey()]);
+  const has = (t: "A" | "B" | "C") => Array.isArray(day?.[t]) && day[t]!.includes(code);
+  const done = { A: has("A"), B: has("B"), C: has("C"), minutes: day?.minutes ?? 0 };
   const base = BASE_STATS[code];
-  const due = done?.B ? 0 : base.due;
+  const due = done.B ? 0 : base.due;
   const budget = reviewCardBudget(anchor);
   const sessionCards = Math.min(due, budget);
-  return { ...base, due, sessionCards, dueMinutes: estimateMinutes(sessionCards), done: done ?? {} };
+  return { ...base, due, sessionCards, dueMinutes: estimateMinutes(sessionCards), done };
 }

@@ -106,7 +106,7 @@ function Quiz({ items }: { items: IntroItem[] }) {
       <div className="flex flex-col items-center pt-6 text-center">
         <Mascot mood="celebrate" size={96} accent={LANG_VAR[code]} />
         <p className="mt-3 text-xl font-bold">{t("quizDone", { n: score, total: pool.length })}</p>
-        <Button block className="mt-6" onClick={() => { app.markDone("A", 5); router.push("/today"); }}>{t("finish")}</Button>
+        <Button block className="mt-6" onClick={() => { app.markDone("A", 5, code); router.push("/today"); }}>{t("finish")}</Button>
       </div>
     );
   }

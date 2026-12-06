@@ -113,7 +113,7 @@ export default function Conversation() {
             </Card>
           ))}
         </div>
-        <div className="px-5 pb-6"><Button block onClick={() => { app.markDone("C", app.anchor); router.push("/today"); }}>{t("finish")}</Button></div>
+        <div className="px-5 pb-6"><Button block onClick={() => { app.markDone("C", app.anchor, code); router.push("/today"); }}>{t("finish")}</Button></div>
       </div>
     );
   }

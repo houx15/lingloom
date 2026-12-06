@@ -29,7 +29,7 @@ function Practice() {
   const t = useTranslations("practice");
   const router = useRouter();
   const params = useSearchParams();
-  const { langName, theme } = useActive();
+  const { code, langName, theme } = useActive();
   const tc = useTranslations("common");
   const [tab, setTab] = useState<"output" | "sound">(params.get("tab") === "sound" ? "sound" : "output");
   const app = useApp();
@@ -43,7 +43,7 @@ function Practice() {
         {tab === "output" ? <OutputPractice /> : app.silent ? <PairsPractice silent /> : <SoundPractice />}
       </div>
       <div className="px-5 pb-6">
-        <Button block variant="secondary" onClick={() => { app.markDone("C", app.anchor); router.push("/today"); }}>{t("finish")}</Button>
+        <Button block variant="secondary" onClick={() => { app.markDone("C", app.anchor, code); router.push("/today"); }}>{t("finish")}</Button>
       </div>
     </div>
   );
@@ -87,6 +87,17 @@ function SoundPractice() {
   const [rec, setRec] = useState<"idle" | "recording" | "done" | "denied">("idle");
   const [url, setUrl] = useState<string | null>(null);
   const mr = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const release = () => {
+    if (mr.current && mr.current.state !== "inactive") {
+      mr.current.onstop = null;
+      mr.current.stop();
+    }
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    mr.current = null;
+  };
+  useEffect(() => release, []);
   const s = sentences[si];
   const text = sentenceText(s, code);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -94,12 +105,14 @@ function SoundPractice() {
   const start = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       const r = new MediaRecorder(stream);
       const chunks: BlobPart[] = [];
       r.ondataavailable = (e) => chunks.push(e.data);
       r.onstop = () => {
         setUrl(URL.createObjectURL(new Blob(chunks, { type: r.mimeType })));
         stream.getTracks().forEach((tr) => tr.stop());
+        streamRef.current = null;
         setRec("done");
       };
       r.start();
@@ -130,8 +143,8 @@ function SoundPractice() {
       </Card>
       <p className="mt-2 rounded-xl bg-surface-2 p-2 text-xs text-ink-2">{t("scoreGate")}</p>
       <div className="mt-2 flex gap-2">
-        <Button variant="soft" disabled={si === 0} onClick={() => { setSi(si - 1); setUrl(null); setRec("idle"); }}>←</Button>
-        <Button variant="soft" className="flex-1" disabled={si >= sentences.length - 1} onClick={() => { setSi(si + 1); setUrl(null); setRec("idle"); }}>{t("nextSentence")}</Button>
+        <Button variant="soft" disabled={si === 0} onClick={() => { release(); setSi(si - 1); setUrl(null); setRec("idle"); }}>←</Button>
+        <Button variant="soft" className="flex-1" disabled={si >= sentences.length - 1} onClick={() => { release(); setSi(si + 1); setUrl(null); setRec("idle"); }}>{t("nextSentence")}</Button>
       </div>
       <div className="mt-6"><PairsPractice /></div>
     </>
