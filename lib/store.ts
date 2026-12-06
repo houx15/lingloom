@@ -31,6 +31,7 @@ export type CustomWord = { id: string; lang: LangCode; s: string; gloss?: string
 export type DoneByDate = { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number; minutesByLang?: Partial<Record<LangCode, number>> };
 
 export type AppState = {
+  ownerId: string | null;
   onboarded: boolean;
   uiLang: UiLang;
   displayName: string;
@@ -77,6 +78,7 @@ export type AppState = {
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
 const initial = {
+  ownerId: null,
   onboarded: false,
   uiLang: "zh" as UiLang,
   displayName: "",

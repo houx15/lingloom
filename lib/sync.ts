@@ -93,7 +93,7 @@ function activityFromRows(rows: Record<string, unknown>[]) {
   return result;
 }
 
-function localFromRemote(snapshot: RemoteSnapshot) {
+function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
   const profile = snapshot.profile;
   if (!profile) throw new Error("Supabase profile is missing");
   const langs = snapshot.langs.map((row) => ({
@@ -141,6 +141,7 @@ function localFromRemote(snapshot: RemoteSnapshot) {
       newWords: Number(row.new_word_count ?? 0),
     }));
   return {
+    ownerId: userId,
     onboarded: profile.onboarded,
     uiLang: profile.ui_language,
     displayName: profile.display_name,
@@ -444,7 +445,8 @@ export async function pushChangedSlices(userId: string, state: SyncState, previo
 
 export async function initializeUserSync(userId: string, email?: string | null) {
   const hasLoginIntent = consumeLoginIntent(email);
-  if (!hasLoginIntent) useApp.getState().reset();
+  const current = useApp.getState();
+  if ((current.ownerId && current.ownerId !== userId) || !hasLoginIntent) current.reset();
   const snapshot = await pullUser(userId);
   if (!snapshot.profile) throw new Error("Supabase profile is missing");
   const local = useApp.getState();
@@ -452,9 +454,10 @@ export async function initializeUserSync(userId: string, email?: string | null) 
     useApp.setState(normalizedLocalIds(local));
     const migrated = useApp.getState();
     await pushChangedSlices(userId, migrated, migrated, new Set(ALL_SLICES));
+    useApp.setState({ ownerId: userId });
     return;
   }
-  useApp.setState(localFromRemote(snapshot));
+  useApp.setState(localFromRemote(userId, snapshot));
 }
 
 export async function syncReviewedCard(userId: string, card: StoredCard, grade: Grade, elapsedMs: number) {
