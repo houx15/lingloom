@@ -1,26 +1,46 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
   askSystem,
+  type ConversationContext,
   converseSystem,
   gradeSystem,
-  learnerInput,
-  type ConversationContext,
   type GrammarContext,
   type LangCode,
+  learnerInput,
   type UiLang,
 } from "../_shared/prompts.ts";
 import { callLLM, LlmCallError } from "../_shared/llm.ts";
-import { isAiResult, type AiTask } from "../_shared/contracts.ts";
+import { type AiTask, isAiResult } from "../_shared/contracts.ts";
 
 type HistoryTurn = { role: "learner" | "assistant"; text: string };
-type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+type Json = string | number | boolean | null | {
+  [key: string]: Json | undefined;
+} | Json[];
 type AiDatabase = {
   public: {
     Tables: {
       events: {
-        Row: { id: number; user_id: string; name: string; props: Json; at: string };
-        Insert: { id?: number; user_id: string; name: string; props: Json; at?: string };
-        Update: { id?: number; user_id?: string; name?: string; props?: Json; at?: string };
+        Row: {
+          id: number;
+          user_id: string;
+          name: string;
+          props: Json;
+          at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          name: string;
+          props: Json;
+          at?: string;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          name?: string;
+          props?: Json;
+          at?: string;
+        };
         Relationships: [];
       };
     };
@@ -51,54 +71,93 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function exactKeys(value: Record<string, unknown>, required: string[], optional: string[] = []) {
+function exactKeys(
+  value: Record<string, unknown>,
+  required: string[],
+  optional: string[] = [],
+) {
   const keys = Object.keys(value);
-  return required.every((key) => Object.hasOwn(value, key))
-    && keys.every((key) => required.includes(key) || optional.includes(key));
+  return required.every((key) => Object.hasOwn(value, key)) &&
+    keys.every((key) => required.includes(key) || optional.includes(key));
 }
 
-function isShortString(value: unknown, max: number, allowEmpty = false): value is string {
-  return typeof value === "string" && value.length <= max && (allowEmpty || value.trim().length > 0);
+function isShortString(
+  value: unknown,
+  max: number,
+  allowEmpty = false,
+): value is string {
+  return typeof value === "string" && value.length <= max &&
+    (allowEmpty || value.trim().length > 0);
 }
 
 function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.length <= 100 && value.every((item) => isShortString(item, 2000));
+  return Array.isArray(value) && value.length <= 100 &&
+    value.every((item) => isShortString(item, 2000));
 }
 
-function validContext(task: AiTask, value: unknown): value is GrammarRequestContext | ConversationContext {
+function validContext(
+  task: AiTask,
+  value: unknown,
+): value is GrammarRequestContext | ConversationContext {
   if (!isObject(value)) return false;
   if (task === "converse") {
-    return exactKeys(value, ["scenario", "role", "allowedPoints", "knownWords"])
-      && isShortString(value.scenario, 2000)
-      && isShortString(value.role, 2000)
-      && isStringArray(value.allowedPoints)
-      && isStringArray(value.knownWords);
+    return exactKeys(value, [
+      "scenario",
+      "role",
+      "allowedPoints",
+      "knownWords",
+    ]) &&
+      isShortString(value.scenario, 2000) &&
+      isShortString(value.role, 2000) &&
+      isStringArray(value.allowedPoints) &&
+      isStringArray(value.knownWords);
   }
-  return exactKeys(value, ["pointId", "title", "explanation", "examples", "allowedPoints"], task === "grade" ? ["targetRequired"] : [])
-    && isShortString(value.pointId, 2000)
-    && isShortString(value.title, 2000)
-    && isShortString(value.explanation, 2000)
-    && isStringArray(value.examples)
-    && isStringArray(value.allowedPoints)
-    && (task !== "grade" || value.targetRequired === undefined || typeof value.targetRequired === "boolean");
+  return exactKeys(value, [
+    "pointId",
+    "title",
+    "explanation",
+    "examples",
+    "allowedPoints",
+  ], task === "grade" ? ["targetRequired"] : []) &&
+    isShortString(value.pointId, 2000) &&
+    isShortString(value.title, 2000) &&
+    isShortString(value.explanation, 2000) &&
+    isStringArray(value.examples) &&
+    isStringArray(value.allowedPoints) &&
+    (task !== "grade" || value.targetRequired === undefined ||
+      typeof value.targetRequired === "boolean");
 }
 
 function validHistory(value: unknown): value is HistoryTurn[] {
-  return Array.isArray(value) && value.length <= 12 && value.every((turn) =>
-    isObject(turn)
-    && exactKeys(turn, ["role", "text"])
-    && (turn.role === "learner" || turn.role === "assistant")
-    && isShortString(turn.text, 500)
-  );
+  return Array.isArray(value) && value.length <= 12 &&
+    value.every((turn) =>
+      isObject(turn) &&
+      exactKeys(turn, ["role", "text"]) &&
+      (turn.role === "learner" || turn.role === "assistant") &&
+      isShortString(turn.text, 500)
+    );
 }
 
 function parseRequest(value: unknown): AiRequest | null {
-  if (!isObject(value) || !exactKeys(value, ["task", "lang", "uiLang", "context", "input"], ["history"])) return null;
-  if (!TASKS.includes(String(value.task)) || !LANGS.includes(String(value.lang)) || !UI_LANGS.includes(String(value.uiLang))) return null;
+  if (
+    !isObject(value) ||
+    !exactKeys(value, ["task", "lang", "uiLang", "context", "input"], [
+      "history",
+    ])
+  ) return null;
+  if (
+    !TASKS.includes(String(value.task)) ||
+    !LANGS.includes(String(value.lang)) ||
+    !UI_LANGS.includes(String(value.uiLang))
+  ) return null;
   const task = value.task as AiTask;
-  if (!isShortString(value.input, 500) || !validContext(task, value.context)) return null;
+  if (!isShortString(value.input, 500) || !validContext(task, value.context)) {
+    return null;
+  }
   if (task === "converse") {
-    if (value.history !== undefined && !validHistory(value.history)) return null;
+    if (value.history !== undefined && !validHistory(value.history)) {
+      return null;
+    }
   } else if (value.history !== undefined) {
     return null;
   }
@@ -108,7 +167,9 @@ function parseRequest(value: unknown): AiRequest | null {
     uiLang: value.uiLang as UiLang,
     context: value.context as AiRequest["context"],
     input: value.input,
-    ...(value.history === undefined ? {} : { history: value.history as HistoryTurn[] }),
+    ...(value.history === undefined
+      ? {}
+      : { history: value.history as HistoryTurn[] }),
   };
 }
 
@@ -116,8 +177,8 @@ function isAllowedOrigin(origin: string): boolean {
   if (origin === PAGE_ORIGIN) return true;
   try {
     const url = new URL(origin);
-    return (url.protocol === "http:" || url.protocol === "https:")
-      && ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname);
+    return (url.protocol === "http:" || url.protocol === "https:") &&
+      ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname);
   } catch {
     return false;
   }
@@ -126,12 +187,15 @@ function isAllowedOrigin(origin: string): boolean {
 function corsHeaders(origin: string | null) {
   const headers = new Headers({
     "access-control-allow-methods": "POST, OPTIONS",
-    "access-control-allow-headers": "authorization, apikey, x-client-info, content-type",
+    "access-control-allow-headers":
+      "authorization, apikey, x-client-info, content-type",
     "access-control-max-age": "86400",
     "content-type": "application/json; charset=utf-8",
     "vary": "Origin",
   });
-  if (origin && isAllowedOrigin(origin)) headers.set("access-control-allow-origin", origin);
+  if (origin && isAllowedOrigin(origin)) {
+    headers.set("access-control-allow-origin", origin);
+  }
   return headers;
 }
 
@@ -142,19 +206,48 @@ function jsonResponse(body: unknown, status: number, headers: Headers) {
 async function logEvent(
   service: SupabaseClient<AiDatabase>,
   userId: string,
-  props: { task: string; lang: string; model: string; attempts: number; ms: number; ok: boolean },
+  props: {
+    task: string;
+    lang: string;
+    model: string;
+    attempts: number;
+    ms: number;
+    ok: boolean;
+    failure_reasons: string[];
+  },
 ) {
-  const { error } = await service.from("events").insert({ user_id: userId, name: "ai_call", props: { ...props } });
+  const { error } = await service.from("events").insert({
+    user_id: userId,
+    name: "ai_call",
+    props: { ...props },
+  });
   if (error) throw new Error("event_log_failed");
 }
 
 function buildSystem(request: AiRequest) {
-  if (request.task === "ask") return askSystem(request.lang, request.uiLang, request.context as GrammarContext);
-  if (request.task === "grade") {
-    const context = request.context as GrammarContext & { targetRequired?: boolean };
-    return gradeSystem(request.lang, request.uiLang, context, context.targetRequired ?? true);
+  if (request.task === "ask") {
+    return askSystem(
+      request.lang,
+      request.uiLang,
+      request.context as GrammarContext,
+    );
   }
-  return converseSystem(request.lang, request.uiLang, request.context as ConversationContext);
+  if (request.task === "grade") {
+    const context = request.context as GrammarContext & {
+      targetRequired?: boolean;
+    };
+    return gradeSystem(
+      request.lang,
+      request.uiLang,
+      context,
+      context.targetRequired ?? true,
+    );
+  }
+  return converseSystem(
+    request.lang,
+    request.uiLang,
+    request.context as ConversationContext,
+  );
 }
 
 function buildUserMessage(request: AiRequest) {
@@ -169,22 +262,34 @@ function buildUserMessage(request: AiRequest) {
 async function handleRequest(request: Request): Promise<Response> {
   const origin = request.headers.get("origin");
   const headers = corsHeaders(origin);
-  if (origin && !isAllowedOrigin(origin)) return jsonResponse({ error: "origin_not_allowed" }, 403, headers);
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
-  if (request.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405, headers);
+  if (origin && !isAllowedOrigin(origin)) {
+    return jsonResponse({ error: "origin_not_allowed" }, 403, headers);
+  }
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers });
+  }
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "method_not_allowed" }, 405, headers);
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceKey) return jsonResponse({ error: "service_unavailable" }, 502, headers);
+  if (!supabaseUrl || !anonKey || !serviceKey) {
+    return jsonResponse({ error: "service_unavailable" }, 502, headers);
+  }
 
   const authorization = request.headers.get("authorization") ?? "";
   const bearer = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (!bearer) return jsonResponse({ error: "unauthorized" }, 401, headers);
 
-  const anon = createClient<AiDatabase>(supabaseUrl, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const anon = createClient<AiDatabase>(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const { data: authData, error: authError } = await anon.auth.getUser(bearer);
-  if (authError || !authData.user) return jsonResponse({ error: "unauthorized" }, 401, headers);
+  if (authError || !authData.user) {
+    return jsonResponse({ error: "unauthorized" }, 401, headers);
+  }
 
   let rawBody: unknown;
   try {
@@ -195,7 +300,9 @@ async function handleRequest(request: Request): Promise<Response> {
   const body = parseRequest(rawBody);
   if (!body) return jsonResponse({ error: "invalid_request" }, 400, headers);
 
-  const service = createClient<AiDatabase>(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const service = createClient<AiDatabase>(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const since = new Date(Date.now() - WINDOW_MS).toISOString();
   const { count, error: countError } = await service
     .from("events")
@@ -203,7 +310,9 @@ async function handleRequest(request: Request): Promise<Response> {
     .eq("user_id", authData.user.id)
     .eq("name", "ai_call")
     .gte("at", since);
-  if (countError) return jsonResponse({ error: "rate_limit_unavailable" }, 502, headers);
+  if (countError) {
+    return jsonResponse({ error: "rate_limit_unavailable" }, 502, headers);
+  }
   if ((count ?? 0) > MAX_CALLS_PER_DAY) {
     await logEvent(service, authData.user.id, {
       task: body.task,
@@ -212,6 +321,7 @@ async function handleRequest(request: Request): Promise<Response> {
       attempts: 0,
       ms: 0,
       ok: false,
+      failure_reasons: ["rate_limited"],
     }).catch(() => undefined);
     return jsonResponse({ error: "rate_limited" }, 429, headers);
   }
@@ -223,7 +333,9 @@ async function handleRequest(request: Request): Promise<Response> {
       user: buildUserMessage(body),
       json: true,
     });
-    if (!isAiResult(body.task, result.data)) throw new Error("upstream_invalid_shape");
+    if (!isAiResult(body.task, result.data)) {
+      throw new Error("upstream_invalid_shape");
+    }
     await logEvent(service, authData.user.id, {
       task: body.task,
       lang: body.lang,
@@ -231,8 +343,18 @@ async function handleRequest(request: Request): Promise<Response> {
       attempts: result.attempts,
       ms: result.ms,
       ok: true,
+      failure_reasons: result.failureReasons,
     });
-    return jsonResponse({ data: result.data, model: result.model, attempts: result.attempts, ms: result.ms }, 200, headers);
+    return jsonResponse(
+      {
+        data: result.data,
+        model: result.model,
+        attempts: result.attempts,
+        ms: result.ms,
+      },
+      200,
+      headers,
+    );
   } catch (error) {
     const failure = error instanceof LlmCallError ? error : null;
     await logEvent(service, authData.user.id, {
@@ -242,12 +364,21 @@ async function handleRequest(request: Request): Promise<Response> {
       attempts: failure?.attempts ?? 0,
       ms: failure?.ms ?? 0,
       ok: false,
+      failure_reasons: failure?.failureReasons ?? [],
     }).catch(() => undefined);
     return jsonResponse({ error: "upstream_unavailable" }, 502, headers);
   }
 }
 
 const port = Number(Deno.env.get("PORT") ?? "8000");
-Deno.serve({ port }, (request) =>
-  handleRequest(request).catch(() => jsonResponse({ error: "service_unavailable" }, 502, corsHeaders(request.headers.get("origin"))))
+Deno.serve(
+  { port },
+  (request) =>
+    handleRequest(request).catch(() =>
+      jsonResponse(
+        { error: "service_unavailable" },
+        502,
+        corsHeaders(request.headers.get("origin")),
+      )
+    ),
 );

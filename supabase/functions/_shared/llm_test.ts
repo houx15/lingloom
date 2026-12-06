@@ -1,5 +1,11 @@
 import { assert, assertEquals } from "./test_utils.ts";
-import { callLLM, LlmCallError, normalizeEndpoint, parseLlmConfigValue, resolveLlmConfig } from "./llm.ts";
+import {
+  callLLM,
+  LlmCallError,
+  normalizeEndpoint,
+  parseLlmConfigValue,
+  resolveLlmConfig,
+} from "./llm.ts";
 
 const validAsk = { answer: "回答", examples: [{ s: "例文", tr: "Example" }] };
 const key = "k".repeat(32);
@@ -14,34 +20,77 @@ const envFor = (overrides: Record<string, string> = {}) => {
   return (name: string) => values[name];
 };
 const anthropicResponse = (value: unknown, status = 200) =>
-  new Response(JSON.stringify({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] }), { status });
-const askOptions = { task: "ask" as const, system: "system", user: "user", json: true as const };
+  new Response(
+    JSON.stringify({
+      content: [{
+        type: "text",
+        text: typeof value === "string" ? value : JSON.stringify(value),
+      }],
+    }),
+    { status },
+  );
+const askOptions = {
+  task: "ask" as const,
+  system: "system",
+  user: "user",
+  json: true as const,
+};
 
 Deno.test("normalizes base URLs and preserves full endpoints for both formats", () => {
-  assertEquals(normalizeEndpoint("anthropic", "https://llm.example.test"), "https://llm.example.test/v1/messages");
-  assertEquals(normalizeEndpoint("anthropic", "https://llm.example.test/v1/messages"), "https://llm.example.test/v1/messages");
-  assertEquals(normalizeEndpoint("openai", "https://llm.example.test/v1"), "https://llm.example.test/v1/chat/completions");
-  assertEquals(normalizeEndpoint("openai", "https://llm.example.test/v1/chat/completions"), "https://llm.example.test/v1/chat/completions");
+  assertEquals(
+    normalizeEndpoint("anthropic", "https://llm.example.test"),
+    "https://llm.example.test/v1/messages",
+  );
+  assertEquals(
+    normalizeEndpoint("anthropic", "https://llm.example.test/v1/messages"),
+    "https://llm.example.test/v1/messages",
+  );
+  assertEquals(
+    normalizeEndpoint("openai", "https://llm.example.test/v1"),
+    "https://llm.example.test/v1/chat/completions",
+  );
+  assertEquals(
+    normalizeEndpoint("openai", "https://llm.example.test/v1/chat/completions"),
+    "https://llm.example.test/v1/chat/completions",
+  );
 });
 
 Deno.test("parses LLM_CONFIG with whitespace or comma separators", () => {
-  assertEquals(parseLlmConfigValue("anthropic https://llm.example.test model-a"), {
-    format: "anthropic",
-    baseUrl: "https://llm.example.test",
-    model: "model-a",
-  });
-  assertEquals(parseLlmConfigValue("openai,https://llm.example.test/v1,model-b"), {
-    format: "openai",
-    baseUrl: "https://llm.example.test/v1",
-    model: "model-b",
-  });
-  assertEquals(parseLlmConfigValue("unknown https://llm.example.test model"), null);
+  assertEquals(
+    parseLlmConfigValue("anthropic https://llm.example.test model-a"),
+    {
+      format: "anthropic",
+      baseUrl: "https://llm.example.test",
+      model: "model-a",
+    },
+  );
+  assertEquals(
+    parseLlmConfigValue("openai,https://llm.example.test/v1,model-b"),
+    {
+      format: "openai",
+      baseUrl: "https://llm.example.test/v1",
+      model: "model-b",
+    },
+  );
+  assertEquals(
+    parseLlmConfigValue("unknown https://llm.example.test model"),
+    null,
+  );
 });
 
 Deno.test("resolves legacy LLM_CONFIG when split values are absent", () => {
-  const env = envFor({ LLM_FORMAT: "", LLM_BASE_URL: "", LLM_MODEL: "", LLM_CONFIG: "openai,https://llm.example.test/v1,model-c" });
+  const env = envFor({
+    LLM_FORMAT: "",
+    LLM_BASE_URL: "",
+    LLM_MODEL: "",
+    LLM_CONFIG: "openai,https://llm.example.test/v1,model-c",
+  });
   const config = resolveLlmConfig(env);
-  assertEquals({ format: config.format, baseUrl: config.baseUrl, model: config.model }, {
+  assertEquals({
+    format: config.format,
+    baseUrl: config.baseUrl,
+    model: config.model,
+  }, {
     format: "openai",
     baseUrl: "https://llm.example.test/v1",
     model: "model-c",
@@ -54,7 +103,9 @@ Deno.test("falls through to another model on 529", async () => {
     env: envFor(),
     fetcher: async () => {
       calls += 1;
-      return calls === 1 ? new Response("", { status: 529 }) : anthropicResponse(validAsk);
+      return calls === 1
+        ? new Response("", { status: 529 })
+        : anthropicResponse(validAsk);
     },
   });
   assertEquals(calls, 2);
@@ -72,7 +123,11 @@ Deno.test("falls through after a timed-out model", async () => {
       calls += 1;
       if (calls === 1) {
         return await new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () => reject(new DOMException("Timed out", "AbortError")), { once: true });
+          init?.signal?.addEventListener(
+            "abort",
+            () => reject(new DOMException("Timed out", "AbortError")),
+            { once: true },
+          );
         });
       }
       return anthropicResponse(validAsk);
@@ -89,12 +144,150 @@ Deno.test("falls through after invalid JSON or schema", async () => {
       env: envFor(),
       fetcher: async () => {
         calls += 1;
-        return calls === 1 ? anthropicResponse(first) : anthropicResponse(validAsk);
+        return calls === 1
+          ? anthropicResponse(first)
+          : anthropicResponse(validAsk);
       },
     });
     assertEquals(calls, 2);
     assertEquals(result.data, validAsk);
+    assertEquals(result.failureReasons, [
+      typeof first === "string" ? "invalid_json" : "invalid_shape",
+    ]);
   }
+});
+
+Deno.test("extracts fenced JSON and JSON wrapped in prose", async () => {
+  const text = JSON.stringify(validAsk);
+  for (
+    const wrapped of [
+      `\`\`\`json\n${text}\n\`\`\``,
+      `Here is the result:\n${text}\nI hope this helps.`,
+    ]
+  ) {
+    const result = await callLLM(askOptions, {
+      env: envFor(),
+      fetcher: async () => anthropicResponse(wrapped),
+    });
+    assertEquals(result.data, validAsk);
+  }
+});
+
+Deno.test("drops unknown fields from valid model responses", async () => {
+  const result = await callLLM(askOptions, {
+    env: envFor(),
+    fetcher: async () =>
+      anthropicResponse({
+        answer: "回答",
+        examples: [{ s: "例文", tr: "Example", extra: "ignored" }],
+        extra: "ignored",
+      }),
+  });
+  assertEquals(result.data, validAsk);
+});
+
+Deno.test("normalizes missing conversation feedback to null", async () => {
+  const result = await callLLM({
+    task: "converse",
+    system: "system",
+    user: "user",
+    json: true,
+  }, {
+    env: envFor(),
+    fetcher: async () =>
+      anthropicResponse({
+        reply: "こんにちは。",
+        translation: "你好。",
+      }),
+  });
+  assertEquals(result.data, {
+    reply: "こんにちは。",
+    translation: "你好。",
+    feedback: null,
+  });
+});
+
+Deno.test("retries a truncated Anthropic converse response with a larger token budget", async () => {
+  const requests: { model: string; maxTokens: number }[] = [];
+  let calls = 0;
+  const result = await callLLM({
+    task: "converse",
+    system: "system",
+    user: "user",
+    json: true,
+  }, {
+    env: envFor(),
+    fetcher: async (_input, init) => {
+      calls += 1;
+      const body = JSON.parse(String(init?.body));
+      requests.push({ model: body.model, maxTokens: body.max_tokens });
+      return calls === 1
+        ? new Response(
+          JSON.stringify({
+            stop_reason: "max_tokens",
+            content: [{ type: "thinking", thinking: "..." }],
+          }),
+          { status: 200 },
+        )
+        : anthropicResponse({
+          reply: "いいですね。",
+          translation: "真不错。",
+          feedback: {
+            corrected: "私は学生です。",
+            explanation: "句子表达正确。",
+          },
+        });
+    },
+  });
+  assertEquals(result.attempts, 2);
+  assertEquals(result.failureReasons, ["max_tokens"]);
+  assertEquals(requests, [
+    { model: "claude-sonnet-5-5", maxTokens: 500 },
+    { model: "claude-sonnet-5-5", maxTokens: 2048 },
+  ]);
+});
+
+Deno.test("recovers a single missing outer brace when model text ends after an object", async () => {
+  const result = await callLLM({
+    task: "converse",
+    system: "system",
+    user: "user",
+    json: true,
+  }, {
+    env: envFor(),
+    fetcher: async () =>
+      anthropicResponse(
+        '{"reply":"こんにちは。","translation":"你好。","feedback":{"corrected":"私は学生です。","explanation":"这里用は标出主题。"}',
+      ),
+  });
+  assertEquals(result.data, {
+    reply: "こんにちは。",
+    translation: "你好。",
+    feedback: {
+      corrected: "私は学生です。",
+      explanation: "这里用は标出主题。",
+    },
+  });
+});
+
+Deno.test("records each failed attempt reason on LlmCallError", async () => {
+  let calls = 0;
+  try {
+    await callLLM(askOptions, {
+      env: envFor(),
+      fetcher: async () => {
+        calls += 1;
+        return anthropicResponse(
+          calls === 1 ? "not JSON" : { unexpected: true },
+        );
+      },
+    });
+    throw new Error("expected callLLM to reject");
+  } catch (error) {
+    assert(error instanceof LlmCallError);
+    assertEquals(error.failureReasons, ["invalid_json", "invalid_shape"]);
+  }
+  assertEquals(calls, 2);
 });
 
 Deno.test("does not fall through on HTTP 400", async () => {
@@ -104,7 +297,12 @@ Deno.test("does not fall through on HTTP 400", async () => {
       env: envFor(),
       fetcher: async () => {
         calls += 1;
-        return new Response(JSON.stringify({ error: { message: "temperature is deprecated for this model" } }), { status: 400 });
+        return new Response(
+          JSON.stringify({
+            error: { message: "temperature is deprecated for this model" },
+          }),
+          { status: 400 },
+        );
       },
     });
     throw new Error("expected callLLM to reject");
@@ -112,6 +310,7 @@ Deno.test("does not fall through on HTTP 400", async () => {
     assert(error instanceof LlmCallError);
     assertEquals(error.code, "upstream_rejected");
     assertEquals(error.attempts, 1);
+    assertEquals(error.failureReasons, ["http_400"]);
   }
   assertEquals(calls, 1);
 });
@@ -141,15 +340,26 @@ Deno.test("uses OpenAI-compatible headers and JSON response format", async () =>
     }),
     fetcher: async (input, init) => {
       request = { url: String(input), init: init ?? {} };
-      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(validAsk) } }] }), { status: 200 });
+      return new Response(
+        JSON.stringify({
+          choices: [{ message: { content: JSON.stringify(validAsk) } }],
+        }),
+        { status: 200 },
+      );
     },
   });
   assert(request !== undefined);
   assertEquals(request.url, "https://llm.example.test/v1/chat/completions");
-  assertEquals((request.init.headers as Record<string, string>).authorization, `Bearer ${key}`);
+  assertEquals(
+    (request.init.headers as Record<string, string>).authorization,
+    `Bearer ${key}`,
+  );
   const body = JSON.parse(String(request.init.body));
   assertEquals(body.model, "override-model");
   assertEquals(body.temperature, 0.3);
   assertEquals(body.response_format, { type: "json_object" });
-  assertEquals(body.messages.map((message: { role: string }) => message.role), ["system", "user"]);
+  assertEquals(body.messages.map((message: { role: string }) => message.role), [
+    "system",
+    "user",
+  ]);
 });
