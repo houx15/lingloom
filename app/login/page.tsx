@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
+import { LOGIN_INTENT_KEY } from "@/lib/loginIntent";
 import { supabase } from "@/lib/supabase";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -22,14 +23,20 @@ export default function Login() {
     if (!supabase || sending) return;
     setSending(true);
     setError("");
+    const normalizedEmail = email.trim().toLowerCase();
+    window.localStorage.setItem(LOGIN_INTENT_KEY, JSON.stringify({ email: normalizedEmail, at: Date.now() }));
     try {
       const { error: sendError } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
+        email: normalizedEmail,
         options: { emailRedirectTo: `${window.location.origin}${basePath}/auth/callback/` },
       });
-      if (sendError) setError(sendError.message);
+      if (sendError) {
+        window.localStorage.removeItem(LOGIN_INTENT_KEY);
+        setError(sendError.message);
+      }
       else setSent(true);
     } catch (sendError) {
+      window.localStorage.removeItem(LOGIN_INTENT_KEY);
       setError(sendError instanceof Error ? sendError.message : "");
     } finally {
       setSending(false);

@@ -35,13 +35,13 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     const handleErrorEvent = () => showFailure();
     window.addEventListener(SYNC_ERROR_EVENT, handleErrorEvent);
 
-    const syncUser = async (id: string) => {
+    const syncUser = async (id: string, email: string | null | undefined) => {
       if (userId.current === id) return;
       const seq = ++generation.current;
       userId.current = id;
       ready.current = false;
       try {
-        await initializeUserSync(id);
+        await initializeUserSync(id, email);
         if (!active || seq !== generation.current) return;
         ready.current = true;
         setFailed(false);
@@ -93,7 +93,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       if (event === "SIGNED_OUT") {
         signOut();
       } else if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        setTimeout(() => { void syncUser(session.user.id); }, 0);
+        setTimeout(() => { void syncUser(session.user.id, session.user.email); }, 0);
       }
     });
 
@@ -105,7 +105,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       }
       const session = data.session;
       setEmail(session?.user.email ?? null);
-      if (session) void syncUser(session.user.id);
+      if (session) void syncUser(session.user.id, session.user.email);
     }).catch((error: unknown) => {
       if (active) reportSyncError(error);
     });

@@ -3,6 +3,7 @@ import type { Card, Grade } from "./core/fsrs";
 import type { LangCode, WordStatus } from "./types";
 import { useApp, type AppState, type CustomWord, type DoneByDate, type LibraryEntry, type StoredCard } from "./store";
 import { supabase } from "./supabase";
+import { consumeLoginIntent } from "./loginIntent";
 
 export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
 export type SyncState = ReturnType<typeof useApp.getState>;
@@ -441,11 +442,13 @@ export async function pushChangedSlices(userId: string, state: SyncState, previo
   await Promise.all(jobs);
 }
 
-export async function initializeUserSync(userId: string) {
+export async function initializeUserSync(userId: string, email?: string | null) {
+  const hasLoginIntent = consumeLoginIntent(email);
+  if (!hasLoginIntent) useApp.getState().reset();
   const snapshot = await pullUser(userId);
   if (!snapshot.profile) throw new Error("Supabase profile is missing");
   const local = useApp.getState();
-  if (!snapshot.profile.onboarded && local.onboarded) {
+  if (hasLoginIntent && !snapshot.profile.onboarded && local.onboarded) {
     useApp.setState(normalizedLocalIds(local));
     const migrated = useApp.getState();
     await pushChangedSlices(userId, migrated, migrated, new Set(ALL_SLICES));
