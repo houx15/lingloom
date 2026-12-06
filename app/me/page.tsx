@@ -85,7 +85,7 @@ export default function Me() {
                 <p className="text-xs text-ink-3">{email ? tc("syncedAccount") : tc("guestAccount")}</p>
               </div>
               {email ? (
-                <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase.auth.signOut(); })(); }}>{tc("signOut")}</Button>
+                <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase?.auth.signOut(); })(); }}>{tc("signOut")}</Button>
               ) : (
                 <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
               )}
