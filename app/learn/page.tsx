@@ -8,6 +8,7 @@ import { Button, Card, Chip, SectionTitle } from "@/components/ui";
 import { TopBar } from "@/components/TopBar";
 import { Tip } from "@/components/Tip";
 import { useApp } from "@/lib/store";
+import { buildSeriesSummary } from "@/lib/generate";
 import { useActive } from "@/lib/hooks";
 import { checkTopic } from "@/lib/safety";
 import { useL } from "@/lib/l10n";
@@ -48,9 +49,7 @@ export default function Learn() {
       startedAt: Date.now(),
       exerciseIdx: 0,
       correct: 0,
-      ...(seriesEntry
-        ? { seriesSummary: `Part ${seriesEntry.series ?? 1}: ${seriesEntry.topic}` }
-        : {}),
+      ...(seriesEntry ? { seriesSummary: buildSeriesSummary(seriesEntry) } : {}),
     });
     router.push("/session");
   };
