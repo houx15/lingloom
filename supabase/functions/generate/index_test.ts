@@ -236,7 +236,7 @@ function quotaDependencies(
   };
 }
 
-function request() {
+function request(signal?: AbortSignal) {
   return new Request("https://edge.example/generate", {
     method: "POST",
     headers: {
@@ -244,6 +244,7 @@ function request() {
       "content-type": "application/json",
     },
     body: JSON.stringify(validRequest),
+    signal,
   });
 }
 
@@ -288,4 +289,43 @@ Deno.test("failed pipeline runs count toward the generation quota", async () => 
   assertEquals(service.countQueries[1].count, 21);
   assertEquals(service.countQueries[1].matchedNames.includes("gen_failed"), true);
   assertEquals(pipelineCalls, 1);
+});
+
+Deno.test("aborted generation records failure and skips saving", async () => {
+  const service = new FakeEventService();
+  const controller = new AbortController();
+  let saveCalls = 0;
+  const report = { round: 0, checks: [], naturalness: 5, violations: [] };
+  const text = {
+    id: "generated",
+    lang: "ja",
+    themeNo: 6,
+    topic: "coffee",
+    genre: "any",
+    title: "コーヒー",
+    stage: 1,
+    fallback: false,
+    sentences: [],
+    words: {},
+    exercises: [],
+    report,
+  };
+  const dependencies = {
+    ...quotaDependencies(service, async () => {
+      controller.abort();
+      return { status: "ok", text, report } as unknown as PipelineResult;
+    }),
+    save: async () => {
+      saveCalls += 1;
+      return { saved: true };
+    },
+  };
+  const response = await handleGenerate(request(controller.signal), dependencies);
+  await response.text();
+  assertEquals(saveCalls, 0);
+  assertEquals(service.events.filter((event) => event.name === "gen_failed").length, 1);
+  assertEquals(
+    (service.events.find((event) => event.name === "gen_failed")?.props as { failure_codes: string[] }).failure_codes,
+    ["client_aborted"],
+  );
 });

@@ -86,7 +86,8 @@ export default function Session() {
     }, (event) => setProgressBySession((current) => ({
       ...current,
       [generationKey]: [...(current[generationKey] ?? []), event],
-    }))).then((result) => {
+    })), controller.signal).then((result) => {
+      if (controller.signal.aborted) return;
       const current = useApp.getState().session;
       if (
         !current ||

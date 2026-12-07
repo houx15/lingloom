@@ -121,6 +121,19 @@ function testDeps(options: TestDepsOptions) {
   return { deps, calls, userMessages, events };
 }
 
+Deno.test("an aborted pipeline makes no LLM calls and does not produce text", async () => {
+  const controller = new AbortController();
+  controller.abort();
+  const { deps, calls } = testDeps({
+    signal: controller.signal,
+    llm: async () => { throw new Error("LLM must not be called"); },
+  });
+  const result = await runPipeline(request(), deps);
+  assertEquals(calls, []);
+  assertEquals(result.status, "failed");
+  assertEquals(result.report.failureCodes, ["client_aborted"]);
+});
+
 function makeAnalysis(
   sentences: string[],
   grammarFor: (index: number) => { id: string; count: number }[] = () => [

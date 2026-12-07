@@ -78,6 +78,7 @@ export type ProgressEvent = {
 };
 
 export type Deps = {
+  signal?: AbortSignal;
   llm: (
     task: "safety" | "generate" | "review" | "repair" | "exercise",
     system: string,
@@ -162,6 +163,7 @@ async function step<T>(
   action: () => Promise<T>,
   round?: number,
 ): Promise<T> {
+  if (deps.signal?.aborted) throw new DOMException("Aborted", "AbortError");
   emit(deps, { step: name, state: "start", ...(round === undefined ? {} : { round }) });
   try {
     return await action();
@@ -699,7 +701,10 @@ export async function runPipeline(
       deps.llm("safety", topicSafetySystem(), learnerInput(request.topic))
     ) as typeof safety;
   } catch {
-    return { status: "failed", report: failureReport("safety_failed") };
+    return {
+      status: "failed",
+      report: failureReport(deps.signal?.aborted ? "client_aborted" : "safety_failed"),
+    };
   }
   if (!isSafetyResult(safety)) {
     return { status: "failed", report: failureReport("safety_invalid_shape") };

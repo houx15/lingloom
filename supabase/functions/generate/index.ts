@@ -34,6 +34,7 @@ type GenerateDependencies = {
   createService: (url: string, key: string) => SupabaseClient<GatewayDatabase>;
   fetcher: typeof fetch;
   run: typeof runPipeline;
+  save?: typeof saveGeneratedText;
   now: () => number;
 };
 
@@ -45,6 +46,7 @@ const defaultDependencies: GenerateDependencies = {
   }),
   fetcher: fetch,
   run: runPipeline,
+  save: saveGeneratedText,
   now: Date.now,
 };
 
@@ -343,12 +345,21 @@ export async function handleGenerate(
       })).data,
       now: dependencies.now,
       emit: (event: ProgressEvent) => send({ type: "progress", ...event }),
+      signal: request.signal,
     };
     try {
       const result = await dependencies.run(body, pipelineDeps);
+      if (request.signal.aborted) {
+        result.status = "failed";
+        result.text = undefined;
+        result.report.failureCodes = [
+          ...(result.report.failureCodes ?? []),
+          "client_aborted",
+        ];
+      }
       if (result.text && (result.status === "ok" || result.status === "fallback")) {
         send({ type: "progress", step: "save", state: "start" });
-        const saved: { id?: string; saved: boolean } = await saveGeneratedText(
+        const saved: { id?: string; saved: boolean } = await (dependencies.save ?? saveGeneratedText)(
           supabaseUrl,
           anonKey,
           user,

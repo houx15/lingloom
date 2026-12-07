@@ -109,6 +109,7 @@ export async function parseNdjsonStream(
 export async function generateText(
   request: GenerateRequest,
   onProgress: (event: GenerateProgress) => void = () => {},
+  signal?: AbortSignal,
 ): Promise<GenerateResult> {
   const endpoint = process.env.NEXT_PUBLIC_GENERATE_URL ??
     (process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -127,6 +128,7 @@ export async function generateText(
         "content-type": "application/json",
       },
       body: JSON.stringify(request),
+      ...(signal ? { signal } : {}),
     });
     if (response.status === 503 || response.status === 401 || response.status >= 500) {
       return { error: "unavailable" };
