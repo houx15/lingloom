@@ -8,6 +8,8 @@ import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
 import { placementStart } from "@/lib/content/placement";
 import { buildDeck } from "@/lib/deck";
+import { WORDS } from "@/lib/content";
+import type { StoredCard } from "@/lib/store";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
 import { review, scheduler } from "@/lib/core/fsrs";
 
@@ -70,6 +72,66 @@ describe("review error cards", () => {
       right: "喫茶店へ行きます。",
       accept: ["喫茶店に行きます。"],
     });
+  });
+});
+
+describe("review deck stored due state", () => {
+  const now = new Date("2026-12-06T12:00:00.000Z");
+
+  it("uses stored FSRS state and puts overdue cards before new cards", () => {
+    const target = buildDeck("ja", {}, true, 8, now).find((card) => card.type !== "E")!;
+    const storedState = { ...createEmptyCard(now), due: new Date(now.getTime() - 1000), stability: 4 };
+    const stored: StoredCard = {
+      id: `${target.id}`,
+      lang: "ja",
+      wordId: target.word.id,
+      type: target.type,
+      lapses: 2,
+      card: storedState,
+    };
+    const deck = buildDeck("ja", {}, true, 8, now, [stored]);
+    expect(deck[0].word.id).toBe(target.word.id);
+    expect(deck[0].card.due).toEqual(storedState.due);
+    expect(deck[0].lapses).toBe(2);
+  });
+
+  it("excludes stored cards that are not due yet", () => {
+    const target = buildDeck("ja", {}, true, 8, now).find((card) => card.type !== "E")!;
+    const futureState = review(createEmptyCard(now), Rating.Good, now);
+    const stored: StoredCard = {
+      id: target.id,
+      lang: "ja",
+      wordId: target.word.id,
+      type: target.type,
+      lapses: 0,
+      card: futureState,
+    };
+    const deck = buildDeck("ja", {}, true, 8, now, [stored]);
+    expect(deck.some((card) => card.word.id === target.word.id && card.type === target.type)).toBe(false);
+  });
+
+  it("keeps a stored card type when an earlier word is added", () => {
+    const words = Object.values(WORDS.ja);
+    const targetIndex = words.findIndex((word, index) => word.id !== "kissaten" && index > 0);
+    const targetWord = words[targetIndex]!;
+    const earlierWord = words.slice(0, targetIndex).find((word) => word.id !== targetWord.id)!;
+    const statuses: Record<string, "new" | "learning"> = Object.fromEntries(words.map((word) => [`ja:${word.id}`, "new" as const]));
+    statuses[`ja:${targetWord.id}`] = "learning";
+    const before = buildDeck("ja", statuses, false, 8, now).find((card) => card.word.id === targetWord.id && card.type !== "E")!;
+    const stored: StoredCard = {
+      id: before.id,
+      lang: "ja",
+      wordId: targetWord.id,
+      type: before.type,
+      lapses: 1,
+      card: createEmptyCard(now),
+    };
+
+    const after = buildDeck("ja", {
+      ...statuses,
+      [`ja:${earlierWord.id}`]: "learning",
+    }, false, 8, now, [stored]).find((card) => card.word.id === targetWord.id && card.type !== "E")!;
+    expect(after.type).toBe(stored.type);
   });
 });
 

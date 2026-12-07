@@ -11,6 +11,8 @@ import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode, Mode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
+import { supabase } from "@/lib/supabase";
+import Link from "next/link";
 
 const LANGS: LangCode[] = ["ja", "es", "fr"];
 const STEPS = 5;
@@ -150,6 +152,7 @@ export default function Onboarding() {
             <Button block onClick={() => finish(isZero ? "intro" : "learn")}>{isZero ? t("startIntro") : t("startFirst")}</Button>
           )}
           <Button block variant="ghost" onClick={() => finish("today")}>{t("goHome")}</Button>
+          {supabase && <Link href="/login" className="flex min-h-11 items-center justify-center text-sm text-ink-2">{t("loginSync")}</Link>}
         </div>
       )}
     </div>

@@ -28,7 +28,10 @@ export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: 
 export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
 export type CustomWord = { id: string; lang: LangCode; s: string; gloss?: string; addedAt: number };
 
-type State = {
+export type DoneByDate = { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number; minutesByLang?: Partial<Record<LangCode, number>> };
+
+export type AppState = {
+  ownerId: string | null;
   onboarded: boolean;
   uiLang: UiLang;
   displayName: string;
@@ -50,7 +53,7 @@ type State = {
   library: LibraryEntry[];
   recentTopics: string[];
   session: ActiveSession | null;
-  doneByDate: Record<string, { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number }>;
+  doneByDate: Record<string, DoneByDate>;
   feedback: Record<string, "up" | "down">;
   flagged: string[];
   cards: StoredCard[];
@@ -58,7 +61,7 @@ type State = {
   customWords: CustomWord[];
   wordMemoryActive: boolean;
   tipsSeen: Record<string, boolean>;
-  set: (p: Partial<State>) => void;
+  set: (p: Partial<AppState>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
@@ -75,6 +78,7 @@ type State = {
 export const todayKey = () => new Date().toISOString().slice(0, 10);
 
 const initial = {
+  ownerId: null,
   onboarded: false,
   uiLang: "zh" as UiLang,
   displayName: "",
@@ -106,7 +110,7 @@ const initial = {
   tipsSeen: {},
 };
 
-export const useApp = create<State>()(
+export const useApp = create<AppState>()(
   persist(
     (set) => ({
       ...initial,
@@ -118,18 +122,28 @@ export const useApp = create<State>()(
           const k = todayKey();
           const cur = s.doneByDate[k] ?? {};
           const langs = Array.isArray(cur[type]) ? cur[type]! : [];
-          return { doneByDate: { ...s.doneByDate, [k]: { ...cur, [type]: langs.includes(lang) ? langs : [...langs, lang], minutes: (cur.minutes ?? 0) + minutes } } };
+          return {
+            doneByDate: {
+              ...s.doneByDate,
+              [k]: {
+                ...cur,
+                [type]: langs.includes(lang) ? langs : [...langs, lang],
+                minutes: (cur.minutes ?? 0) + minutes,
+                minutesByLang: { ...cur.minutesByLang, [lang]: (cur.minutesByLang?.[lang] ?? 0) + minutes },
+              },
+            },
+          };
         }),
       setWordStatus: (lang, id, st) => set((s) => ({ wordStatus: { ...s.wordStatus, [`${lang}:${id}`]: st } })),
       addCustomWord: (word) => set((s) => ({
         customWords: [
           ...s.customWords,
-          { ...word, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, addedAt: Date.now() },
+          { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
         ],
       })),
       updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
       removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),
-      addLibrary: (e) => set((s) => ({ library: [e, ...s.library] })),
+      addLibrary: (e) => set((s) => ({ library: [{ ...e, id: crypto.randomUUID() }, ...s.library] })),
       addTopic: (t) => set((s) => ({ recentTopics: [t, ...s.recentTopics.filter((x) => x !== t)].slice(0, 20) })),
       rate: (key, v) => set((s) => ({ feedback: { ...s.feedback, [key]: v } })),
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),

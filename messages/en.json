@@ -12,7 +12,30 @@
     "light": "Light",
     "weekdays": "M,T,W,T,F,S,S",
     "protoNote": "Interactive prototype · sample data",
-    "dailyLimit": "Daily new-word limit {n}"
+    "dailyLimit": "Daily new-word limit {n}",
+    "account": "Account",
+    "loginToSync": "Log in to sync progress",
+    "syncedAccount": "Progress is synced",
+    "guestAccount": "Your progress is stored locally",
+    "login": "Log in",
+    "signOut": "Log out"
+  },
+  "auth": {
+    "title": "Log in to sync progress",
+    "sub": "Enter your email and we'll send a one-time sign-in link.",
+    "email": "Email",
+    "emailPlaceholder": "name@example.com",
+    "send": "Send sign-in link",
+    "sending": "Sending…",
+    "sentTitle": "Check your email",
+    "sent": "A sign-in link was sent to {email}.",
+    "sendFailed": "Could not send the sign-in link. Try again.",
+    "callback": "Finishing sign-in…",
+    "callbackError": "This sign-in link is invalid or expired.",
+    "continue": "Back to log in"
+  },
+  "sync": {
+    "failure": "Sync failed. We'll retry later."
   },
   "nav": {
     "today": "Today",
@@ -50,7 +73,8 @@
     "startIntro": "Start the basics",
     "startFirst": "Enter my first topic",
     "startPlacement": "Start placement test",
-    "goHome": "Go to home first"
+    "goHome": "Go to home first",
+    "loginSync": "Log in to sync progress"
   },
   "today": {
     "where": "{lang} · Today",
@@ -471,7 +495,8 @@
     "admin": "Admin view",
     "delete": "Delete account",
     "deleteConfirm": "This deletes all your data, including recordings. It can't be undone. Continue?",
-    "deleteYes": "Delete"
+    "deleteYes": "Delete",
+    "deleteFailed": "Could not delete the account. Please try again."
   },
   "library": {
     "where": "Library",

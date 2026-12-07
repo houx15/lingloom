@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -14,12 +14,14 @@ import { sentenceText } from "@/components/Reader";
 import { useApp } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
 import { buildDeck } from "@/lib/deck";
-import { formatInterval, preview, type Grade } from "@/lib/core/fsrs";
+import { formatInterval, preview, review, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
+import { supabase } from "@/lib/supabase";
+import { reportSyncError, syncReviewedCard } from "@/lib/sync";
 
 const GRADE_KEYS = ["again", "hard", "good", "easy"] as const;
 
@@ -30,7 +32,7 @@ export default function ReviewRun() {
   const app = useApp();
   const { code, langName } = useActive();
   const stats = useStats(code);
-  const deck = useMemo(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards))), [code]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [deck] = useState(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards)), new Date(), app.cards));
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [typed, setTyped] = useState("");
@@ -40,8 +42,12 @@ export default function ReviewRun() {
   const [tally, setTally] = useState({ again: 0, ok: 0 });
 
   const card = deck[i];
+  const shownAt = useRef(Date.now());
   const now = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const options = useMemo(() => (card ? preview(card.card, now) : []), [card, now]);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, [card?.id]);
   useEffect(() => {
     setTyped(card?.type === "E" ? card.error!.wrong : "");
   }, [card?.id, card?.type, card?.error]);
@@ -71,13 +77,31 @@ export default function ReviewRun() {
     setFlipped(true);
   };
   const rate = (g: Grade, k: (typeof GRADE_KEYS)[number]) => {
+    const updatedCard = {
+      id: `${code}:${card.type}:${card.word.id}`,
+      lang: code,
+      wordId: card.word.id,
+      type: card.type,
+      lapses: card.lapses + (k === "again" ? 1 : 0),
+      card: review(card.card, g, now),
+    };
+    const currentCards = useApp.getState().cards;
+    useApp.getState().set({
+      cards: [...currentCards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
+    });
+    if (supabase) {
+      const elapsedMs = Math.max(0, Date.now() - shownAt.current);
+      void supabase.auth.getSession().then(({ data, error }) => {
+        if (error) throw error;
+        if (data.session) return syncReviewedCard(data.session.user.id, updatedCard, g, elapsedMs);
+      }).catch(reportSyncError);
+    }
     setTally((x) => ({ again: x.again + (k === "again" ? 1 : 0), ok: x.ok + (k === "again" ? 0 : 1) }));
     setI(i + 1);
     setFlipped(false);
     setTyped("");
     setVerdict(null);
     setShowMn(false);
-    void g;
   };
   const leech = shouldOfferMnemonic(card.lapses);
   const font = LANG_FONT[code];
