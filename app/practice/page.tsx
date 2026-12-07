@@ -7,12 +7,14 @@ import { Check, Mic, Play, Square, Volume2, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Segmented } from "@/components/ui";
 import { AidedInput } from "@/components/AidedInput";
+import { Mascot } from "@/components/Mascot";
 import { sentenceText } from "@/components/Reader";
 import { useApp } from "@/lib/store";
 import { useActive } from "@/lib/hooks";
 import { TEXTS } from "@/lib/content";
 import { MINIMAL_PAIRS } from "@/lib/content/intro";
 import { mockCorrect, type Correction } from "@/lib/correct";
+import { gradeOutput } from "@/lib/ai";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT } from "@/lib/langStyle";
@@ -52,11 +54,33 @@ function Practice() {
 function OutputPractice() {
   const t = useTranslations("practice");
   const ts = useTranslations("session");
+  const tc = useTranslations("common");
   const L = useL();
   const { code } = useActive();
+  const app = useApp();
   const focus = TEXTS[code][0].focus;
   const [v, setV] = useState("");
   const [res, setRes] = useState<Correction | null>(null);
+  const [live, setLive] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const requestId = useRef(0);
+  const check = async () => {
+    const id = ++requestId.current;
+    setChecking(true);
+    const result = await gradeOutput(
+      code,
+      app.uiLang,
+      focus,
+      v,
+      TEXTS[code][0].sentences,
+      true,
+      L(focus.outputTask),
+    );
+    if (id !== requestId.current) return;
+    setRes(result ?? mockCorrect(code, v, focus));
+    setLive(result !== null);
+    setChecking(false);
+  };
   return (
     <>
       <Card tone="output">
@@ -64,16 +88,23 @@ function OutputPractice() {
         <p className="mt-1">{L(focus.outputTask)}</p>
       </Card>
       <div className="mt-4">
-        <AidedInput lang={code} value={v} onChange={(x) => { setV(x); setRes(null); }} rows={3} />
+        <AidedInput lang={code} value={v} onChange={(x) => { requestId.current += 1; setChecking(false); setV(x); setRes(null); setLive(false); }} rows={3} />
       </div>
       {res && (
         <div className={clsx("mt-3 animate-rise rounded-2xl p-3 text-sm", res.is_correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad")}>
-          <p className="flex items-center gap-2 font-semibold">{res.is_correct ? <Check size={16} /> : <X size={16} />}{res.is_correct ? ts("correct") : ts("hasErrors", { n: res.errors.length })}</p>
+          <p className="flex items-center gap-2 font-semibold">
+            {res.is_correct ? <Check size={16} /> : <X size={16} />}
+            {res.is_correct ? ts("correct") : ts("hasErrors", { n: res.errors.length })}
+            <Pill tone={live ? "output" : "ink"}>{tc(live ? "aiBadge" : "exampleBadge")}</Pill>
+          </p>
           {!res.is_correct && <p className={clsx("mt-1 text-base text-ink", LANG_FONT[code])}>{res.corrected}</p>}
           {res.errors.map((e, k) => <p key={k} className="mt-1 text-ink-2">{L(e.explanation)}</p>)}
         </div>
       )}
-      <Button block tone="output" className="mt-4" disabled={!v.trim()} onClick={() => setRes(mockCorrect(code, v, focus))}>{ts("submit")}</Button>
+      <Button block tone="output" className="mt-4" disabled={!v.trim() || checking} onClick={check}>
+        {checking && <Mascot mood="thinking" size={24} />}
+        {checking ? tc("checking") : ts("submit")}
+      </Button>
     </>
   );
 }

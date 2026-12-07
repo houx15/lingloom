@@ -18,7 +18,10 @@
     "syncedAccount": "Progress is synced",
     "guestAccount": "Your progress is stored locally",
     "login": "Log in",
-    "signOut": "Log out"
+    "signOut": "Log out",
+    "aiBadge": "AI",
+    "exampleBadge": "Example",
+    "checking": "Checking…"
   },
   "auth": {
     "title": "Log in to sync progress",
@@ -301,7 +304,8 @@
     "thinking": "Thinking…",
     "placeholder": "Ask a question…",
     "send": "Send",
-    "why": "Ask AI why"
+    "why": "Ask AI why",
+    "examples": "Examples"
   },
   "breakdown": {
     "title": "Sentence breakdown",
@@ -392,7 +396,8 @@
     "sub": "The AI sticks to grammar and words you know — at most 2 new words a turn.",
     "free": "Start from my interests",
     "freeSub": "Chat freely about your recent topics",
-    "protoScript": "Prototype: scripted conversation",
+    "protoScript": "Live AI when signed in; scripted examples are the fallback",
+    "feedback": "This turn's feedback",
     "listen": "Play",
     "translate": "Translate",
     "turnOf": "Turn {i}/{n}",

@@ -22,6 +22,7 @@ import { THEMES } from "@/lib/content/themes";
 import { useL } from "@/lib/l10n";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { mockCorrect, type Correction } from "@/lib/correct";
+import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import type { Word } from "@/lib/types";
@@ -244,7 +245,14 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
         <Button block tone="grammar" className="mt-6" onClick={() => setPhase("practice")}>
           {t("practiceN", { n: exercises.length })}
         </Button>
-        <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
+        <AskAI
+          open={askOpen}
+          onClose={() => setAskOpen(false)}
+          focus={text.focus}
+          lang={lang}
+          sentences={text.sentences}
+          prefill={askPrefill}
+        />
       </div>
     );
   }
@@ -274,7 +282,14 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
           onAsk={(question) => { setAskPrefill(question); setAskOpen(true); }}
         />
       )}
-      <AskAI open={askOpen} onClose={() => setAskOpen(false)} focus={text.focus} lang={lang} prefill={askPrefill} />
+      <AskAI
+        open={askOpen}
+        onClose={() => setAskOpen(false)}
+        focus={text.focus}
+        lang={lang}
+        sentences={text.sentences}
+        prefill={askPrefill}
+      />
     </div>
   );
 }
@@ -378,12 +393,33 @@ function WordsStep({ onNext }: { onNext: () => void }) {
 
 function OutputStep({ onNext }: { onNext: () => void }) {
   const t = useTranslations("session");
+  const tc = useTranslations("common");
   const L = useL();
   const { s, text, lang } = useSessionText();
   const app = useApp();
   const [value, setValue] = useState(s.output ?? "");
   const [res, setRes] = useState<Correction | null>(null);
+  const [live, setLive] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const requestId = useRef(0);
   const fbKey = `corr:${text.id}`;
+  const check = async () => {
+    const id = ++requestId.current;
+    setChecking(true);
+    const result = await gradeOutput(
+      lang,
+      app.uiLang,
+      text.focus,
+      value,
+      text.sentences,
+      true,
+      L(text.focus.outputTask),
+    );
+    if (id !== requestId.current) return;
+    setRes(result ?? mockCorrect(lang, value, text.focus));
+    setLive(result !== null);
+    setChecking(false);
+  };
 
   return (
     <div className="flex-1 px-5 pb-8">
@@ -392,7 +428,7 @@ function OutputStep({ onNext }: { onNext: () => void }) {
         <p className="text-[15px]">{L(text.focus.outputTask)}</p>
       </Card>
       <div className="mt-4">
-        <AidedInput lang={lang} value={value} onChange={(v) => { setValue(v); setRes(null); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
+        <AidedInput lang={lang} value={value} onChange={(v) => { requestId.current += 1; setChecking(false); setValue(v); setRes(null); setLive(false); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
       </div>
       {!app.silent && (
         <button className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm text-ink-2" onClick={() => setValue(text.focus.outputSample)}>
@@ -404,6 +440,7 @@ function OutputStep({ onNext }: { onNext: () => void }) {
           <div className={clsx("flex items-center gap-2 rounded-2xl p-3", res.is_correct ? "bg-ok-soft text-ok" : "bg-bad-soft text-bad")}>
             {res.is_correct ? <Check size={18} /> : <X size={18} />}
             <span className="font-semibold">{res.is_correct ? t("correct") : t("hasErrors", { n: res.errors.length })}</span>
+            <Pill tone={live ? "output" : "ink"}>{tc(live ? "aiBadge" : "exampleBadge")}</Pill>
           </div>
           {!res.is_correct && (
             <Card>
@@ -429,7 +466,10 @@ function OutputStep({ onNext }: { onNext: () => void }) {
       {res ? (
         <Button block tone="output" className="mt-6" onClick={onNext}>{t("finish")}</Button>
       ) : (
-        <Button block tone="output" className="mt-6" disabled={!value.trim()} onClick={() => setRes(mockCorrect(lang, value, text.focus))}>{t("submit")}</Button>
+        <Button block tone="output" className="mt-6" disabled={!value.trim() || checking} onClick={check}>
+          {checking && <Mascot mood="thinking" size={24} />}
+          {checking ? tc("checking") : t("submit")}
+        </Button>
       )}
       {!res && <button className="mt-2 min-h-11 w-full text-sm text-ink-3" onClick={onNext}>{t("skipOutput")}</button>}
     </div>

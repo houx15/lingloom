@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:functions": "deno test --allow-env supabase/functions",
     "test:rls": "vitest run --config tests/rls/vitest.config.ts",
     "typecheck": "tsc --noEmit"
   },
