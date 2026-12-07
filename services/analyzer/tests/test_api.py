@@ -1,0 +1,93 @@
+from fastapi.testclient import TestClient
+
+from services.analyzer.app.main import create_app
+
+
+class StubAnalyzer:
+    def analyze(self, lang: str, sentences: list[str]) -> dict:
+        return {
+            "version": "test",
+            "sentences": [
+                {
+                    "text": sentence,
+                    "tokens": [],
+                    "grammar": [],
+                    "ambiguous": [],
+                }
+                for sentence in sentences
+            ],
+        }
+
+
+def client() -> TestClient:
+    return TestClient(create_app(StubAnalyzer))
+
+
+def test_health_is_public() -> None:
+    with client() as test_client:
+        response = test_client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True, "version": "0.1.0"}
+
+
+def test_analyze_accepts_one_to_twenty_sentences() -> None:
+    with client() as test_client:
+        response = test_client.post(
+            "/analyze",
+            json={"lang": "ja", "sentences": ["こんにちは"]},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["sentences"][0]["text"] == "こんにちは"
+
+
+def test_analyze_rejects_invalid_languages_and_sentence_bounds() -> None:
+    invalid_payloads = [
+        {"lang": "de", "sentences": ["Hallo"]},
+        {"lang": "ja", "sentences": []},
+        {"lang": "ja", "sentences": [" " ]},
+        {"lang": "ja", "sentences": ["x" * 201]},
+        {"lang": "ja", "sentences": ["x"] * 21},
+    ]
+    with client() as test_client:
+        responses = [
+            test_client.post("/analyze", json=payload)
+            for payload in invalid_payloads
+        ]
+
+    assert [response.status_code for response in responses] == [422] * 5
+
+
+def test_optional_bearer_auth_uses_token_comparison(monkeypatch) -> None:
+    monkeypatch.setenv("ANALYZER_TOKEN", "sensitive-token")
+    with client() as test_client:
+        unauthorized = test_client.post(
+            "/analyze",
+            json={"lang": "fr", "sentences": ["Bonjour."]},
+        )
+        wrong = test_client.post(
+            "/analyze",
+            headers={"Authorization": "Bearer not-the-token"},
+            json={"lang": "fr", "sentences": ["Bonjour."]},
+        )
+        authorized = test_client.post(
+            "/analyze",
+            headers={"Authorization": "Bearer sensitive-token"},
+            json={"lang": "fr", "sentences": ["Bonjour."]},
+        )
+
+    assert unauthorized.status_code == 401
+    assert wrong.status_code == 401
+    assert authorized.status_code == 200
+
+
+def test_auth_is_disabled_when_token_is_unset(monkeypatch) -> None:
+    monkeypatch.delenv("ANALYZER_TOKEN", raising=False)
+    with client() as test_client:
+        response = test_client.post(
+            "/analyze",
+            json={"lang": "es", "sentences": ["Hola."]},
+        )
+
+    assert response.status_code == 200
