@@ -43,8 +43,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-01-article",
@@ -70,6 +69,24 @@
               "unas"
             ],
             "pos": "DET"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s": [
+              "lo",
+              "la",
+              "los",
+              "las"
+            ]
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
@@ -117,8 +134,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-03-estar",
@@ -237,37 +253,35 @@
       "any": [
         [
           {
-            "s": [
-              "hablo",
-              "hablas",
-              "habla",
-              "hablamos",
-              "habláis",
-              "hablan",
-              "trabajo",
-              "trabajas",
-              "trabaja",
-              "trabajamos",
-              "trabajáis",
-              "trabajan",
-              "estudio",
-              "estudias",
-              "estudia",
-              "estudiamos",
-              "estudiáis",
-              "estudian",
-              "compro",
-              "compras",
-              "compra",
-              "compramos",
-              "compráis",
-              "compran"
-            ]
+            "pos": "VERB",
+            "lemma_re": ".*ar",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": [
+              "estar",
+              "dar"
+            ],
+            "pos": "VERB"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:ré|rás|rá|remos|réis|rán)$"
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "The model tags some affirmative tú commands as indicative present, so mood cannot reliably separate them from -ar present forms."
   },
   {
     "id": "es-06-er-ir-present",
@@ -282,43 +296,35 @@
       "any": [
         [
           {
-            "s": [
-              "como",
-              "comes",
-              "come",
-              "comemos",
-              "coméis",
-              "comen",
-              "bebo",
-              "bebes",
-              "bebe",
-              "bebemos",
-              "bebéis",
-              "beben",
-              "vivo",
-              "vives",
-              "vive",
-              "vivimos",
-              "vivís",
-              "viven",
-              "escribo",
-              "escribes",
-              "escribe",
-              "escribimos",
-              "escribís",
-              "escriben",
-              "quiero",
-              "quieres",
-              "quiere",
-              "queremos",
-              "queréis",
-              "quieren"
-            ]
+            "pos": "VERB",
+            "lemma_re": ".*(?:er|ir)",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:ré|rás|rá|remos|réis|rán)$"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:é|í|aste|iste|ó|ió|aron|ieron|asteis|isteis)$"
+          }
+        ],
+        [
+          {
+            "s_re": "duch.*",
+            "pos": "VERB"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-06-question-words",
@@ -358,7 +364,12 @@
           {
             "lemma": [
               "gustar"
-            ]
+            ],
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres"
+            }
           }
         ]
       ]
@@ -398,19 +409,17 @@
       "any": [
         [
           {
-            "s": [
-              "tengo",
-              "tienes",
-              "tiene",
-              "tenemos",
-              "tenéis",
-              "tienen"
-            ]
+            "lemma": "tener",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-08-ir",
@@ -425,23 +434,18 @@
       "any": [
         [
           {
-            "s": [
-              "voy",
-              "vas",
-              "va",
-              "vamos",
-              "vais",
-              "van",
-              "fui",
-              "fue",
-              "fuimos",
-              "fueron"
-            ]
+            "lemma": "ir",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-08-hacer",
@@ -456,24 +460,17 @@
       "any": [
         [
           {
-            "s": [
-              "hago",
-              "haces",
-              "hace",
-              "hacemos",
-              "hacéis",
-              "hacen",
-              "hice",
-              "hiciste",
-              "hizo",
-              "hicimos",
-              "hicieron"
-            ]
+            "lemma": "hacer",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-08-querer",
@@ -488,19 +485,17 @@
       "any": [
         [
           {
-            "s": [
-              "quiero",
-              "quieres",
-              "quiere",
-              "queremos",
-              "queréis",
-              "quieren"
-            ]
+            "lemma": "querer",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-08-poder",
@@ -515,19 +510,20 @@
       "any": [
         [
           {
-            "s": [
-              "puedo",
-              "puedes",
-              "puede",
-              "podemos",
-              "podéis",
-              "pueden"
-            ]
+            "lemma": "poder",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-09-ir-a",
@@ -542,14 +538,15 @@
       "any": [
         [
           {
-            "s": [
-              "voy",
-              "vas",
-              "va",
-              "vamos",
-              "vais",
-              "van"
-            ]
+            "lemma": "ir",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres"
+            }
           },
           {
             "s": "a"
@@ -563,8 +560,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-10-reflexive",
@@ -579,53 +575,22 @@
       "any": [
         [
           {
-            "s": [
-              "me",
-              "te",
-              "se",
-              "nos",
-              "os"
-            ]
+            "pos": "PRON",
+            "morph": {
+              "Reflex": "Yes"
+            }
           },
           {
-            "s": [
-              "levanto",
-              "levantas",
-              "levanta",
-              "levantamos",
-              "levantáis",
-              "levantan",
-              "ducho",
-              "duchas",
-              "ducha",
-              "duchamos",
-              "ducháis",
-              "duchan",
-              "llamo",
-              "llamas",
-              "llama",
-              "llamamos",
-              "llamáis",
-              "llaman",
-              "lavo",
-              "lavas",
-              "lava",
-              "lavamos",
-              "laváis",
-              "lavan",
-              "acuesto",
-              "acuestas",
-              "acuesta",
-              "acostamos",
-              "acostáis",
-              "acuestan"
-            ],
+            "lemma": "levantar",
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-10-reflexive-2",
@@ -640,53 +605,22 @@
       "any": [
         [
           {
-            "s": [
-              "me",
-              "te",
-              "se",
-              "nos",
-              "os"
-            ]
+            "pos": "PRON",
+            "morph": {
+              "Reflex": "Yes"
+            }
           },
           {
-            "s": [
-              "levanto",
-              "levantas",
-              "levanta",
-              "levantamos",
-              "levantáis",
-              "levantan",
-              "ducho",
-              "duchas",
-              "ducha",
-              "duchamos",
-              "ducháis",
-              "duchan",
-              "llamo",
-              "llamas",
-              "llama",
-              "llamamos",
-              "llamáis",
-              "llaman",
-              "lavo",
-              "lavas",
-              "lava",
-              "lavamos",
-              "laváis",
-              "lavan",
-              "acuesto",
-              "acuestas",
-              "acuesta",
-              "acostamos",
-              "acostáis",
-              "acuestan"
-            ],
+            "lemma_re": "duch.*",
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-11-direct-object",
@@ -707,6 +641,12 @@
               "los",
               "las"
             ]
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
@@ -725,10 +665,21 @@
       "any": [
         [
           {
+            "lemma": "estar",
+            "pos": [
+              "AUX",
+              "VERB"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            }
+          },
+          {
             "pos": "VERB",
             "morph": {
               "VerbForm": "Ger"
-            }
+            },
+            "gap": 3
           }
         ]
       ]
@@ -750,8 +701,19 @@
             "s": [
               "más",
               "menos",
-              "tan"
+              "mejor",
+              "peor",
+              "mayor",
+              "menor"
             ]
+          },
+          {
+            "s": "que",
+            "pos": [
+              "PRON",
+              "SCONJ"
+            ],
+            "gap": 20
           }
         ]
       ]
@@ -771,10 +733,15 @@
         [
           {
             "s": [
-              "más",
-              "menos",
-              "tan"
-            ]
+              "tan",
+              "tanto"
+            ],
+            "pos": "ADV"
+          },
+          {
+            "s": "como",
+            "pos": "SCONJ",
+            "gap": 20
           }
         ]
       ]
@@ -793,7 +760,45 @@
       "any": [
         [
           {
-            "s_re": ".*(?:é|aste|ó|aron|í|iste|ió|ieron|fui|fuiste|fue|fuimos|fueron|viajamos|tuve|tuviste|tuvo|tuvimos|tuvieron|hice|hiciste|hizo|hicimos|hicieron)$",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:ría|rías|ríamos|ríais|rían)$"
+          }
+        ],
+        [
+          {
+            "lemma": [
+              "andar",
+              "caber",
+              "dar",
+              "decir",
+              "estar",
+              "hacer",
+              "haber",
+              "ir",
+              "poder",
+              "poner",
+              "querer",
+              "saber",
+              "ser",
+              "tener",
+              "traer",
+              "venir",
+              "ver"
+            ],
             "pos": [
               "VERB",
               "AUX"
@@ -801,8 +806,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-15-ser-ir-past",
@@ -817,26 +821,21 @@
       "any": [
         [
           {
-            "s": [
-              "fui",
-              "fuiste",
-              "fue",
-              "fuimos",
-              "fueron",
-              "era",
-              "eras",
-              "éramos",
-              "eran",
-              "iba",
-              "ibas",
-              "íbamos",
-              "iban"
-            ]
+            "lemma": [
+              "ser",
+              "ir"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Past"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-15-tener",
@@ -851,19 +850,16 @@
       "any": [
         [
           {
-            "s": [
-              "tengo",
-              "tienes",
-              "tiene",
-              "tenemos",
-              "tenéis",
-              "tienen"
-            ]
+            "lemma": "tener",
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-15-hacer",
@@ -878,24 +874,16 @@
       "any": [
         [
           {
-            "s": [
-              "hago",
-              "haces",
-              "hace",
-              "hacemos",
-              "hacéis",
-              "hacen",
-              "hice",
-              "hiciste",
-              "hizo",
-              "hicimos",
-              "hicieron"
-            ]
+            "lemma": "hacer",
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-16-imperfect",
@@ -910,16 +898,19 @@
       "any": [
         [
           {
-            "s_re": ".*(?:aba|abas|ábamos|abais|aban|ía|ías|íamos|íais|ían|era|eras|éramos|eran|iba|ibas|íbamos|iban)$",
             "pos": [
               "VERB",
               "AUX"
-            ]
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Imp",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-17-mixed-past",
@@ -934,25 +925,48 @@
       "any": [
         [
           {
-            "s_re": ".*(?:é|aste|ó|aron|í|iste|ió|ieron|fui|fuiste|fue|fuimos|fueron|viajamos|tuve|tuviste|tuvo|tuvimos|tuvieron|hice|hiciste|hizo|hicimos|hicieron)$",
             "pos": [
               "VERB",
               "AUX"
-            ]
+            ],
+            "morph": {
+              "Tense": "Past"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            },
+            "gap": 50
           }
         ],
         [
           {
-            "s_re": ".*(?:aba|abas|ábamos|abais|aban|ía|ías|íamos|íais|ían|era|eras|éramos|eran|iba|ibas|íbamos|iban)$",
             "pos": [
               "VERB",
               "AUX"
-            ]
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Past"
+            },
+            "gap": 50
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-18-indirect-object",
@@ -967,10 +981,10 @@
       "any": [
         [
           {
-            "s": [
-              "le",
-              "les"
-            ]
+            "pos": "PRON",
+            "morph": {
+              "Case": "Dat"
+            }
           }
         ]
       ]
@@ -989,14 +1003,20 @@
       "any": [
         [
           {
+            "s": "se"
+          },
+          {
             "s": [
-              "se"
-            ]
+              "lo",
+              "la",
+              "los",
+              "las"
+            ],
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-19-perfect",
@@ -1018,16 +1038,25 @@
               "hemos",
               "habéis",
               "han"
-            ]
+            ],
+            "pos": "AUX",
+            "morph": {
+              "VerbForm": [
+                "Fin",
+                "Inf"
+              ]
+            }
           },
           {
-            "s_re": ".*(?:ado|ido|to|cho|so)$",
-            "gap": 2
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "es-20-imperative",
@@ -1038,22 +1067,27 @@
     },
     "pattern": "tú 的肯定和否定命令",
     "prerequisites": [],
-    "detector": {
-      "any": [
-        [
-          {
-            "s": [
-              "habla",
-              "come",
-              "escribe",
-              "ven",
-              "dime"
-            ]
-          }
+      "detector": {
+        "any": [
+          [
+            {
+              "s": [
+                "habla",
+                "come",
+                "escribe",
+                "ven",
+                "dime"
+              ],
+              "pos": [
+                "VERB",
+                "PROPN"
+              ]
+            }
+          ]
         ]
-      ]
-    },
-    "approx": true
+      },
+      "approx": true,
+      "note": "spaCy often labels second-person command forms as indicative or proper nouns, leaving imperative mood unavailable."
   },
   {
     "id": "es-21-future",
@@ -1064,16 +1098,21 @@
     },
     "pattern": "简单将来时",
     "prerequisites": [],
-    "detector": {
-      "any": [
-        [
-          {
-            "s_re": ".*(?:aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán|tendré|tendrás|tendrá|tendremos|tendrán|haré|harás|hará|haremos|harán|vendré|vendrás|vendrá|vendremos|vendrán)$"
-          }
+      "detector": {
+        "any": [
+          [
+            {
+              "s_re": ".*(?:aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán|tendré|tendrás|tendrá|tendremos|tendrán|haré|harás|hará|haremos|harán|vendré|vendrás|vendrá|vendremos|vendrán)$",
+              "pos": [
+                "VERB",
+                "AUX"
+              ]
+            }
+          ]
         ]
-      ]
-    },
-    "approx": true
+      },
+      "approx": true,
+      "note": "The spaCy Spanish model tags common future forms as present and exposes no reliable future feature."
   },
   {
     "id": "es-22-conditional",
@@ -1084,16 +1123,19 @@
     },
     "pattern": "简单条件式",
     "prerequisites": [],
-    "detector": {
-      "any": [
-        [
-          {
-            "s_re": ".*(?:ría|rías|ríamos|ríais|rían|tendría|tendrías|tendría|tendríamos|tendrían)$"
-          }
+      "detector": {
+        "any": [
+          [
+            {
+              "s_re": ".*(?:ría|rías|ríamos|ríais|rían|tendría|tendrías|tendríamos|tendrían)$",
+              "pos": [
+                "VERB",
+                "AUX"
+              ]
+            }
+          ]
         ]
-      ]
-    },
-    "approx": true
+      }
   },
   {
     "id": "es-23-subjunctive",
@@ -1108,33 +1150,44 @@
       "any": [
         [
           {
-            "s": [
-              "vengas",
-              "venga",
-              "vengamos",
-              "vengan",
-              "llueva",
-              "lluevas",
-              "llueva",
-              "lluevan",
-              "estés",
-              "esté",
-              "estemos",
-              "estén",
-              "llegue",
-              "llegues",
-              "lleguemos",
-              "lleguen",
-              "estudies",
-              "estudie",
-              "estudiemos",
-              "estudien"
-            ]
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Sub",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "s": "que",
+            "pos": "SCONJ"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX",
+              "ADJ"
+            ],
+            "gap": 3
+          }
+        ],
+        [
+          {
+            "s": "ojalá"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX",
+              "ADJ"
+            ],
+            "gap": 2
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "The Spanish model labels common subjunctive forms as indicative or adjectives; trigger-context matching is only a best approximation."
   },
   {
     "id": "es-24-por-para",
