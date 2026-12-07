@@ -21,6 +21,7 @@ from services.analyzer.app.es import stress_span
         ("guía", (0, 3)),
         ("examen", (1, 3)),
         ("exámenes", (1, 3)),
+        ("robots", (2, 6)),
         ("mucho", (0, 2)),
         ("café", (2, 4)),
         ("mesa", (0, 2)),

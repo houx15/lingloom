@@ -87,7 +87,11 @@ def stress_span(word: str) -> tuple[int, int] | None:
         stress = next(
             i for i, (start, end) in enumerate(syllables) if start <= accented < end
         )
-    elif word[-1].lower() in "aeiounsü":
+    elif word[-1].lower() in "aeiouü" or (
+        word[-1].lower() in "ns"
+        and len(word) > 1
+        and _is_vowel(word[-2])
+    ):
         stress = max(0, len(syllables) - 2)
     else:
         stress = len(syllables) - 1
