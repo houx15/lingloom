@@ -1423,7 +1423,27 @@
       "any": [
         [
           {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
             "s_re": ".*(?:erai|irai|rai|eras|iras|ras|era|ira|ra|erons|irons|rons|erez|irez|rez|eront|iront|ront)$"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Number": "Plur",
+              "Person": "1"
+            },
+            "lemma_re": "(?!aller$).+er",
+            "s_re": ".*[^e]rons$"
           }
         ]
       ]
@@ -1442,6 +1462,10 @@
       "any": [
         [
           {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
             "s_re": ".*(?:erais|irais|rais|erait|irait|rait|erions|irions|rions|eriez|iriez|riez|eraient|iraient|raient)$"
           }
         ]

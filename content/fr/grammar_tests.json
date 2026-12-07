@@ -594,7 +594,7 @@
       },
       {
         "s": "Nous préférons le thé vert.",
-        "also": ["fr-01-article","fr-04-er-present","fr-21-future"]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Elle aime courir au bord du fleuve.",
@@ -1935,6 +1935,14 @@
       {
         "s": "Les arbres fleurissent au printemps.",
         "near": true
+      },
+      {
+        "s": "J'ai de longs bras.",
+        "near": true
+      },
+      {
+        "s": "Nous préférons marcher.",
+        "near": true
       }
     ]
   },
@@ -1974,6 +1982,10 @@
       },
       {
         "s": "Ils veulent rester plus longtemps.",
+        "near": true
+      },
+      {
+        "s": "Le portrait est ancien.",
         "near": true
       }
     ]
