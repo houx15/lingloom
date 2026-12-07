@@ -1,5 +1,5 @@
 import { assertEquals } from "../_shared/test_utils.ts";
-import { parseGenerateRequest, handleGenerate } from "./index.ts";
+import { generatedTextContent, parseGenerateRequest, handleGenerate } from "./index.ts";
 import type { PipelineResult } from "../_shared/pipeline.ts";
 
 const validRequest = {
@@ -28,6 +28,24 @@ Deno.test("generation request validation is strict and bounded", () => {
     ...validRequest,
     seriesSummary: "x".repeat(501),
   }), null);
+});
+
+Deno.test("saved generated text content contains its reconstructable fields", () => {
+  const payload = generatedTextContent({
+    id: "generated",
+    lang: "ja",
+    themeNo: 6,
+    topic: "coffee",
+    genre: "any",
+    title: "コーヒー",
+    stage: 2,
+    fallback: false,
+    sentences: [],
+    words: {},
+    exercises: [],
+    report: { round: 0, checks: [], naturalness: 5, violations: [] },
+  } as NonNullable<PipelineResult["text"]>);
+  assertEquals(payload, { title: "コーヒー", words: {}, exercises: [], stage: 2 });
 });
 
 Deno.test("missing analyzer configuration returns 503 before quota reservation", async () => {

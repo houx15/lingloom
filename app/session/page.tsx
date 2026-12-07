@@ -42,6 +42,7 @@ export default function Session() {
   const text = s?.textId ? resolveText(s.textId) : undefined;
   const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}` : "";
   const [progressBySession, setProgressBySession] = useState<Record<string, GenerateProgress[]>>({});
+  const [textLookup, setTextLookup] = useState<{ id: string; status: "loading" | "missing" | "ready" }>({ id: "", status: "loading" });
   const events = progressBySession[sessionKey] ?? [];
   const generationStarted = useRef<string | null>(null);
   const generationKey = s?.step === "generating" && !s.textId
@@ -49,17 +50,31 @@ export default function Session() {
     : null;
 
   useEffect(() => {
+    if (!s?.textId || text) return;
+    let active = true;
+    setTextLookup({ id: s.textId, status: "loading" });
+    void fetchGeneratedText(s.textId).then((saved) => {
+      if (active) setTextLookup({ id: s.textId, status: saved ? "ready" : "missing" });
+    });
+    return () => { active = false; };
+  }, [s?.textId, Boolean(text)]);
+
+  useEffect(() => {
     if (!s) {
       router.replace("/learn");
       return;
     }
-    if (s.step !== "generating" && !text) router.replace("/learn");
-  }, [s, text, router]);
+    if (s.step !== "generating" && !text &&
+      textLookup.id === s.textId && textLookup.status === "missing") router.replace("/learn");
+  }, [s, Boolean(text), textLookup, router]);
 
   useEffect(() => {
     if (!s || !generationKey || s.generationStatus === "rejected") return;
+    if (activeGenerationRequests.has(generationKey)) return;
     if (generationStarted.current === generationKey) return;
     generationStarted.current = generationKey;
+    const controller = new AbortController();
+    activeGenerationRequests.set(generationKey, controller);
     void generateText({
       lang: s.lang,
       uiLang: app.uiLang,
@@ -106,9 +121,24 @@ export default function Session() {
         generationStatus: "failed",
         fallbackReason: "failed",
       });
+    }).finally(() => {
+      if (activeGenerationRequests.get(generationKey) === controller) {
+        activeGenerationRequests.delete(generationKey);
+      }
     });
+    return () => {
+      controller.abort();
+      if (activeGenerationRequests.get(generationKey) === controller) {
+        activeGenerationRequests.delete(generationKey);
+      }
+    };
   }, [s, generationKey, app]);
-  if (!s || (s.step !== "generating" && !text)) return null;
+  if (!s) return null;
+  if (s.step !== "generating" && !text) {
+    return <div className="flex min-h-dvh items-center justify-center text-sm text-ink-2">
+      {textLookup.id !== s.textId || textLookup.status === "loading" ? "Loading…" : null}
+    </div>;
+  }
 
   const themeNo = text?.focus.themeNo ?? s.themeNo ?? 1;
   const theme = THEMES[s.lang][themeNo - 1] ?? THEMES[s.lang][0];

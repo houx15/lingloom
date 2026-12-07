@@ -97,6 +97,59 @@ describe("generation helpers", () => {
     expect(resolved?.focus).not.toHaveProperty("qa");
   });
 
+  it("rebuilds a saved generated text from its content and sentence rows", () => {
+    const row = {
+      id: "saved",
+      language: "ja" as const,
+      theme_no: 6,
+      topic: "coffee",
+      genre: "any" as const,
+      stage: 2,
+      fallback_flag: false,
+      check_report: { round: 1, checks: [], naturalness: 5, violations: [] },
+      content: {
+        title: "コーヒー",
+        words: generatedText("words").words,
+        exercises: [],
+        stage: 2,
+      },
+    };
+    const rebuilt = rebuildGeneratedText(row, [{
+      idx: 0,
+      tokens: [{ s: "コーヒー", w: "ja:コーヒー" }],
+      translation: { zh: "咖啡", en: "coffee" },
+    }]);
+    expect(rebuilt).toMatchObject({
+      id: "saved",
+      title: "コーヒー",
+      stage: 2,
+      sentences: [{ tokens: [{ s: "コーヒー" }], tr: { zh: "咖啡", en: "coffee" } }],
+    });
+  });
+
+  it("builds a capped series summary from the prior text and falls back to its topic", () => {
+    const generated = generatedText("series-source");
+    expect(buildSeriesSummary({
+      textId: generated.id,
+      topic: "fallback topic",
+      series: 2,
+    }, { [generated.id]: generated })).toBe("Part 2: コーヒー");
+    expect(buildSeriesSummary({
+      textId: "missing",
+      topic: "fallback topic",
+      series: 2,
+    }, {})).toBe("Part 2: fallback topic");
+    const longText = {
+      ...generated,
+      sentences: [{ tokens: [{ s: "x".repeat(600) }], tr: { zh: "", en: "" } }],
+    };
+    expect(buildSeriesSummary({
+      textId: generated.id,
+      topic: "",
+      series: 1,
+    }, { [generated.id]: longText })).toHaveLength(500);
+  });
+
   it("builds generated focus by reusing stable sample fields and omitting indexed fields", () => {
     const sample = TEXTS.ja.find((text) => text.focus.themeNo === 6)!;
     const sentences: Sentence[] = generatedText("focus").sentences;

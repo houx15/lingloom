@@ -199,6 +199,7 @@ async function saveGeneratedText(
     topic: text.topic,
     genre: text.genre,
     stage: text.stage,
+    content: generatedTextContent(text),
     check_report: text.report,
     fallback_flag: status === "fallback",
     new_word_count: Object.keys(text.words).length,
@@ -232,6 +233,17 @@ async function saveGeneratedText(
     return { saved: false };
   }
   return { id, saved: true };
+}
+
+export function generatedTextContent(
+  text: NonNullable<Awaited<ReturnType<typeof runPipeline>>["text"]>,
+) {
+  return {
+    title: text.title,
+    words: text.words,
+    exercises: text.exercises,
+    stage: text.stage,
+  };
 }
 
 export async function handleGenerate(

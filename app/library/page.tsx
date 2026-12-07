@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -13,7 +13,7 @@ import { useApp, type LibraryEntry } from "@/lib/store";
 import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode, Word } from "@/lib/types";
-import { resolveText, resolveTokenWord } from "@/lib/generate";
+import { fetchGeneratedText, resolveText, resolveTokenWord } from "@/lib/generate";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const SEED: LibraryEntry[] = [
@@ -33,16 +33,32 @@ export default function LibraryPage() {
   const [open, setOpen] = useState<LibraryEntry | null>(null);
   const [word, setWord] = useState<Word | null>(null);
   const [unknown, setUnknown] = useState<string | null>(null);
+  const [lookup, setLookup] = useState<{ id: string; status: "loading" | "missing" | "ready" }>({ id: "", status: "loading" });
+  const openTextId = open?.textId;
   const items = useMemo(() => [...app.library, ...SEED].filter((e) => lang === "all" || e.lang === lang), [app.library, lang]);
+  useEffect(() => {
+    if (!openTextId) return;
+    if (resolveText(openTextId)) {
+      setLookup({ id: openTextId, status: "ready" });
+      return;
+    }
+    let active = true;
+    setLookup({ id: openTextId, status: "loading" });
+    void fetchGeneratedText(openTextId).then((text) => {
+      if (active) setLookup({ id: openTextId, status: text ? "ready" : "missing" });
+    });
+    return () => { active = false; };
+  }, [openTextId, app.generatedTexts]);
 
   if (open) {
     const text = resolveText(open.textId);
     if (!text) {
+      const loading = lookup.id !== open.textId || lookup.status === "loading";
       return (
         <div className="min-h-dvh">
           <TopBar where={`${LANG_META[open.lang].name[app.uiLang]} · ${t("where")} · ${open.topic}`} back={false} close={() => setOpen(null)} />
           <div className="px-5">
-            <Card><p className="text-sm text-ink-2">{t("missing")}</p></Card>
+            <Card><p className="text-sm text-ink-2">{loading ? "Loading…" : t("missing")}</p></Card>
           </div>
         </div>
       );

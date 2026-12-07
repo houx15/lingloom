@@ -1,12 +1,14 @@
 import { findText, TEXTS, WORDS } from "./content";
 import { THEMES } from "./content/themes";
 import { supabase } from "./supabase";
-import { useApp, type CustomWord } from "./store";
+import { useApp, type CustomWord, type LibraryEntry } from "./store";
 import type {
   CheckReport,
+  Exercise,
   GeneratedText,
   GrammarFocus,
   LangCode,
+  L10n,
   Sentence,
   SessionText,
   Token,
@@ -254,6 +256,96 @@ export function resolveText(
       generated.exercises,
     ),
   };
+}
+
+export function buildSeriesSummary(
+  entry: Pick<LibraryEntry, "textId" | "topic" | "series">,
+  generatedTexts: Record<string, GeneratedText> = useApp.getState().generatedTexts,
+): string {
+  const prefix = `Part ${entry.series ?? 1}: `;
+  const text = resolveText(entry.textId, generatedTexts);
+  if (!text) return `${prefix}${entry.topic}`.slice(0, 500);
+  const original = text.sentences.map((sentence) =>
+    sentence.tokens.reduce((result, token, index) => {
+      const previous = sentence.tokens[index - 1];
+      const noSpace = text.lang === "ja" || token.p === true || previous?.join === true;
+      return `${result}${result && !noSpace ? " " : ""}${token.s}`;
+    }, "")
+  ).join(" ");
+  return `${prefix}${original}`.slice(0, 500);
+}
+
+export type SavedTextRow = {
+  id: string;
+  language: LangCode;
+  theme_no: number;
+  topic: string;
+  genre: GeneratedText["genre"];
+  stage: number;
+  fallback_flag: boolean;
+  check_report: CheckReport;
+  content: {
+    title: string;
+    words: Record<string, Word>;
+    exercises: Exercise[];
+    stage: number;
+  } | null;
+};
+
+export type SavedSentenceRow = {
+  idx: number;
+  tokens: Token[];
+  translation: L10n;
+};
+
+export function rebuildGeneratedText(
+  row: SavedTextRow,
+  sentenceRows: SavedSentenceRow[],
+): GeneratedText | undefined {
+  const content = row.content;
+  if (!content?.title || !content.words || !content.exercises) return undefined;
+  const sentences = [...sentenceRows]
+    .sort((a, b) => a.idx - b.idx)
+    .map((sentence) => ({ tokens: sentence.tokens, tr: sentence.translation }));
+  if (!sentences.length) return undefined;
+  return {
+    id: row.id,
+    lang: row.language,
+    themeNo: row.theme_no,
+    topic: row.topic,
+    genre: row.genre,
+    title: content.title,
+    stage: (content.stage ?? row.stage) as 1 | 2,
+    fallback: row.fallback_flag,
+    sentences,
+    words: content.words,
+    exercises: content.exercises,
+    report: row.check_report,
+  };
+}
+
+export async function fetchGeneratedText(id: string): Promise<GeneratedText | undefined> {
+  if (!supabase) return undefined;
+  const { data: auth, error: authError } = await supabase.auth.getSession();
+  if (authError || !auth.session) return undefined;
+  const { data: textRow, error: textError } = await supabase
+    .from("texts")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (textError || !textRow) return undefined;
+  const { data: sentenceRows, error: sentenceError } = await supabase
+    .from("text_sentences")
+    .select("*")
+    .eq("text_id", id)
+    .order("idx");
+  if (sentenceError || !sentenceRows) return undefined;
+  const text = rebuildGeneratedText(
+    textRow as unknown as SavedTextRow,
+    sentenceRows as unknown as SavedSentenceRow[],
+  );
+  if (text) useApp.getState().addGeneratedText(text);
+  return text;
 }
 
 function normalizeLemma(value: string) {

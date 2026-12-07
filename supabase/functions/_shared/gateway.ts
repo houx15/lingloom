@@ -29,6 +29,7 @@ export type GatewayDatabase = {
           genre: string;
           series_id: string | null;
           stage: number;
+          content: Json | null;
           sample_text_id: string | null;
           check_report: Json | null;
           fallback_flag: boolean;
@@ -45,6 +46,7 @@ export type GatewayDatabase = {
           genre?: string;
           series_id?: string | null;
           stage?: number;
+          content?: Json | null;
           sample_text_id?: string | null;
           check_report?: Json | null;
           fallback_flag?: boolean;
@@ -61,6 +63,7 @@ export type GatewayDatabase = {
           genre?: string;
           series_id?: string | null;
           stage?: number;
+          content?: Json | null;
           sample_text_id?: string | null;
           check_report?: Json | null;
           fallback_flag?: boolean;
