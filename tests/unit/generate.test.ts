@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buildDeck } from "../../lib/deck";
 import { appendGeneratedText, useApp } from "../../lib/store";
 import {
   buildGeneratedFocus,
@@ -307,11 +308,32 @@ describe("generation helpers", () => {
     useApp.getState().reset();
   });
 
-  it("prefers generated word records to the static dictionary", () => {
+  it("uses dictionary ids for generated words already in the dictionary", () => {
     const token = { s: "コーヒー", w: "ja:コーヒー" };
     const generated = generatedText("word").words["ja:コーヒー"];
+    const dictionaryWord = Object.values(WORDS.ja).find((word) =>
+      word.lemma.normalize("NFC").toLowerCase() === "コーヒー"
+    )!;
     const word = resolveTokenWord(token, "ja", { "ja:コーヒー": generated });
-    expect(word?.gloss.en).toBe("generated gloss");
+    expect(word?.id).toBe(dictionaryWord.id);
+    expect(
+      generatedWordToCustomWord(
+        generated,
+        "ja",
+        "en",
+        "コーヒーを飲みました。",
+        [],
+      ),
+    ).toBeUndefined();
+    const deck = buildDeck(
+      "ja",
+      { [`ja:${dictionaryWord.id}`]: "learning" },
+      true,
+      1000,
+    );
+    expect(
+      deck.some((card) => card.type !== "E" && card.word.id === dictionaryWord.id),
+    ).toBe(true);
   });
 
   it("looks up static dictionary words by analyzer lemma", () => {

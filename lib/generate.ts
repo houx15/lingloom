@@ -376,8 +376,6 @@ export function resolveTokenWord(
   customWords: CustomWord[] = [],
 ): Word | undefined {
   if (!token.w) return undefined;
-  const generated = generatedWords[token.w];
-  if (generated) return generated;
   const dictionary = WORDS[lang];
   const direct = dictionary[token.w];
   if (direct) return direct;
@@ -385,12 +383,14 @@ export function resolveTokenWord(
     ? token.w.slice(lang.length + 1)
     : token.w;
   const staticMatch = Object.values(dictionary).find((word) =>
-    normalizeLemma(word.lemma) === normalizeLemma(lemma)
+    normalizeLemma(word.lemma ?? word.id) === normalizeLemma(lemma)
   );
   if (staticMatch) return staticMatch;
+  const generated = generatedWords[token.w];
+  if (generated) return generated;
   const custom = customWords.find((word) =>
     word.lang === lang &&
-    (normalizeLemma(word.s) === normalizeLemma(lemma) ||
+    (normalizeLemma(word.lemma ?? word.s) === normalizeLemma(lemma) ||
       normalizeLemma(word.s) === normalizeLemma(token.s))
   );
   if (!custom) return undefined;
