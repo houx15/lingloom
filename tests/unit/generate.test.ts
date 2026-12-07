@@ -469,6 +469,35 @@ describe("generation helpers", () => {
     expect(generatedWordToCustomWord(generatedAdverb, "es", "en", "Vive cerca.", [])).toBeUndefined();
   });
 
+  it("uses a generated storm-text gloss for a dictionary-aligned French word", () => {
+    const stormText: GeneratedText = {
+      ...generatedText("storm"),
+      lang: "fr",
+      topic: "storm",
+      sentences: [{
+        tokens: [{ s: "éclair", w: "fr:éclair", posClass: "noun" }],
+        tr: { zh: "暴风雨中的闪电。", en: "A flash of lightning in the storm." },
+      }],
+      words: {
+        "fr:éclair": {
+          id: "éclair",
+          lemma: "éclair",
+          posClass: "noun",
+          pos: { zh: "名词", en: "noun" },
+          gloss: { zh: "风暴中的闪电", en: "lightning flash in a storm" },
+          status: "new",
+        },
+      },
+    };
+    const aligned = resolveTokenWord(
+      stormText.sentences[0].tokens[0],
+      "fr",
+      stormText.words,
+    );
+    expect(aligned?.id).toBe("eclair");
+    expect(aligned?.gloss).toEqual({ zh: "风暴中的闪电", en: "lightning flash in a storm" });
+  });
+
   it("looks up static dictionary words by analyzer lemma", () => {
     const expected = Object.values(WORDS.ja).find((word) => word.pos.en === "noun")!;
     const token = { s: expected.lemma, w: `ja:${expected.lemma}`, posClass: "noun" as const };

@@ -437,7 +437,19 @@ export function resolveTokenWord(
   if (generated) {
     const posClass = token.posClass ?? wordPosClass(generated);
     const staticMatch = findDictionaryWord(lang, generated.lemma ?? lemma, posClass);
-    if (staticMatch) return { ...staticMatch, posClass };
+    if (staticMatch) {
+      const hasGeneratedGloss = Boolean(generated.gloss.zh.trim() || generated.gloss.en.trim());
+      return {
+        ...staticMatch,
+        posClass,
+        gloss: hasGeneratedGloss
+          ? {
+            zh: generated.gloss.zh.trim() ? generated.gloss.zh : staticMatch.gloss.zh,
+            en: generated.gloss.en.trim() ? generated.gloss.en : staticMatch.gloss.en,
+          }
+          : staticMatch.gloss,
+      };
+    }
     return generated;
   }
   if (token.posClass) {
