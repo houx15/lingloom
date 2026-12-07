@@ -152,6 +152,7 @@
       "en": "Demonstratives & asking: Request"
     },
     "pattern": "〜をください",
+    "includes": ["ja-06-particle-wo"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -210,10 +211,10 @@
     "id": "ja-03-time",
     "theme": 3,
     "name": {
-      "zh": "数字、时间、价格：〜時〜分",
-      "en": "Numbers, time, prices: Time"
+      "zh": "数字、时间、价格：〜時〜分、〜時に",
+      "en": "Numbers, time, prices: Time, 〜時に"
     },
-    "pattern": "〜時〜分",
+    "pattern": "〜時〜分 / 〜時に",
     "prerequisites": [],
     "detector": {
       "any": [
@@ -281,6 +282,7 @@
       "en": "i-adjectives: Iadj"
     },
     "pattern": "肯定",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -328,6 +330,7 @@
       "en": "i-adjectives: Iadj Mod"
     },
     "pattern": "修饰名词",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -712,6 +715,7 @@
       "en": "te-form & requests: Verb"
     },
     "pattern": "动词三类",
+    "includes": ["ja-16-plain"],
     "gate": false,
     "prerequisites": [],
     "detector": {
@@ -787,6 +791,7 @@
       "en": "Progressive & states: Progressive"
     },
     "pattern": "〜ています",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -936,6 +941,7 @@
       "en": "nai-form & obligation: Obligation"
     },
     "pattern": "〜なければなりません",
+    "includes": ["ja-23-cond-ba"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -994,6 +1000,7 @@
       "en": "Dictionary form: Ability"
     },
     "pattern": "〜ことができます",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -1022,6 +1029,7 @@
       "en": "Dictionary form: Before"
     },
     "pattern": "〜前に",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [

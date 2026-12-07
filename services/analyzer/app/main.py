@@ -38,9 +38,34 @@ def create_app(analyzer_factory=Analyzer) -> FastAPI:
 
     app = FastAPI(title="Lingloom Analyzer", version=VERSION, lifespan=lifespan)
 
+    def require_auth(authorization: str | None) -> None:
+        expected = os.getenv("ANALYZER_TOKEN")
+        if expected is None:
+            return
+        supplied = authorization or ""
+        expected_header = f"Bearer {expected}"
+        if not hmac.compare_digest(
+            supplied.encode("utf-8"),
+            expected_header.encode("utf-8"),
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="unauthorized",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
     @app.get("/health")
     def health() -> dict[str, str | bool]:
         return {"ok": True, "version": VERSION}
+
+    @app.get("/catalog")
+    def catalog(
+        lang: Literal["ja", "es", "fr"],
+        request: Request,
+        authorization: Annotated[str | None, Header()] = None,
+    ) -> dict:
+        require_auth(authorization)
+        return request.app.state.analyzer.catalog(lang)
 
     @app.post("/analyze")
     def analyze(
@@ -48,19 +73,7 @@ def create_app(analyzer_factory=Analyzer) -> FastAPI:
         request: Request,
         authorization: Annotated[str | None, Header()] = None,
     ) -> dict:
-        expected = os.getenv("ANALYZER_TOKEN")
-        if expected is not None:
-            supplied = authorization or ""
-            expected_header = f"Bearer {expected}"
-            if not hmac.compare_digest(
-                supplied.encode("utf-8"),
-                expected_header.encode("utf-8"),
-            ):
-                raise HTTPException(
-                    status_code=status.HTTP_401_UNAUTHORIZED,
-                    detail="unauthorized",
-                    headers={"WWW-Authenticate": "Bearer"},
-                )
+        require_auth(authorization)
         return request.app.state.analyzer.analyze(body.lang, body.sentences)
 
     return app

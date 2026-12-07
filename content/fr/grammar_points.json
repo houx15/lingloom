@@ -401,6 +401,7 @@
       "en": "il y a, numbers, prices: Il Y A"
     },
     "pattern": "il y a",
+    "includes": ["fr-18-y-pronoun"],
     "prerequisites": [],
     "detector": {
       "any": [

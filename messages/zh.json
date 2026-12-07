@@ -148,13 +148,25 @@
   "pipeline": {
     "title": "织织正在写…",
     "sub": "每一步都是真实的处理过程",
-    "select": "选词",
+    "safety": "检查话题",
     "write": "写作",
-    "check": "检查语法",
     "annotate": "标注读音",
+    "check": "检查语法",
+    "repair": "修改第 {n} 轮",
+    "exercises": "生成练习",
+    "save": "保存文本",
+    "pending": "请稍候…",
+    "select": "选词",
     "audio": "生成音频",
     "read": "开始阅读",
-    "readEarly": "先读已生成的句子"
+    "readEarly": "先读已生成的句子",
+    "aboveLevel": "这段文本略超出你当前的水平。",
+    "sampleFallback": "示例文本",
+    "reason_unavailable": "暂时无法生成文本。",
+    "reason_failed": "文本生成失败。",
+    "reason_error": "请求未能完成。",
+    "rejected": "这个话题不适合生成，请换一个话题。",
+    "anotherTopic": "换个话题"
   },
   "session": {
     "autosaved": "已自动保存",
@@ -512,6 +524,7 @@
     "compare": "重读对比",
     "compareLine": "首次阅读时生词 {a} 个，现在不认识的 {b} 个",
     "coverage": "已知词覆盖率 {a}% → {b}%",
+    "missing": "这篇生成文本已不在本地保存的最近 30 篇中。",
     "continue": "续写这个话题"
   },
   "intro": {

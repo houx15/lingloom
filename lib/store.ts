@@ -1,18 +1,21 @@
 "use client";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { LangCode, Mode, UiLang, WordStatus } from "./types";
+import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types";
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
 import type { Card } from "./core/fsrs";
+import type { L10n } from "./types";
 
 export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme: number; accent?: "latam" | "spain" };
 
 export type SessionStep = "generating" | "reading" | "grammar" | "words" | "output" | "done";
+export type GenerationStatus = "ok" | "fallback" | "rejected" | "failed" | "unavailable";
 export type ActiveSession = {
   lang: LangCode;
   textId: string;
   topic: string;
+  themeNo: number;
   genre: string;
   step: SessionStep;
   startedAt: number;
@@ -21,12 +24,27 @@ export type ActiveSession = {
   output?: string;
   saved?: boolean;
   newCount?: number;
+  seriesSummary?: string;
+  generationStatus?: GenerationStatus;
+  fallbackReason?: string;
 };
 
 export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
 
 export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
-export type CustomWord = { id: string; lang: LangCode; s: string; gloss?: string; addedAt: number };
+export type CustomWord = {
+  id: string;
+  sourceWordId?: string;
+  origin?: "manual" | "generated";
+  lang: LangCode;
+  s: string;
+  lemma?: string;
+  reading?: string;
+  gloss?: string;
+  pos?: L10n;
+  sourceSentence?: string;
+  addedAt: number;
+};
 
 export type DoneByDate = { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number; minutesByLang?: Partial<Record<LangCode, number>> };
 
@@ -59,6 +77,7 @@ export type AppState = {
   cards: StoredCard[];
   userMnemonics: Record<string, string>;
   customWords: CustomWord[];
+  generatedTexts: Record<string, GeneratedText>;
   wordMemoryActive: boolean;
   tipsSeen: Record<string, boolean>;
   set: (p: Partial<AppState>) => void;
@@ -66,6 +85,8 @@ export type AppState = {
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
   addCustomWord: (word: Omit<CustomWord, "id" | "addedAt">) => void;
+  upsertGeneratedWord: (word: Omit<CustomWord, "addedAt">) => void;
+  addGeneratedText: (text: GeneratedText) => void;
   updateCustomWord: (id: string, gloss: string) => void;
   removeCustomWord: (id: string) => void;
   addLibrary: (e: LibraryEntry) => void;
@@ -106,9 +127,21 @@ const initial = {
   cards: [] as StoredCard[],
   userMnemonics: {},
   customWords: [] as CustomWord[],
+  generatedTexts: {} as Record<string, GeneratedText>,
   wordMemoryActive: false,
   tipsSeen: {},
 };
+
+export function appendGeneratedText(
+  generatedTexts: Record<string, GeneratedText>,
+  text: GeneratedText,
+): Record<string, GeneratedText> {
+  const newest = [
+    text,
+    ...Object.values(generatedTexts).filter((existing) => existing.id !== text.id),
+  ].slice(0, 30);
+  return Object.fromEntries(newest.map((item) => [item.id, item]));
+}
 
 export const useApp = create<AppState>()(
   persist(
@@ -134,12 +167,55 @@ export const useApp = create<AppState>()(
             },
           };
         }),
-      setWordStatus: (lang, id, st) => set((s) => ({ wordStatus: { ...s.wordStatus, [`${lang}:${id}`]: st } })),
+      setWordStatus: (lang, id, st) => set((s) => {
+        const key = `${lang}:${id}`;
+        if (
+          st === "new" &&
+          s.customWords.some((word) =>
+            word.lang === lang && word.sourceWordId === id && word.origin === "generated"
+          )
+        ) {
+          const wordStatus = { ...s.wordStatus };
+          delete wordStatus[key];
+          return {
+            wordStatus,
+            customWords: s.customWords.filter((word) =>
+              word.lang !== lang || word.sourceWordId !== id || word.origin !== "generated"
+            ),
+          };
+        }
+        return { wordStatus: { ...s.wordStatus, [key]: st } };
+      }),
       addCustomWord: (word) => set((s) => ({
         customWords: [
           ...s.customWords,
           { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
         ],
+      })),
+      upsertGeneratedWord: (word) => set((s) => {
+        const lemma = (word.lemma ?? word.s).normalize("NFC").toLowerCase();
+        const existing = s.customWords.find((item) =>
+          item.lang === word.lang &&
+          (item.lemma ?? item.s).normalize("NFC").toLowerCase() === lemma
+        );
+        if (existing) {
+          return word.sourceWordId && existing.sourceWordId !== word.sourceWordId
+            ? {
+              customWords: s.customWords.map((item) =>
+                item.id === existing.id ? { ...item, sourceWordId: word.sourceWordId } : item
+              ),
+            }
+            : {};
+        }
+        return {
+          customWords: [
+            ...s.customWords,
+            { ...word, origin: "generated", id: crypto.randomUUID(), addedAt: Date.now() },
+          ],
+        };
+      }),
+      addGeneratedText: (text) => set((s) => ({
+        generatedTexts: appendGeneratedText(s.generatedTexts, text),
       })),
       updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
       removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),

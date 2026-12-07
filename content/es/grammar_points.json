@@ -361,6 +361,7 @@
       "en": "gustar: Gustar"
     },
     "pattern": "me gusta / me gustan",
+    "includes": ["es-18-indirect-object"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -387,6 +388,7 @@
       "en": "gustar: Encantar"
     },
     "pattern": "encantar",
+    "includes": ["es-18-indirect-object"],
     "prerequisites": [],
     "detector": {
       "any": [

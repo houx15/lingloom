@@ -21,6 +21,20 @@ class StubAnalyzer:
             ],
         }
 
+    def catalog(self, lang: str) -> dict:
+        return {
+            "version": "test",
+            "points": [{
+                "id": f"{lang}-01-test",
+                "theme": 1,
+                "name": {"zh": "测试", "en": "Test"},
+                "pattern": "test pattern",
+                "gate": True,
+                "approx": False,
+                "includes": ["ja-02-example"],
+            }],
+        }
+
 
 def client() -> TestClient:
     return TestClient(create_app(StubAnalyzer))
@@ -32,6 +46,45 @@ def test_health_is_public() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"ok": True, "version": "0.1.0"}
+
+
+def test_catalog_returns_catalog_point_fields() -> None:
+    with client() as test_client:
+        response = test_client.get("/catalog?lang=ja")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "version": "test",
+        "points": [{
+            "id": "ja-01-test",
+            "theme": 1,
+            "name": {"zh": "测试", "en": "Test"},
+            "pattern": "test pattern",
+            "gate": True,
+            "approx": False,
+            "includes": ["ja-02-example"],
+        }],
+    }
+
+
+def test_catalog_rejects_invalid_language() -> None:
+    with client() as test_client:
+        response = test_client.get("/catalog?lang=de")
+
+    assert response.status_code == 422
+
+
+def test_catalog_uses_the_same_bearer_authentication(monkeypatch) -> None:
+    monkeypatch.setenv("ANALYZER_TOKEN", "sensitive-token")
+    with client() as test_client:
+        unauthorized = test_client.get("/catalog?lang=ja")
+        authorized = test_client.get(
+            "/catalog?lang=ja",
+            headers={"Authorization": "Bearer sensitive-token"},
+        )
+
+    assert unauthorized.status_code == 401
+    assert authorized.status_code == 200
 
 
 def test_analyze_accepts_one_to_twenty_sentences() -> None:
