@@ -34,6 +34,14 @@ export type GenerateRequest = {
   seriesSummary?: string;
 };
 
+const KNOWN_LEMMA_PATTERN = /^[\p{L}\p{M}\p{N}'’ -]{1,40}$/u;
+
+function isKnownLemma(value: string) {
+  return KNOWN_LEMMA_PATTERN.test(value) &&
+    value.trim().length > 0 &&
+    value.split(" ").filter(Boolean).length <= 3;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -142,14 +150,17 @@ export function buildKnownLemmas(
   customWords: CustomWord[],
 ): string[] {
   const lemmas = new Set<string>();
+  const addLemma = (lemma: string) => {
+    if (isKnownLemma(lemma)) lemmas.add(normalizeLemma(lemma));
+  };
   for (const word of Object.values(WORDS[lang])) {
     const status = wordStatus[`${lang}:${word.id}`] ?? word.status;
     if (status === "learning" || status === "mastered") {
-      lemmas.add(word.lemma.normalize("NFC").toLowerCase());
+      addLemma(word.lemma);
     }
   }
   for (const word of customWords) {
-    if (word.lang === lang) lemmas.add(word.s.normalize("NFC").toLowerCase());
+    if (word.lang === lang) addLemma(word.lemma ?? word.s);
   }
   return [...lemmas].slice(0, 800);
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { appendGeneratedText } from "../../lib/store";
+import { appendGeneratedText, useApp } from "../../lib/store";
 import {
   buildGeneratedFocus,
   buildKnownLemmas,
+  buildSeriesSummary,
+  generatedWordToCustomWord,
+  rebuildGeneratedText,
   parseNdjsonStream,
   resolveText,
   resolveTokenWord,
@@ -150,6 +153,70 @@ describe("generation helpers", () => {
       addedAt: index,
     }));
     expect(buildKnownLemmas("ja", {}, manySaved)).toHaveLength(800);
+  });
+
+  it("drops known lemmas longer than the generation request limit", () => {
+    const longPhrase = "x".repeat(50);
+    expect(
+      buildKnownLemmas("ja", {}, [
+        { id: "long", lang: "ja", s: longPhrase, addedAt: 1 },
+      ]),
+    ).not.toContain(longPhrase);
+  });
+
+  it("stores generated vocabulary with metadata and avoids dictionary or duplicate custom words", () => {
+    const generated = {
+      id: "ja:手帳",
+      lemma: "手帳",
+      reading: "てちょう",
+      pos: { zh: "名词", en: "noun" },
+      gloss: { zh: "手账", en: "planner" },
+      status: "new" as const,
+    };
+    const custom = generatedWordToCustomWord(
+      generated,
+      "ja",
+      "en",
+      "手帳を買いました。",
+      [],
+    );
+    expect(custom).toEqual({
+      id: "ja:手帳",
+      lang: "ja",
+      s: "手帳",
+      lemma: "手帳",
+      reading: "てちょう",
+      gloss: "planner",
+      pos: generated.pos,
+      sourceSentence: "手帳を買いました。",
+    });
+    expect(
+      generatedWordToCustomWord(
+        generated,
+        "ja",
+        "en",
+        "手帳を買いました。",
+        [{ ...custom!, addedAt: 1 }],
+      ),
+    ).toBeUndefined();
+    expect(
+      generatedWordToCustomWord(
+        { ...generated, id: "ja:私", lemma: "私" },
+        "ja",
+        "en",
+        "私は学生です。",
+        [],
+      ),
+    ).toBeUndefined();
+
+    useApp.getState().reset();
+    useApp.getState().upsertGeneratedWord(custom!);
+    useApp.getState().upsertGeneratedWord(custom!);
+    expect(useApp.getState().customWords).toHaveLength(1);
+    expect(
+      buildKnownLemmas("ja", {}, useApp.getState().customWords),
+    ).toContain("手帳");
+    useApp.getState().reset();
   });
 
   it("prefers generated word records to the static dictionary", () => {
