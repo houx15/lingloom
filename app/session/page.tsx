@@ -17,7 +17,7 @@ import { AidedInput } from "@/components/AidedInput";
 import { Mascot } from "@/components/Mascot";
 import { Tip } from "@/components/Tip";
 import { todayKey, useApp, type SessionStep } from "@/lib/store";
-import { findText, LANG_META, WORDS } from "@/lib/content";
+import { LANG_META, pickText } from "@/lib/content";
 import { THEMES } from "@/lib/content/themes";
 import { useL } from "@/lib/l10n";
 import { speak, stopSpeaking } from "@/lib/speech";
@@ -25,6 +25,8 @@ import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
+import { buildKnownLemmas, generateText, resolveText, resolveTokenWord } from "@/lib/generate";
+import type { GenerateProgress } from "@/lib/generate";
 import type { Word } from "@/lib/types";
 
 const STEPS: SessionStep[] = ["reading", "grammar", "words", "output", "done"];
@@ -32,17 +34,83 @@ const STEPS: SessionStep[] = ["reading", "grammar", "words", "output", "done"];
 export default function Session() {
   const t = useTranslations("session");
   const tc = useTranslations("common");
+  const tp = useTranslations("pipeline");
   const router = useRouter();
   const app = useApp();
   const s = app.session;
-  const text = s ? findText(s.textId) : undefined;
+  const text = s?.textId ? resolveText(s.textId) : undefined;
+  const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}` : "";
+  const [progressBySession, setProgressBySession] = useState<Record<string, GenerateProgress[]>>({});
+  const events = progressBySession[sessionKey] ?? [];
+  const generationStarted = useRef<string | null>(null);
+  const generationKey = s?.step === "generating" && !s.textId
+    ? `${s.startedAt}:${s.lang}:${s.topic}`
+    : null;
 
   useEffect(() => {
-    if (!s || !text) router.replace("/learn");
+    if (!s) {
+      router.replace("/learn");
+      return;
+    }
+    if (s.step !== "generating" && !text) router.replace("/learn");
   }, [s, text, router]);
-  if (!s || !text) return null;
 
-  const theme = THEMES[s.lang][text.focus.themeNo - 1];
+  useEffect(() => {
+    if (!s || !generationKey || s.generationStatus === "rejected") return;
+    if (generationStarted.current === generationKey) return;
+    generationStarted.current = generationKey;
+    void generateText({
+      lang: s.lang,
+      uiLang: app.uiLang,
+      themeNo: s.themeNo,
+      topic: s.topic,
+      genre: s.genre as "story" | "dialog" | "diary" | "intro" | "any",
+      knownLemmas: buildKnownLemmas(s.lang, app.wordStatus, app.customWords),
+      ...(s.seriesSummary ? { seriesSummary: s.seriesSummary } : {}),
+    }, (event) => setProgressBySession((current) => ({
+      ...current,
+      [generationKey]: [...(current[generationKey] ?? []), event],
+    }))).then((result) => {
+      const current = useApp.getState().session;
+      if (
+        !current ||
+        current.startedAt !== s.startedAt ||
+        current.lang !== s.lang ||
+        current.topic !== s.topic
+      ) return;
+      if ("error" in result) {
+        const sample = pickText(s.lang, s.topic);
+        app.setSession({
+          textId: sample.id,
+          generationStatus: result.error === "unavailable" ? "unavailable" : "failed",
+          fallbackReason: result.error === "unavailable" ? "unavailable" : "error",
+        });
+        return;
+      }
+      if (result.status === "rejected") {
+        app.setSession({ generationStatus: "rejected", fallbackReason: "rejected" });
+        return;
+      }
+      if (result.text && (result.status === "ok" || result.status === "fallback")) {
+        app.addGeneratedText(result.text);
+        app.setSession({
+          textId: result.text.id,
+          generationStatus: result.status,
+        });
+        return;
+      }
+      const sample = pickText(s.lang, s.topic);
+      app.setSession({
+        textId: sample.id,
+        generationStatus: "failed",
+        fallbackReason: "failed",
+      });
+    });
+  }, [s, generationKey, app]);
+  if (!s || (s.step !== "generating" && !text)) return null;
+
+  const themeNo = text?.focus.themeNo ?? s.themeNo ?? 1;
+  const theme = THEMES[s.lang][themeNo - 1] ?? THEMES[s.lang][0];
   const where = `${LANG_META[s.lang].name[app.uiLang]} · ${tc("themeN", { n: theme.no })} · ${t(`step_${s.step}`)}`;
   const idx = STEPS.indexOf(s.step);
   const go = (step: SessionStep) => {
@@ -60,12 +128,37 @@ export default function Session() {
         }}
         right={<span className="pr-3 text-xs text-ink-3">{t("autosaved")}</span>}
       />
+      {s.generationStatus === "fallback" && (
+        <p className="mx-5 mb-3 rounded-xl bg-near-soft p-3 text-sm text-near">{tp("aboveLevel")}</p>
+      )}
+      {s.fallbackReason && s.fallbackReason !== "rejected" && (
+        <p className="mx-5 mb-3 rounded-xl bg-surface p-3 text-sm text-ink-2">
+          {tp("sampleFallback")} · {s.fallbackReason === "unavailable"
+            ? tp("reason_unavailable")
+            : s.fallbackReason === "failed"
+            ? tp("reason_failed")
+            : tp("reason_error")}
+        </p>
+      )}
       {s.step !== "generating" && s.step !== "done" && (
         <div className="px-5 pb-2">
           <Progress value={(idx + 1) / (STEPS.length - 1)} tone="vocab" />
         </div>
       )}
-      {s.step === "generating" && <PipelineLoader text={text} lang={s.lang} onReady={() => go("reading")} />}
+      {s.step === "generating" && (
+        <PipelineLoader
+          text={text}
+          lang={s.lang}
+          events={events}
+          status={s.generationStatus}
+          ready={Boolean(text) && s.generationStatus !== "rejected"}
+          onReady={() => go("reading")}
+          onRestart={() => {
+            app.setSession(null);
+            router.push("/learn");
+          }}
+        />
+      )}
       {s.step === "reading" && <ReadingStep onNext={() => go("grammar")} />}
       {s.step === "grammar" && <GrammarStep onNext={() => go("words")} />}
       {s.step === "words" && <WordsStep onNext={() => go("output")} />}
@@ -77,14 +170,15 @@ export default function Session() {
 
 function useSessionText() {
   const s = useApp((x) => x.session)!;
-  const text = findText(s.textId)!;
-  return { s, text, lang: s.lang };
+  const text = resolveText(s.textId)!;
+  const generatedWords = "words" in text ? text.words : {};
+  return { s, text, lang: s.lang, generatedWords };
 }
 
 function ReadingStep({ onNext }: { onNext: () => void }) {
   const t = useTranslations("session");
   const tr = useTranslations("reader");
-  const { s, text, lang } = useSessionText();
+  const { s, text, lang, generatedWords } = useSessionText();
   const app = useApp();
   const [word, setWord] = useState<Word | null>(null);
   const [unknown, setUnknown] = useState<string | null>(null);
@@ -171,6 +265,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
       <Reader
         sentences={text.sentences}
         lang={lang}
+        words={generatedWords}
         onWord={setWord}
         onUnknown={setUnknown}
         playing={playing}
@@ -200,7 +295,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
 function GrammarStep({ onNext }: { onNext: () => void }) {
   const t = useTranslations("session");
   const L = useL();
-  const { s, text, lang } = useSessionText();
+  const { s, text, lang, generatedWords } = useSessionText();
   const app = useApp();
   const anchor = useApp((x) => x.anchor);
   const exercises = text.focus.exercises.slice(0, sessionSize(anchor).exercises + 1);
@@ -222,7 +317,7 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
           ))}
         </div>
         <div className="mt-4">
-          <Reader sentences={text.sentences} lang={lang} highlightGrammar textKey={text.id} />
+          <Reader sentences={text.sentences} lang={lang} words={generatedWords} highlightGrammar textKey={text.id} />
         </div>
         <Card tone="grammar" className="mt-4">
           <p className="text-xs font-semibold text-grammar-ink">{t("explain")}</p>
@@ -242,8 +337,8 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
             </div>
           </Card>
         )}
-        <Button block tone="grammar" className="mt-6" onClick={() => setPhase("practice")}>
-          {t("practiceN", { n: exercises.length })}
+        <Button block tone="grammar" className="mt-6" onClick={exercises.length ? () => setPhase("practice") : onNext}>
+          {exercises.length ? t("practiceN", { n: exercises.length }) : t("toWords")}
         </Button>
         <AskAI
           open={askOpen}
@@ -297,25 +392,25 @@ function GrammarStep({ onNext }: { onNext: () => void }) {
 function WordsStep({ onNext }: { onNext: () => void }) {
   const t = useTranslations("session");
   const L = useL();
-  const { text, lang } = useSessionText();
+  const { text, lang, generatedWords } = useSessionText();
   const app = useApp();
   const statusMap = useApp((x) => x.wordStatus);
+  const customWords = useApp((x) => x.customWords);
   const newWords = useMemo(() => {
     const ids: { w: Word; si: number }[] = [];
     text.sentences.forEach((s, si) =>
       s.tokens.forEach((tok) => {
-        const w = tok.w ? WORDS[lang][tok.w] : undefined;
+        const w = resolveTokenWord(tok, lang, generatedWords, customWords);
         if (w && (statusMap[`${lang}:${w.id}`] ?? w.status) === "new" && !ids.find((x) => x.w.id === w.id)) ids.push({ w, si });
       }),
     );
     return ids;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- snapshot the list when the step opens
-  }, [text, lang]);
+  }, [text, lang, generatedWords, customWords, statusMap]);
   const moreWords = useMemo(() => {
     const seen = new Set(newWords.map(({ w }) => w.id));
     const found: { w: Word; si: number }[] = [];
     text.sentences.forEach((sentence, si) => sentence.tokens.forEach((token) => {
-      const word = token.w ? WORDS[lang][token.w] : undefined;
+      const word = resolveTokenWord(token, lang, generatedWords, customWords);
       const status = word ? statusMap[`${lang}:${word.id}`] ?? word.status : "new";
       if (word && !seen.has(word.id) && (status === "learning" || status === "mastered")) {
         seen.add(word.id);
@@ -323,7 +418,7 @@ function WordsStep({ onNext }: { onNext: () => void }) {
       }
     }));
     return found;
-  }, [newWords, text, lang, statusMap]);
+  }, [newWords, text, lang, generatedWords, customWords, statusMap]);
   const [choice, setChoice] = useState<Record<string, "add" | "known" | "remove">>({});
   const [moreChoice, setMoreChoice] = useState<Record<string, boolean>>({});
   const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length + moreWords.filter(({ w }) => moreChoice[w.id]).length;
@@ -507,7 +602,7 @@ function DoneStep() {
       <div className="mt-6 grid w-full grid-cols-3 gap-2">
         <Card><p className="text-xl font-bold">{minutes}</p><p className="text-[11px] text-ink-3">{t("doneMin")}</p></Card>
         <Card tone="vocab"><p className="text-xl font-bold">{newCount}</p><p className="text-[11px] text-ink-3">{t("doneWords")}</p></Card>
-        <Card tone="grammar"><p className="text-xl font-bold">{s.correct}/{Math.min(exTotal, s.exerciseIdx || exTotal)}</p><p className="text-[11px] text-ink-3">{t("doneEx")}</p></Card>
+        <Card tone="grammar"><p className="text-xl font-bold">{exTotal ? `${s.correct}/${Math.min(exTotal, s.exerciseIdx || exTotal)}` : "—"}</p><p className="text-[11px] text-ink-3">{t("doneEx")}</p></Card>
       </div>
       <div className="flex-1" />
       <div className="mt-8 w-full space-y-2">

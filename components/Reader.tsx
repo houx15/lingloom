@@ -6,18 +6,17 @@ import { useTranslations } from "next-intl";
 import type { LangCode, Sentence, Token, Word } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { useL } from "@/lib/l10n";
-import { WORDS } from "@/lib/content";
 import { LANG_FONT } from "@/lib/langStyle";
+import { resolveTokenWord } from "@/lib/generate";
 
 export function sentenceText(s: Sentence, lang: LangCode) {
   return s.tokens.map((t, i) => (lang === "ja" || t.p || i === 0 || s.tokens[i - 1].join ? t.s : ` ${t.s}`)).join("");
 }
 
-function Surface({ tok, lang }: { tok: Token; lang: LangCode }) {
+function Surface({ tok, lang, word }: { tok: Token; lang: LangCode; word?: Word }) {
   const { furigana, showStress, showSilent, wordStatus } = useApp();
   if (lang === "ja" && tok.ruby) {
-    const w = tok.w ? WORDS.ja[tok.w] : undefined;
-    const status = w ? wordStatus[`ja:${w.id}`] ?? w.status : "mastered";
+    const status = word ? wordStatus[`ja:${word.id}`] ?? word.status : "mastered";
     const show = furigana === "all" || (furigana === "new" && status === "new");
     return (
       <>
@@ -64,6 +63,7 @@ export function Reader({
   onWord,
   onUnknown,
   highlightGrammar,
+  words = {},
   playing,
   onPlay,
   textKey,
@@ -73,15 +73,15 @@ export function Reader({
   onWord?: (w: Word) => void;
   onUnknown?: (surface: string) => void;
   highlightGrammar?: boolean;
+  words?: Record<string, Word>;
   playing?: number | null;
   onPlay?: (i: number) => void;
   textKey: string;
 }) {
   const t = useTranslations("reader");
   const L = useL();
-  const { showGender, showSilent, wordStatus, flagged, set, silent } = useApp();
+  const { showGender, showSilent, wordStatus, flagged, set, silent, customWords } = useApp();
   const [shown, setShown] = useState<Record<number, boolean>>({});
-  const dict = WORDS[lang];
   return (
     <div className="space-y-2">
       {sentences.map((s, si) => {
@@ -90,7 +90,7 @@ export function Reader({
           <div key={si} className={clsx("rounded-2xl p-3 transition", playing === si ? "bg-sound-soft" : "bg-surface")}>
             <p className={clsx("text-[20px] leading-[2.3]", LANG_FONT[lang])}>
               {s.tokens.map((tok, ti) => {
-                const w = tok.w ? dict[tok.w] : undefined;
+                const w = resolveTokenWord(tok, lang, words, customWords);
                 const status = w ? wordStatus[`${lang}:${w.id}`] ?? w.status : undefined;
                 const space = lang !== "ja" && ti > 0 && !tok.p && !s.tokens[ti - 1].join;
                 const prev = ti > 0 ? s.tokens[ti - 1] : undefined;
@@ -109,7 +109,7 @@ export function Reader({
                         showGender && w?.gender && !highlightGrammar && (w.gender === "m" ? "gender-m" : "gender-f"),
                       )}
                     >
-                      <Surface tok={tok} lang={lang} />
+                      <Surface tok={tok} lang={lang} word={w} />
                     </span>
                   </Fragment>
                 );

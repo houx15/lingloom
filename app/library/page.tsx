@@ -10,9 +10,10 @@ import { Reader } from "@/components/Reader";
 import { WordSheet } from "@/components/WordSheet";
 import { CustomWordSheet } from "@/components/CustomWordSheet";
 import { useApp, type LibraryEntry } from "@/lib/store";
-import { findText, LANG_META, WORDS } from "@/lib/content";
+import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import type { LangCode, Word } from "@/lib/types";
+import { resolveText, resolveTokenWord } from "@/lib/generate";
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
 const SEED: LibraryEntry[] = [
@@ -35,11 +36,27 @@ export default function LibraryPage() {
   const items = useMemo(() => [...app.library, ...SEED].filter((e) => lang === "all" || e.lang === lang), [app.library, lang]);
 
   if (open) {
-    const text = findText(open.textId)!;
+    const text = resolveText(open.textId);
+    if (!text) {
+      return (
+        <div className="min-h-dvh">
+          <TopBar where={`${LANG_META[open.lang].name[app.uiLang]} · ${t("where")} · ${open.topic}`} back={false} close={() => setOpen(null)} />
+          <div className="px-5">
+            <Card><p className="text-sm text-ink-2">{t("missing")}</p></Card>
+          </div>
+        </div>
+      );
+    }
     const firstNew = open.newWords;
-    const stillUnknown = text.sentences.flatMap((s) => s.tokens).filter((tk, i, arr) => tk.w && (app.wordStatus[`${open.lang}:${tk.w}`] ?? WORDS[open.lang][tk.w].status) === "new" && arr.findIndex((x) => x.w === tk.w) === i).length;
+    const generatedWords = "words" in text ? text.words : {};
+    const stillUnknown = text.sentences.flatMap((s) => s.tokens).filter((tk, i, arr) => {
+      const word = resolveTokenWord(tk, open.lang, generatedWords, app.customWords);
+      return word &&
+        (app.wordStatus[`${open.lang}:${word.id}`] ?? word.status) === "new" &&
+        arr.findIndex((candidate) => candidate.w === tk.w) === i;
+    }).length;
     const unknownNow = Math.min(stillUnknown, firstNew);
-    const total = text.sentences.flatMap((s) => s.tokens).filter((tk) => !tk.p).length;
+    const total = Math.max(1, text.sentences.flatMap((s) => s.tokens).filter((tk) => !tk.p).length);
     return (
       <div className="min-h-dvh">
         <TopBar where={`${LANG_META[open.lang].name[app.uiLang]} · ${t("where")} · ${open.topic}`} back={false} close={() => setOpen(null)} />
@@ -49,7 +66,7 @@ export default function LibraryPage() {
             <p className="mt-1">{t("compareLine", { a: firstNew, b: unknownNow })}</p>
             <p className="mt-1 text-sm text-ink-2">{t("coverage", { a: Math.round((1 - firstNew / total) * 100), b: Math.round((1 - unknownNow / total) * 100) })}</p>
           </Card>
-          <div className="mt-4"><Reader sentences={text.sentences} lang={open.lang} onWord={setWord} onUnknown={setUnknown} textKey={text.id} /></div>
+          <div className="mt-4"><Reader sentences={text.sentences} lang={open.lang} words={generatedWords} onWord={setWord} onUnknown={setUnknown} textKey={text.id} /></div>
           <Button block variant="secondary" className="mt-4" onClick={() => router.push("/learn")}>{t("continue")} <ArrowRight size={16} /></Button>
         </div>
         <WordSheet word={word} lang={open.lang} onClose={() => setWord(null)} />

@@ -148,13 +148,25 @@
   "pipeline": {
     "title": "Loomi is writing…",
     "sub": "Each step is a real pipeline stage",
-    "select": "Picking words",
+    "safety": "Checking topic",
     "write": "Writing",
+    "annotate": "Annotating pronunciation",
     "check": "Checking grammar",
-    "annotate": "Annotating sounds",
+    "repair": "Repair round {n}",
+    "exercises": "Making exercises",
+    "save": "Saving text",
+    "pending": "Please wait…",
+    "select": "Picking words",
     "audio": "Generating audio",
     "read": "Start reading",
-    "readEarly": "Read what's ready"
+    "readEarly": "Read what's ready",
+    "aboveLevel": "This text is slightly above your level.",
+    "sampleFallback": "Sample text",
+    "reason_unavailable": "Text generation is unavailable right now.",
+    "reason_failed": "Text generation failed.",
+    "reason_error": "The request could not be completed.",
+    "rejected": "That topic can't be used. Please try another.",
+    "anotherTopic": "Choose another topic"
   },
   "session": {
     "autosaved": "Auto-saved",
@@ -512,6 +524,7 @@
     "compare": "Re-read comparison",
     "compareLine": "First read: {a} new words. Now unknown: {b}",
     "coverage": "Known-word coverage {a}% → {b}%",
+    "missing": "This generated text is no longer in the most recent 30 saved locally.",
     "continue": "Continue this topic"
   },
   "intro": {

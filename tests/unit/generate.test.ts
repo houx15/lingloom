@@ -1,0 +1,167 @@
+import { describe, expect, it } from "vitest";
+import { appendGeneratedText } from "../../lib/store";
+import {
+  buildGeneratedFocus,
+  buildKnownLemmas,
+  parseNdjsonStream,
+  resolveText,
+  resolveTokenWord,
+} from "../../lib/generate";
+import { TEXTS, WORDS } from "../../lib/content";
+import { THEMES } from "../../lib/content/themes";
+import type { GeneratedText, Sentence } from "../../lib/types";
+
+function generatedText(id: string): GeneratedText {
+  return {
+    id,
+    lang: "ja",
+    themeNo: 6,
+    topic: "咖啡",
+    genre: "any",
+    title: id,
+    stage: 1,
+    fallback: false,
+    sentences: [{
+      tokens: [{ s: "コーヒー", w: "ja:コーヒー" }],
+      tr: { zh: "咖啡", en: "coffee" },
+    }],
+    words: {
+      "ja:コーヒー": {
+        id: "コーヒー",
+        lemma: "コーヒー",
+        pos: { zh: "名词", en: "noun" },
+        gloss: { zh: "新生成释义", en: "generated gloss" },
+        status: "new",
+      },
+    },
+    exercises: [],
+    report: { round: 0, checks: [], naturalness: 5, violations: [] },
+  };
+}
+
+function streamFromChunks(chunks: string[]): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+      controller.close();
+    },
+  });
+}
+
+describe("generation helpers", () => {
+  it("parses NDJSON progress and results split across chunks and partial lines", async () => {
+    const progress: unknown[] = [];
+    const messages = [
+      '{"type":"progress","step":"safety","state":"start"}\n',
+      '{"type":"progress","step":"write","state":"done"}\n{"type":"result","status":"ok","text":',
+      '{"id":"generated"},"report":{"round":0,"checks":[],"naturalness":5,"violations":[]}}\n',
+    ];
+    const result = await parseNdjsonStream(streamFromChunks(messages), (event) => progress.push(event));
+    expect(progress).toHaveLength(2);
+    expect(result).toMatchObject({
+      status: "ok",
+      text: { id: "generated" },
+      report: { round: 0 },
+    });
+  });
+
+  it("returns unavailable when an NDJSON stream has no final record", async () => {
+    await expect(parseNdjsonStream(streamFromChunks([
+      '{"type":"progress","step":"write","state":"start"}\n',
+    ]))).resolves.toEqual({ error: "unavailable" });
+  });
+
+  it("keeps only the newest 30 generated texts in the persisted store map", () => {
+    let texts: Record<string, GeneratedText> = {};
+    for (let index = 0; index < 35; index += 1) {
+      const text = generatedText(`text-${index}`);
+      texts = appendGeneratedText(texts, text);
+    }
+    expect(Object.keys(texts)).toHaveLength(30);
+    expect(Object.values(texts)[0].id).toBe("text-34");
+    expect(texts["text-4"]).toBeUndefined();
+    expect(texts["text-5"]).toBeDefined();
+  });
+
+  it("resolves sample and generated texts by id", () => {
+    const sample = TEXTS.ja[0];
+    expect(resolveText(sample.id, {})).toBe(sample);
+    const generated = generatedText("generated-1");
+    const resolved = resolveText(generated.id, { [generated.id]: generated });
+    expect(resolved).toMatchObject({ id: generated.id, focus: { themeNo: 6, exampleIdx: 0 } });
+    expect(resolved?.focus).not.toHaveProperty("breakdowns");
+    expect(resolved?.focus).not.toHaveProperty("qa");
+  });
+
+  it("builds generated focus by reusing stable sample fields and omitting indexed fields", () => {
+    const sample = TEXTS.ja.find((text) => text.focus.themeNo === 6)!;
+    const sentences: Sentence[] = generatedText("focus").sentences;
+    const focus = buildGeneratedFocus("ja", 6, sentences, []);
+    expect(focus.title).toEqual(sample.focus.title);
+    expect(focus.explanation).toEqual(sample.focus.explanation);
+    expect(focus.mnemonic).toEqual(sample.focus.mnemonic);
+    expect(focus.tags).toEqual(sample.focus.tags);
+    expect(focus.outputTask).toEqual(sample.focus.outputTask);
+    expect(focus.outputMarker).toEqual(sample.focus.outputMarker);
+    expect(focus.outputSample).toEqual(sample.focus.outputSample);
+    expect(focus.exampleIdx).toBe(0);
+    expect(focus.exercises).toEqual([]);
+    expect(focus).not.toHaveProperty("breakdowns");
+    expect(focus).not.toHaveProperty("qa");
+
+    const themeWithoutSample = THEMES.ja.find((theme) =>
+      !TEXTS.ja.some((text) => text.focus.themeNo === theme.no)
+    )!;
+    const generic = buildGeneratedFocus("ja", themeWithoutSample.no, sentences, []);
+    expect(generic.title).toEqual(themeWithoutSample.title);
+    expect(generic.explanation.zh).toContain(themeWithoutSample.points);
+    expect(generic.explanation.en).toContain(themeWithoutSample.goal.en);
+    expect(generic.outputMarker).toEqual([]);
+    expect(generic.outputSample).toBe("");
+  });
+
+  it("builds deduplicated known lemmas from learned words and saved words, capped at 800", () => {
+    const [learning, mastered, newWord] = Object.values(WORDS.ja);
+    const known = buildKnownLemmas(
+      "ja",
+      {
+        [`ja:${learning.id}`]: "learning",
+        [`ja:${mastered.id}`]: "mastered",
+        [`ja:${newWord.id}`]: "new",
+      },
+      [
+        { id: "saved-1", lang: "ja", s: learning.lemma, addedAt: 1 },
+        { id: "saved-2", lang: "ja", s: "手帳", addedAt: 2 },
+        { id: "saved-3", lang: "fr", s: "café", addedAt: 3 },
+      ],
+    );
+    expect(known).toContain(learning.lemma.toLowerCase());
+    expect(known).toContain(mastered.lemma.toLowerCase());
+    expect(known).toContain("手帳");
+    expect(known).not.toContain(newWord.lemma.toLowerCase());
+    expect(known).not.toContain("café");
+    expect(new Set(known).size).toBe(known.length);
+
+    const manySaved = Array.from({ length: 900 }, (_, index) => ({
+      id: `saved-${index}`,
+      lang: "ja" as const,
+      s: `custom-${index}`,
+      addedAt: index,
+    }));
+    expect(buildKnownLemmas("ja", {}, manySaved)).toHaveLength(800);
+  });
+
+  it("prefers generated word records to the static dictionary", () => {
+    const token = { s: "コーヒー", w: "ja:コーヒー" };
+    const generated = generatedText("word").words["ja:コーヒー"];
+    const word = resolveTokenWord(token, "ja", { "ja:コーヒー": generated });
+    expect(word?.gloss.en).toBe("generated gloss");
+  });
+
+  it("looks up static dictionary words by analyzer lemma", () => {
+    const expected = Object.values(WORDS.ja).find((word) => word.lemma !== word.id)!;
+    const token = { s: expected.lemma, w: `ja:${expected.lemma}` };
+    expect(resolveTokenWord(token, "ja")?.id).toBe(expected.id);
+  });
+});
