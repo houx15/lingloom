@@ -205,23 +205,45 @@
       "any": [
         [
           {
-            "s": [
-              "petit",
-              "grande",
+            "lemma": [
+              "beau",
               "bon",
+              "grand",
+              "petit",
+              "vieux",
+              "jeune",
+              "nouveau",
+              "joli",
+              "mauvais",
+              "gros",
+              "long",
+              "haut",
+              "premier",
+              "dernier",
+              "autre",
+              "même"
+            ],
+            "pos": "ADJ"
+          },
+          {
+            "pos": "NOUN"
+          }
+        ],
+        [
+          {
+            "s": [
+              "joli",
               "jolie",
-              "vieux"
+              "jolis",
+              "jolies"
+            ],
+            "pos": [
+              "ADJ",
+              "NOUN"
             ]
           },
           {
-            "s": [
-              "café",
-              "maison",
-              "livre",
-              "rue",
-              "chat"
-            ],
-            "gap": 1
+            "pos": "NOUN"
           }
         ]
       ]

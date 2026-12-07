@@ -62,7 +62,7 @@
       },
       {
         "s": "Une petite tortue avance lentement.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article","fr-03-adjective-position"]
       }
     ],
     "neg": [
@@ -132,7 +132,7 @@
     "pos": [
       {
         "s": "J'ai une vieille carte.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article","fr-03-adjective-position"]
       },
       {
         "s": "Elle a une maison.",
@@ -230,7 +230,7 @@
       },
       {
         "s": "Un petit chien suit son maître.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article","fr-03-adjective-position"]
       },
       {
         "s": "Les romans intéressants sont ici.",
@@ -268,6 +268,10 @@
     "pos": [
       {
         "s": "Un vieux chat dort.",
+        "also": ["fr-01-article"]
+      },
+      {
+        "s": "Un vieux chien dort.",
         "also": ["fr-01-article"]
       },
       {
@@ -326,7 +330,7 @@
       },
       {
         "s": "Nous visitons le vieux port.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article","fr-03-adjective-position"]
       },
       {
         "s": "Les enfants jouent dans la cour.",
@@ -1727,7 +1731,7 @@
       },
       {
         "s": "Le nouveau quartier est plus calme que le centre.",
-        "also": ["fr-01-etre","fr-01-article"]
+        "also": ["fr-01-etre","fr-01-article","fr-03-adjective-position"]
       },
       {
         "s": "Ce sac paraît plus léger que le tien.",
@@ -2050,7 +2054,7 @@
       },
       {
         "s": "Il faut que nous prenions un autre chemin.",
-        "also": ["fr-01-article","fr-08-prendre"]
+        "also": ["fr-01-article","fr-03-adjective-position","fr-08-prendre"]
       },
       {
         "s": "Il faut que tu sois patient.",
