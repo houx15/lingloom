@@ -4,9 +4,11 @@ import {
   buildGeneratedFocus,
   buildKnownLemmas,
   buildSeriesSummary,
+  claimGenerationStart,
   generatedWordToCustomWord,
   rebuildGeneratedText,
   parseNdjsonStream,
+  resetGenerationStart,
   resolveText,
   resolveTokenWord,
 } from "../../lib/generate";
@@ -53,6 +55,14 @@ function streamFromChunks(chunks: string[]): ReadableStream<Uint8Array> {
 }
 
 describe("generation helpers", () => {
+  it("allows generation to restart after the start guard is reset", () => {
+    const guard = { current: null as string | null };
+    expect(claimGenerationStart(guard, "session")).toBe(true);
+    expect(claimGenerationStart(guard, "session")).toBe(false);
+    resetGenerationStart(guard, "session");
+    expect(claimGenerationStart(guard, "session")).toBe(true);
+  });
+
   it("parses NDJSON progress and results split across chunks and partial lines", async () => {
     const progress: unknown[] = [];
     const messages = [

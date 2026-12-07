@@ -25,7 +25,7 @@ import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { buildKnownLemmas, fetchGeneratedText, generatedWordToCustomWord, generateText, resolveText, resolveTokenWord } from "@/lib/generate";
+import { buildKnownLemmas, claimGenerationStart, fetchGeneratedText, generatedWordToCustomWord, generateText, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
 import type { Word } from "@/lib/types";
 
@@ -71,8 +71,7 @@ export default function Session() {
   useEffect(() => {
     if (!s || !generationKey || s.generationStatus === "rejected") return;
     if (activeGenerationRequests.has(generationKey)) return;
-    if (generationStarted.current === generationKey) return;
-    generationStarted.current = generationKey;
+    if (!claimGenerationStart(generationStarted, generationKey)) return;
     const controller = new AbortController();
     activeGenerationRequests.set(generationKey, controller);
     void generateText({
@@ -129,6 +128,7 @@ export default function Session() {
     });
     return () => {
       controller.abort();
+      resetGenerationStart(generationStarted, generationKey);
       if (activeGenerationRequests.get(generationKey) === controller) {
         activeGenerationRequests.delete(generationKey);
       }

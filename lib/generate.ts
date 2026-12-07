@@ -169,6 +169,22 @@ export function buildKnownLemmas(
   return [...lemmas].slice(0, 800);
 }
 
+export function claimGenerationStart(
+  guard: { current: string | null },
+  generationKey: string,
+): boolean {
+  if (guard.current === generationKey) return false;
+  guard.current = generationKey;
+  return true;
+}
+
+export function resetGenerationStart(
+  guard: { current: string | null },
+  generationKey: string,
+) {
+  if (guard.current === generationKey) guard.current = null;
+}
+
 export function generatedWordToCustomWord(
   word: Word,
   lang: LangCode,
