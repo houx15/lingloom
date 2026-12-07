@@ -78,7 +78,8 @@ describe("review error cards", () => {
 
   it("includes generated custom words and their source sentence", () => {
     const custom = {
-      id: "ja:手帳",
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a2f5",
+      sourceWordId: "手帳",
       lang: "ja" as const,
       s: "手帳",
       lemma: "手帳",
@@ -90,14 +91,14 @@ describe("review error cards", () => {
     };
     const deck = buildDeck(
       "ja",
-      { "ja:ja:手帳": "learning" },
+      { "ja:手帳": "learning" },
       true,
       100,
       new Date("2026-12-06T12:00:00.000Z"),
       [],
       [custom],
     );
-    const card = deck.find((item) => item.word.id === custom.id && item.type !== "E");
+    const card = deck.find((item) => item.word.sourceWordId === custom.sourceWordId && item.type !== "E");
     expect(card?.word).toMatchObject({
       lemma: "手帳",
       reading: "てちょう",

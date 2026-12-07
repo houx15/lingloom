@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { Pill, Sheet } from "./ui";
 import type { LangCode, Word, WordStatus } from "@/lib/types";
 import { useApp } from "@/lib/store";
+import { generatedWordToCustomWord } from "@/lib/generate";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT } from "@/lib/langStyle";
@@ -47,10 +48,10 @@ export function PitchLine({ reading, pitch }: { reading: string; pitch: string }
 }
 
 export function useWordStatus(lang: LangCode, w: Word) {
-  return useApp((s) => s.wordStatus[`${lang}:${w.id}`] ?? w.status);
+  return useApp((s) => s.wordStatus[`${lang}:${w.sourceWordId ?? w.id}`] ?? w.status);
 }
 
-export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: LangCode; onClose: () => void }) {
+export function WordSheet({ word, lang, onClose, sourceSentence }: { word: Word | null; lang: LangCode; onClose: () => void; sourceSentence?: string }) {
   const t = useTranslations("word");
   const L = useL();
   const feedback = useApp((s) => s.feedback);
@@ -58,11 +59,15 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
   const userMn = useApp((s) => s.userMnemonics);
   const set = useApp((s) => s.set);
   const setWordStatus = useApp((s) => s.setWordStatus);
+  const uiLang = useApp((s) => s.uiLang);
+  const customWords = useApp((s) => s.customWords);
+  const upsertGeneratedWord = useApp((s) => s.upsertGeneratedWord);
   const silent = useApp((s) => s.silent);
   const [draft, setDraft] = useState<string | null>(null);
   const statusMap = useApp((s) => s.wordStatus);
-  const statusKey = word ? `${lang}:${word.id}` : null;
-  const currentStatus = word ? statusMap[`${lang}:${word.id}`] ?? word.status : null;
+  const wordId = word?.sourceWordId ?? word?.id;
+  const statusKey = wordId ? `${lang}:${wordId}` : null;
+  const currentStatus = word && wordId ? statusMap[`${lang}:${wordId}`] ?? word.status : null;
   const [statusAtOpen, setStatusAtOpen] = useState<{ key: string; status: WordStatus } | null>(null);
   useEffect(() => {
     if (!statusKey || !currentStatus) {
@@ -101,7 +106,22 @@ export function WordSheet({ word, lang, onClose }: { word: Word | null; lang: La
       </div>
       <p className="mt-4 text-lg">{L(word.gloss)}</p>
       <button
-        onClick={() => setWordStatus(lang, word.id, status === "learning" ? (originalStatus === "learning" ? "new" : originalStatus) : "learning")}
+        onClick={() => {
+          const nextStatus = status === "learning"
+            ? (originalStatus === "learning" ? "new" : originalStatus)
+            : "learning";
+          if (nextStatus !== "new" && sourceSentence) {
+            const customWord = generatedWordToCustomWord(
+              word,
+              lang,
+              uiLang,
+              sourceSentence,
+              customWords,
+            );
+            if (customWord) upsertGeneratedWord(customWord);
+          }
+          setWordStatus(lang, wordId!, nextStatus);
+        }}
         className={clsx("mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold", status === "learning" ? "bg-vocab-soft text-vocab-ink" : "bg-surface-2 text-ink-2")}
       >
         {status === "learning" ? <BookmarkCheck size={17} /> : <BookmarkPlus size={17} />}

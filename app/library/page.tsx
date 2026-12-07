@@ -6,7 +6,7 @@ import clsx from "clsx";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Chip, Pill } from "@/components/ui";
-import { Reader } from "@/components/Reader";
+import { Reader, sentenceText } from "@/components/Reader";
 import { WordSheet } from "@/components/WordSheet";
 import { CustomWordSheet } from "@/components/CustomWordSheet";
 import { useApp, type LibraryEntry } from "@/lib/store";
@@ -65,10 +65,15 @@ export default function LibraryPage() {
     }
     const firstNew = open.newWords;
     const generatedWords = "words" in text ? text.words : {};
+    const wordSentence = word
+      ? text.sentences.find((sentence) =>
+        sentence.tokens.some((token) => token.w === `${open.lang}:${word.sourceWordId ?? word.id}`)
+      )
+      : undefined;
     const stillUnknown = text.sentences.flatMap((s) => s.tokens).filter((tk, i, arr) => {
       const word = resolveTokenWord(tk, open.lang, generatedWords, app.customWords);
       return word &&
-        (app.wordStatus[`${open.lang}:${word.id}`] ?? word.status) === "new" &&
+        (app.wordStatus[`${open.lang}:${word.sourceWordId ?? word.id}`] ?? word.status) === "new" &&
         arr.findIndex((candidate) => candidate.w === tk.w) === i;
     }).length;
     const unknownNow = Math.min(stillUnknown, firstNew);
@@ -85,7 +90,12 @@ export default function LibraryPage() {
           <div className="mt-4"><Reader sentences={text.sentences} lang={open.lang} words={generatedWords} onWord={setWord} onUnknown={setUnknown} textKey={text.id} /></div>
           <Button block variant="secondary" className="mt-4" onClick={() => router.push("/learn")}>{t("continue")} <ArrowRight size={16} /></Button>
         </div>
-        <WordSheet word={word} lang={open.lang} onClose={() => setWord(null)} />
+        <WordSheet
+          word={word}
+          lang={open.lang}
+          onClose={() => setWord(null)}
+          sourceSentence={wordSentence ? sentenceText(wordSentence, open.lang) : undefined}
+        />
         <CustomWordSheet key={unknown ?? "unknown-word"} surface={unknown} lang={open.lang} onClose={() => setUnknown(null)} />
       </div>
     );

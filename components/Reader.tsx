@@ -16,7 +16,9 @@ export function sentenceText(s: Sentence, lang: LangCode) {
 function Surface({ tok, lang, word }: { tok: Token; lang: LangCode; word?: Word }) {
   const { furigana, showStress, showSilent, wordStatus } = useApp();
   if (lang === "ja" && tok.ruby) {
-    const status = word ? wordStatus[`ja:${word.id}`] ?? word.status : "mastered";
+    const status = word
+      ? wordStatus[`ja:${word.sourceWordId ?? word.id}`] ?? word.status
+      : "mastered";
     const show = furigana === "all" || (furigana === "new" && status === "new");
     return (
       <>
@@ -91,7 +93,9 @@ export function Reader({
             <p className={clsx("text-[20px] leading-[2.3]", LANG_FONT[lang])}>
               {s.tokens.map((tok, ti) => {
                 const w = resolveTokenWord(tok, lang, words, customWords);
-                const status = w ? wordStatus[`${lang}:${w.id}`] ?? w.status : undefined;
+                const status = w
+                  ? wordStatus[`${lang}:${w.sourceWordId ?? w.id}`] ?? w.status
+                  : undefined;
                 const space = lang !== "ja" && ti > 0 && !tok.p && !s.tokens[ti - 1].join;
                 const prev = ti > 0 ? s.tokens[ti - 1] : undefined;
                 const unknown = !w && !tok.p && !!onUnknown;

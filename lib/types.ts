@@ -29,6 +29,7 @@ export type Sentence = { tokens: Token[]; tr: L10n };
 
 export type Word = {
   id: string;
+  sourceWordId?: string;
   lemma: string;
   reading?: string;
   pos: L10n;

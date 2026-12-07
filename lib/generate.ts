@@ -164,7 +164,12 @@ export function buildKnownLemmas(
     }
   }
   for (const word of customWords) {
-    if (word.lang === lang) addLemma(word.lemma ?? word.s);
+    if (word.lang !== lang) continue;
+    if (word.sourceWordId) {
+      const status = wordStatus[`${lang}:${word.sourceWordId}`];
+      if (status !== "learning" && status !== "mastered") continue;
+    }
+    addLemma(word.lemma ?? word.s);
   }
   return [...lemmas].slice(0, 800);
 }
@@ -194,14 +199,17 @@ export function generatedWordToCustomWord(
 ): Omit<CustomWord, "addedAt"> | undefined {
   const lemma = normalizeLemma(word.lemma);
   const staticWord = Object.values(WORDS[lang]).some((candidate) =>
-    candidate.id === word.id || normalizeLemma(candidate.lemma) === lemma
+    candidate.id === word.id || normalizeDictionaryLemma(candidate) === lemma
   );
-  if (staticWord || customWords.some((candidate) =>
+  const existing = customWords.find((candidate) =>
     candidate.lang === lang &&
     normalizeLemma(candidate.lemma ?? candidate.s) === lemma
-  )) return undefined;
+  );
+  if (staticWord || existing?.sourceWordId) return undefined;
+  const sourceWordId = word.sourceWordId ?? word.id;
   return {
-    id: word.id,
+    id: sourceWordId,
+    sourceWordId,
     lang,
     s: word.lemma,
     lemma: word.lemma,
@@ -369,6 +377,11 @@ function normalizeLemma(value: string) {
   return value.normalize("NFC").toLowerCase();
 }
 
+function normalizeDictionaryLemma(word: Word) {
+  const entry = word as Word & { s?: string };
+  return normalizeLemma(entry.lemma ?? entry.s ?? entry.id);
+}
+
 export function resolveTokenWord(
   token: Token,
   lang: LangCode,
@@ -383,7 +396,7 @@ export function resolveTokenWord(
     ? token.w.slice(lang.length + 1)
     : token.w;
   const staticMatch = Object.values(dictionary).find((word) =>
-    normalizeLemma(word.lemma ?? word.id) === normalizeLemma(lemma)
+    normalizeDictionaryLemma(word) === normalizeLemma(lemma)
   );
   if (staticMatch) return staticMatch;
   const generated = generatedWords[token.w];
@@ -395,7 +408,8 @@ export function resolveTokenWord(
   );
   if (!custom) return undefined;
   return {
-    id: lemma,
+    id: custom.id,
+    ...(custom.sourceWordId ? { sourceWordId: custom.sourceWordId } : {}),
     lemma,
     pos: { zh: "自定义词", en: "saved word" },
     gloss: { zh: custom.gloss ?? "", en: custom.gloss ?? "" },

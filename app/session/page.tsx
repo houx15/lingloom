@@ -213,6 +213,11 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
   const { s, text, lang, generatedWords } = useSessionText();
   const app = useApp();
   const [word, setWord] = useState<Word | null>(null);
+  const wordSentence = word
+    ? text.sentences.find((sentence) =>
+      sentence.tokens.some((token) => token.w === `${lang}:${word.sourceWordId ?? word.id}`)
+    )
+    : undefined;
   const [unknown, setUnknown] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
   const [rate, setRate] = useState(1);
@@ -318,7 +323,12 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
       <Button block tone="vocab" className="mt-6" onClick={() => { stop(); onNext(); }}>
         {t("toGrammar")}
       </Button>
-      <WordSheet word={word} lang={lang} onClose={() => setWord(null)} />
+      <WordSheet
+        word={word}
+        lang={lang}
+        onClose={() => setWord(null)}
+        sourceSentence={wordSentence ? sentenceText(wordSentence, lang) : undefined}
+      />
       <CustomWordSheet key={unknown ?? "unknown-word"} surface={unknown} lang={lang} onClose={() => setUnknown(null)} />
     </div>
   );
@@ -433,7 +443,11 @@ function WordsStep({ onNext }: { onNext: () => void }) {
     text.sentences.forEach((s, si) =>
       s.tokens.forEach((tok) => {
         const w = resolveTokenWord(tok, lang, generatedWords, customWords);
-        if (w && (statusMap[`${lang}:${w.id}`] ?? w.status) === "new" && !ids.find((x) => x.w.id === w.id)) ids.push({ w, si });
+        if (
+          w &&
+          (statusMap[`${lang}:${w.sourceWordId ?? w.id}`] ?? w.status) === "new" &&
+          !ids.find((x) => x.w.id === w.id)
+        ) ids.push({ w, si });
       }),
     );
     return ids;
@@ -443,7 +457,9 @@ function WordsStep({ onNext }: { onNext: () => void }) {
     const found: { w: Word; si: number }[] = [];
     text.sentences.forEach((sentence, si) => sentence.tokens.forEach((token) => {
       const word = resolveTokenWord(token, lang, generatedWords, customWords);
-      const status = word ? statusMap[`${lang}:${word.id}`] ?? word.status : "new";
+      const status = word
+        ? statusMap[`${lang}:${word.sourceWordId ?? word.id}`] ?? word.status
+        : "new";
       if (word && !seen.has(word.id) && (status === "learning" || status === "mastered")) {
         seen.add(word.id);
         found.push({ w: word, si });
@@ -459,9 +475,14 @@ function WordsStep({ onNext }: { onNext: () => void }) {
       candidate.id === word.id ||
       candidate.lemma.normalize("NFC").toLowerCase() === word.lemma.normalize("NFC").toLowerCase()
     );
-    app.setWordStatus(lang, staticWord?.id ?? word.id, status);
-    const generated = generatedWords[word.id];
-    if (!generated || staticWord) return;
+    const generated = Object.values(generatedWords).find((candidate) =>
+      candidate.lemma.normalize("NFC").toLowerCase() === word.lemma.normalize("NFC").toLowerCase()
+    );
+    const sourceWordId = generated?.sourceWordId ?? generated?.id ?? word.sourceWordId ?? word.id;
+    if (!generated || staticWord) {
+      app.setWordStatus(lang, staticWord?.id ?? sourceWordId, status);
+      return;
+    }
     const customWord = generatedWordToCustomWord(
       generated,
       lang,
@@ -470,6 +491,7 @@ function WordsStep({ onNext }: { onNext: () => void }) {
       customWords,
     );
     if (customWord) app.upsertGeneratedWord(customWord);
+    app.setWordStatus(lang, sourceWordId, status);
   };
 
   return (

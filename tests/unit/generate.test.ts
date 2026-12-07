@@ -230,7 +230,7 @@ describe("generation helpers", () => {
 
   it("stores generated vocabulary with metadata and avoids dictionary or duplicate custom words", () => {
     const generated = {
-      id: "ja:手帳",
+      id: "手帳",
       lemma: "手帳",
       reading: "てちょう",
       pos: { zh: "名词", en: "noun" },
@@ -245,7 +245,8 @@ describe("generation helpers", () => {
       [],
     );
     expect(custom).toEqual({
-      id: "ja:手帳",
+      id: "手帳",
+      sourceWordId: "手帳",
       lang: "ja",
       s: "手帳",
       lemma: "手帳",
@@ -265,7 +266,7 @@ describe("generation helpers", () => {
     ).toBeUndefined();
     expect(
       generatedWordToCustomWord(
-        { ...generated, id: "ja:私", lemma: "私" },
+        { ...generated, id: "私", lemma: "私" },
         "ja",
         "en",
         "私は学生です。",
@@ -281,7 +282,7 @@ describe("generation helpers", () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
     expect(
-      buildKnownLemmas("ja", {}, useApp.getState().customWords),
+      buildKnownLemmas("ja", { "ja:手帳": "learning" }, useApp.getState().customWords),
     ).toContain("手帳");
     useApp.getState().reset();
   });
@@ -290,21 +291,65 @@ describe("generation helpers", () => {
     useApp.getState().reset();
     const lemma = "generated-word";
     useApp.getState().upsertGeneratedWord({
-      id: `ja:${lemma}`,
+      id: lemma,
       lang: "ja",
       s: lemma,
       lemma,
+      sourceWordId: lemma,
     });
     useApp.getState().upsertGeneratedWord({
-      id: `es:${lemma}`,
+      id: lemma,
       lang: "es",
       s: lemma,
       lemma,
+      sourceWordId: lemma,
     });
     const customWords = useApp.getState().customWords;
     expect(customWords).toHaveLength(2);
     expect(customWords.map((word) => word.lang).sort()).toEqual(["es", "ja"]);
     expect(new Set(customWords.map((word) => word.id)).size).toBe(2);
+    useApp.getState().reset();
+  });
+
+  it("collects generated-only words by source id and removes them when uncollected", () => {
+    useApp.getState().reset();
+    const generated = {
+      id: "手帳",
+      lemma: "手帳",
+      pos: { zh: "名词", en: "noun" },
+      gloss: { zh: "手账", en: "planner" },
+      status: "new" as const,
+    };
+    const custom = generatedWordToCustomWord(
+      generated,
+      "ja",
+      "en",
+      "手帳を買いました。",
+      [],
+    )!;
+    useApp.getState().setWordStatus("ja", custom.sourceWordId!, "learning");
+    useApp.getState().upsertGeneratedWord(custom);
+
+    const collected = useApp.getState();
+    expect(collected.customWords[0]).toMatchObject({ sourceWordId: "手帳" });
+    expect(collected.customWords[0].id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    expect(
+      buildDeck("ja", collected.wordStatus, true, 1000, new Date(), [], collected.customWords)
+        .some((card) => card.word.sourceWordId === "手帳"),
+    ).toBe(true);
+    expect(buildKnownLemmas("ja", collected.wordStatus, collected.customWords)).toContain("手帳");
+
+    useApp.getState().setWordStatus("ja", "手帳", "new");
+    const uncollected = useApp.getState();
+    expect(uncollected.customWords).toHaveLength(0);
+    expect(uncollected.wordStatus["ja:手帳"]).toBeUndefined();
+    expect(
+      buildDeck("ja", uncollected.wordStatus, true, 1000, new Date(), [], uncollected.customWords)
+        .some((card) => card.word.lemma === "手帳"),
+    ).toBe(false);
+    expect(buildKnownLemmas("ja", uncollected.wordStatus, uncollected.customWords)).not.toContain("手帳");
     useApp.getState().reset();
   });
 
@@ -325,15 +370,21 @@ describe("generation helpers", () => {
         [],
       ),
     ).toBeUndefined();
+    useApp.getState().reset();
+    useApp.getState().setWordStatus("ja", word!.id, "learning");
+    const statuses = useApp.getState().wordStatus;
+    expect(statuses[`ja:${dictionaryWord.id}`]).toBe("learning");
+    expect(useApp.getState().customWords).toHaveLength(0);
     const deck = buildDeck(
       "ja",
-      { [`ja:${dictionaryWord.id}`]: "learning" },
+      statuses,
       true,
       1000,
     );
     expect(
       deck.some((card) => card.type !== "E" && card.word.id === dictionaryWord.id),
     ).toBe(true);
+    useApp.getState().reset();
   });
 
   it("looks up static dictionary words by analyzer lemma", () => {

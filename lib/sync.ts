@@ -113,9 +113,21 @@ function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
     theme: Number(row.theme_no),
     accent: row.accent_pref as "latam" | "spain" | undefined,
   }));
+  const customWords: CustomWord[] = snapshot.customWords.map((row) => ({
+    id: String(row.id),
+    lang: row.language as LangCode,
+    s: String(row.surface),
+    gloss: row.gloss == null ? undefined : String(row.gloss),
+    addedAt: new Date(String(row.created_at)).getTime(),
+  }));
   const wordStatus: Record<string, WordStatus> = {};
   for (const row of snapshot.words) {
-    wordStatus[`${String(row.language)}:${String(row.word_id)}`] = row.status as WordStatus;
+    const lang = row.language as LangCode;
+    const rowWordId = String(row.word_id);
+    const customWord = customWords.find((word) => word.lang === lang && word.id === rowWordId);
+    const wordId = customWord?.sourceWordId ?? customWord?.lemma ?? customWord?.s ?? rowWordId;
+    if (customWord && !customWord.sourceWordId) customWord.sourceWordId = wordId;
+    wordStatus[`${lang}:${wordId}`] = row.status as WordStatus;
   }
   const cards: StoredCard[] = snapshot.cards.map((row) => {
     const lang = row.language as LangCode;
@@ -132,13 +144,6 @@ function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
   });
   const userMnemonics: Record<string, string> = {};
   for (const row of snapshot.mnemonics) userMnemonics[`${String(row.language)}:${String(row.word_id)}`] = String(row.text);
-  const customWords: CustomWord[] = snapshot.customWords.map((row) => ({
-    id: String(row.id),
-    lang: row.language as LangCode,
-    s: String(row.surface),
-    gloss: row.gloss == null ? undefined : String(row.gloss),
-    addedAt: new Date(String(row.created_at)).getTime(),
-  }));
   const library: LibraryEntry[] = snapshot.texts
     .filter((row) => row.saved_at != null && row.sample_text_id != null)
     .map((row) => ({
@@ -207,7 +212,12 @@ async function pullUser(userId: string): Promise<RemoteSnapshot> {
 }
 
 function normalizedLocalIds(state: SyncState): Partial<AppState> {
-  const customWords = state.customWords.map((word) => UUID.test(word.id) ? word : { ...word, id: crypto.randomUUID() });
+  const customWords = state.customWords.map((word) => {
+    if (UUID.test(word.id)) return word;
+    const sourceWordId = word.sourceWordId ??
+      (word.id.startsWith(`${word.lang}:`) ? word.id.slice(word.lang.length + 1) : word.id);
+    return { ...word, id: crypto.randomUUID(), sourceWordId };
+  });
   const library = state.library.map((entry) => UUID.test(entry.id) ? entry : { ...entry, id: crypto.randomUUID() });
   return {
     ...(customWords.some((word, index) => word.id !== state.customWords[index]?.id) ? { customWords } : {}),
@@ -250,12 +260,19 @@ function languageRows(userId: string, langs: SyncState["langs"]) {
   }));
 }
 
-function wordRows(userId: string, state: SyncState) {
+export function wordRows(userId: string, state: SyncState) {
   return Object.entries(state.wordStatus).flatMap(([key, status]) => {
-    const [language, wordId] = key.split(":");
-    if (!wordId || !["ja", "es", "fr"].includes(language)) return [];
+    const [language, ...wordIdParts] = key.split(":");
+    const sourceWordId = wordIdParts.join(":");
+    if (!sourceWordId || !["ja", "es", "fr"].includes(language)) return [];
     const lang = language as LangCode;
-    const lapses = state.cards.filter((card) => card.lang === lang && card.wordId === wordId).reduce((sum, card) => sum + card.lapses, 0);
+    const customWord = state.customWords.find((word) =>
+      word.lang === lang && word.sourceWordId === sourceWordId
+    );
+    const wordId = customWord?.id ?? sourceWordId;
+    const lapses = state.cards
+      .filter((card) => card.lang === lang && card.wordId === wordId)
+      .reduce((sum, card) => sum + card.lapses, 0);
     return [{ user_id: userId, language: lang, word_id: wordId, status, marked_known: status === "mastered", lapses, source_text_id: null, source_idx: null }];
   });
 }

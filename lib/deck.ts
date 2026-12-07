@@ -41,18 +41,26 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
   const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
     .filter((word) => !staticLemmas.has((word.lemma ?? word.s).normalize("NFC").toLowerCase()))
-    .map((word) => ({
-      id: word.id,
-      lemma: word.lemma ?? word.s,
-      ...(word.reading ? { reading: word.reading } : {}),
-      pos: word.pos ?? { zh: "自定义", en: "Custom" },
-      gloss: { zh: word.gloss!, en: word.gloss! },
-      status: statuses[`${lang}:${word.id}`] ?? "learning" as WordStatus,
-    }));
+    .map((word) => {
+      const statusId = word.sourceWordId ?? word.id;
+      const status: WordStatus = statuses[`${lang}:${statusId}`] ??
+        (word.sourceWordId ? "new" : "learning");
+      return {
+        id: word.id,
+        ...(word.sourceWordId ? { sourceWordId: word.sourceWordId } : {}),
+        lemma: word.lemma ?? word.s,
+        ...(word.reading ? { reading: word.reading } : {}),
+        pos: word.pos ?? { zh: "自定义", en: "Custom" },
+        gloss: { zh: word.gloss!, en: word.gloss! },
+        status,
+      };
+    });
   const words = [
     ...dictionaryWords,
     ...custom,
-  ].filter((word) => (statuses[`${lang}:${word.id}`] ?? word.status) !== "new");
+  ].filter((word) =>
+    (statuses[`${lang}:${word.sourceWordId ?? word.id}`] ?? word.status) !== "new"
+  );
   const out: DeckCard[] = [];
   const mk = (type: CardType, w: Word, lapses = 0): DeckCard => {
     const stored = storedCards.find((item) => item.lang === lang

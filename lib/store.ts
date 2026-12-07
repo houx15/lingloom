@@ -34,6 +34,7 @@ export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: 
 export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
 export type CustomWord = {
   id: string;
+  sourceWordId?: string;
   lang: LangCode;
   s: string;
   lemma?: string;
@@ -165,7 +166,18 @@ export const useApp = create<AppState>()(
             },
           };
         }),
-      setWordStatus: (lang, id, st) => set((s) => ({ wordStatus: { ...s.wordStatus, [`${lang}:${id}`]: st } })),
+      setWordStatus: (lang, id, st) => set((s) => {
+        const key = `${lang}:${id}`;
+        if (st === "new" && s.customWords.some((word) => word.lang === lang && word.sourceWordId === id)) {
+          const wordStatus = { ...s.wordStatus };
+          delete wordStatus[key];
+          return {
+            wordStatus,
+            customWords: s.customWords.filter((word) => word.lang !== lang || word.sourceWordId !== id),
+          };
+        }
+        return { wordStatus: { ...s.wordStatus, [key]: st } };
+      }),
       addCustomWord: (word) => set((s) => ({
         customWords: [
           ...s.customWords,
@@ -174,17 +186,25 @@ export const useApp = create<AppState>()(
       })),
       upsertGeneratedWord: (word) => set((s) => {
         const lemma = (word.lemma ?? word.s).normalize("NFC").toLowerCase();
-        return s.customWords.some((item) =>
+        const existing = s.customWords.find((item) =>
           item.lang === word.lang &&
           (item.lemma ?? item.s).normalize("NFC").toLowerCase() === lemma
-        )
-          ? {}
-          : {
-            customWords: [
-              ...s.customWords,
-              { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
-            ],
-          };
+        );
+        if (existing) {
+          return word.sourceWordId && existing.sourceWordId !== word.sourceWordId
+            ? {
+              customWords: s.customWords.map((item) =>
+                item.id === existing.id ? { ...item, sourceWordId: word.sourceWordId } : item
+              ),
+            }
+            : {};
+        }
+        return {
+          customWords: [
+            ...s.customWords,
+            { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
+          ],
+        };
       }),
       addGeneratedText: (text) => set((s) => ({
         generatedTexts: appendGeneratedText(s.generatedTexts, text),
