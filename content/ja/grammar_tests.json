@@ -204,7 +204,7 @@
     "neg": [{"s": "来年、日本で働きます。", "near": true}, {"s": "週末は友達と料理する予定です。", "near": true}, {"s": "今夜は早く寝たいです。", "near": true}, {"s": "駅で先生に会いました。", "near": true}, {"s": "自転車を買いましょう。", "near": true}]
   },
   "ja-23-cond-tara": {
-    "pos": [{"s": "雨が降ったら、試合は中止です。","also": ["ja-01-copula"]},{"s": "時間があったら一緒に昼ご飯を食べよう。","also": ["ja-06-particle-wo","ja-22-volitional"]},{"s": "安かったらその靴を買います。","also": ["ja-02-demo-det","ja-06-masu","ja-06-particle-wo","ja-08-adj-past"]},{"s": "駅に着いたら電話してください。","also": ["ja-10-te","ja-10-te-request"]},{"s": "暇だったら手伝ってくれませんか。","also": ["ja-10-te","ja-24-giving"]}],
+    "pos": [{"s": "雨が降ったら、試合は中止です。","also": ["ja-01-copula"]},{"s": "時間があったら一緒に昼ご飯を食べよう。","also": ["ja-06-particle-wo","ja-22-volitional"]},{"s": "安かったらその靴を買います。","also": ["ja-02-demo-det","ja-06-masu","ja-06-particle-wo","ja-08-adj-past"]},{"s": "本を読んだら返してください。","also": ["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},{"s": "泳いだら休みましょう。","also": ["ja-09-volitional"]}],
     "neg": [{"s": "雨が降れば試合は中止です。", "near": true}, {"s": "時間があるとき昼ご飯を食べよう。", "near": true}, {"s": "安いのでその靴を買います。", "near": true}, {"s": "駅に着く前に電話します。", "near": true}, {"s": "暇だから手伝います。", "near": true}]
   },
   "ja-23-cond-ba": {
