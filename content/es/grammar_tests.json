@@ -1,0 +1,658 @@
+{
+  "es-01-ser": {
+    "pos": [
+      "Soy estudiante.",
+      "Eres mi amigo.",
+      "Ella es médica.",
+      "Somos de Chile.",
+      "Son profesores."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Vivo en Madrid.",
+      "Hay café.",
+      "Voy al parque.",
+      "Mi perro duerme."
+    ]
+  },
+  "es-01-gender": {
+    "pos": [
+      "La casa es bonita.",
+      "El libro es nuevo.",
+      "La niña está cansada.",
+      "El gato es pequeño.",
+      "La mesa está limpia."
+    ],
+    "neg": [
+      "Corro rápidamente.",
+      "Come aquí.",
+      "Viven bien.",
+      "Hablamos ahora.",
+      "Viaja mucho."
+    ]
+  },
+  "es-01-article": {
+    "pos": [
+      "El gato duerme.",
+      "La casa es grande.",
+      "Un niño juega.",
+      "Una amiga canta.",
+      "Los libros son nuevos."
+    ],
+    "neg": [
+      "Ana canta.",
+      "Pedro corre.",
+      "Vivo aquí.",
+      "Comemos fuera.",
+      "Llegan mañana."
+    ]
+  },
+  "es-02-plural": {
+    "pos": [
+      "Los gatos duermen.",
+      "Tengo libros nuevos.",
+      "Mis amigos llegan.",
+      "Las casas son grandes.",
+      "Comemos manzanas."
+    ],
+    "neg": [
+      "El gato duerme.",
+      "Tengo un libro.",
+      "Mi amigo llega.",
+      "La casa es grande.",
+      "Como una manzana."
+    ]
+  },
+  "es-02-agreement": {
+    "pos": [
+      "Las casas son bonitas.",
+      "Los libros son nuevos.",
+      "Mis amigas están cansadas.",
+      "Los gatos negros duermen.",
+      "Unas niñas pequeñas cantan."
+    ],
+    "neg": [
+      "Corro rápidamente.",
+      "Come aquí.",
+      "Viven bien.",
+      "Hablamos ahora.",
+      "Viaja mucho."
+    ]
+  },
+  "es-03-estar": {
+    "pos": [
+      "Estoy en casa.",
+      "Ella está feliz.",
+      "Estamos aquí.",
+      "Los niños están cansados.",
+      "Estás cerca."
+    ],
+    "neg": [
+      "Soy Ana.",
+      "Es médico.",
+      "Somos amigos.",
+      "Son de Chile.",
+      "Eres estudiante."
+    ]
+  },
+  "es-03-ser-vs-estar": {
+    "pos": [
+      "Soy de Chile.",
+      "Estoy en casa.",
+      "Ella es médica.",
+      "Él está cansado.",
+      "Somos amigos."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Hay café.",
+      "Voy al parque.",
+      "Como pan.",
+      "Duermo bien."
+    ]
+  },
+  "es-04-hay": {
+    "pos": [
+      "Hay una mesa.",
+      "Hay dos cafés.",
+      "Hay un gato aquí.",
+      "No hay leche.",
+      "Hay muchas casas."
+    ],
+    "neg": [
+      "Tengo una mesa.",
+      "Veo dos cafés.",
+      "El gato está aquí.",
+      "Compro leche.",
+      "Las casas son grandes."
+    ]
+  },
+  "es-04-number": {
+    "pos": [
+      "Tengo dos gatos.",
+      "Hay tres cafés.",
+      "Son veinte euros.",
+      "Vivo en el número cinco.",
+      "Comemos cuatro panes."
+    ],
+    "neg": [
+      "Tengo gatos.",
+      "Hay café.",
+      "Son estudiantes.",
+      "Vivo cerca.",
+      "Comemos pan."
+    ]
+  },
+  "es-04-price": {
+    "pos": [
+      "¿Cuánto cuesta el café?",
+      "La casa cuesta cien euros.",
+      "¿Cuánto cuesta?",
+      "Estos zapatos cuestan mucho.",
+      "El libro cuesta diez euros."
+    ],
+    "neg": [
+      "El café está rico.",
+      "La casa es grande.",
+      "¿Dónde está?",
+      "Los zapatos son nuevos.",
+      "El libro es interesante."
+    ]
+  },
+  "es-05-ar-present": {
+    "pos": [
+      "Hablo español.",
+      "Trabajo en casa.",
+      "Estudio cada día.",
+      "Compramos café.",
+      "Ella habla con Ana."
+    ],
+    "neg": [
+      "Ayer comí pan.",
+      "Quiero dormir.",
+      "La casa es grande.",
+      "Vive en Madrid.",
+      "Hay una mesa."
+    ]
+  },
+  "es-06-er-ir-present": {
+    "pos": [
+      "Como pan.",
+      "Bebemos agua.",
+      "Vivo en Madrid.",
+      "Escriben cartas.",
+      "¿Quieres café?"
+    ],
+    "neg": [
+      "Hablo español.",
+      "Trabaja en casa.",
+      "Estudio cada día.",
+      "Compramos café.",
+      "Ella habla con Ana."
+    ]
+  },
+  "es-06-question-words": {
+    "pos": [
+      "¿Qué quieres?",
+      "¿Dónde vive Ana?",
+      "¿Cuándo llega el tren?",
+      "¿Qué lees?",
+      "¿Dónde está la casa?"
+    ],
+    "neg": [
+      "Quiero café.",
+      "Ana vive aquí.",
+      "El tren llega mañana.",
+      "Leo un libro.",
+      "La casa está cerca."
+    ]
+  },
+  "es-07-gustar": {
+    "pos": [
+      "Me gusta el café.",
+      "Te gustan los gatos.",
+      "A Ana le gusta bailar.",
+      "Nos gusta la música.",
+      "No me gustan las cebollas."
+    ],
+    "neg": [
+      "Quiero café.",
+      "Tienes gatos.",
+      "Ana baila.",
+      "Escuchamos música.",
+      "No como cebollas."
+    ]
+  },
+  "es-07-encantar": {
+    "pos": [
+      "Me encanta el café.",
+      "Te encantan los libros.",
+      "A Ana le encanta bailar.",
+      "Nos encantan los gatos.",
+      "Les encanta viajar."
+    ],
+    "neg": [
+      "Me gusta el café.",
+      "Lees libros.",
+      "Ana baila.",
+      "Tenemos gatos.",
+      "Quiero viajar."
+    ]
+  },
+  "es-08-tener": {
+    "pos": [
+      "Tengo una casa.",
+      "Tienes dos hermanos.",
+      "Ella tiene café.",
+      "Tenemos tiempo.",
+      "Tienen un perro."
+    ],
+    "neg": [
+      "Soy Ana.",
+      "Estás aquí.",
+      "Voy al parque.",
+      "Hago café.",
+      "Quiero dormir."
+    ]
+  },
+  "es-08-ir": {
+    "pos": [
+      "Voy a casa.",
+      "Vamos al parque.",
+      "Ella va a Madrid.",
+      "Van en tren.",
+      "Fui al mercado."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Soy Ana.",
+      "Hago café.",
+      "Quiero dormir.",
+      "Puedo ayudar."
+    ]
+  },
+  "es-08-hacer": {
+    "pos": [
+      "Hago café.",
+      "Ella hace la cena.",
+      "Hacemos ejercicio.",
+      "¿Qué haces?",
+      "Hicieron una fiesta."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Voy al parque.",
+      "Soy Ana.",
+      "Quiero dormir.",
+      "Puedo ayudar."
+    ]
+  },
+  "es-08-querer": {
+    "pos": [
+      "Quiero café.",
+      "Ella quiere viajar.",
+      "Queremos aprender.",
+      "¿Quieres agua?",
+      "Quieren descansar."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Voy al parque.",
+      "Soy Ana.",
+      "Hago café.",
+      "Puedo ayudar."
+    ]
+  },
+  "es-08-poder": {
+    "pos": [
+      "Puedo ayudarte.",
+      "Ella puede venir.",
+      "Podemos caminar.",
+      "¿Puedes abrir la puerta?",
+      "Pueden estudiar aquí."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Voy al parque.",
+      "Soy Ana.",
+      "Hago café.",
+      "Quiero dormir."
+    ]
+  },
+  "es-09-ir-a": {
+    "pos": [
+      "Voy a estudiar.",
+      "Ella va a comer.",
+      "Vamos a viajar.",
+      "Van a comprar pan.",
+      "Vas a dormir."
+    ],
+    "neg": [
+      "Estudio ahora.",
+      "Ella come pan.",
+      "Viajamos mañana.",
+      "Compran café.",
+      "Duermes bien."
+    ]
+  },
+  "es-10-reflexive": {
+    "pos": [
+      "Me levanto temprano.",
+      "Se ducha por la mañana.",
+      "Nos llamamos Ana y Luis.",
+      "Te lavas las manos.",
+      "Se acuestan tarde."
+    ],
+    "neg": [
+      "Me gusta el café.",
+      "Ella come pan.",
+      "Nosotros vivimos aquí.",
+      "Tú compras leche.",
+      "Ellos estudian español."
+    ]
+  },
+  "es-10-reflexive-2": {
+    "pos": [
+      "Me levanto temprano.",
+      "Se ducha por la mañana.",
+      "Nos llamamos Ana y Luis.",
+      "Te lavas las manos.",
+      "Se acuestan tarde."
+    ],
+    "neg": [
+      "Me gusta el café.",
+      "Ella come pan.",
+      "Nosotros vivimos aquí.",
+      "Tú compras leche.",
+      "Ellos estudian español."
+    ]
+  },
+  "es-11-direct-object": {
+    "pos": [
+      "Lo veo cada día.",
+      "La compro mañana.",
+      "Los conozco bien.",
+      "Las quiero mucho.",
+      "¿Lo tienes?"
+    ],
+    "neg": [
+      "Veo a Ana.",
+      "Compro pan.",
+      "Conozco a Pedro.",
+      "Quiero café.",
+      "Tienes una casa."
+    ]
+  },
+  "es-12-gerund": {
+    "pos": [
+      "Estoy comiendo.",
+      "Sigue lloviendo.",
+      "Estamos hablando.",
+      "Está escribiendo una carta.",
+      "Están viviendo aquí."
+    ],
+    "neg": [
+      "Como pan.",
+      "Lloverá mañana.",
+      "Hablamos español.",
+      "Escribe una carta.",
+      "Viven aquí."
+    ]
+  },
+  "es-13-comparison": {
+    "pos": [
+      "Tengo más tiempo que Ana.",
+      "Hay menos café que ayer.",
+      "Es tan alto como su padre.",
+      "María corre más que Luis.",
+      "Este libro es menos caro que aquel."
+    ],
+    "neg": [
+      "Tengo tiempo.",
+      "Hay café.",
+      "Es alto.",
+      "María corre.",
+      "Este libro es caro."
+    ]
+  },
+  "es-13-comparison-2": {
+    "pos": [
+      "Tengo más tiempo que Ana.",
+      "Hay menos café que ayer.",
+      "Es tan alto como su padre.",
+      "María corre más que Luis.",
+      "Este libro es menos caro que aquel."
+    ],
+    "neg": [
+      "Tengo tiempo.",
+      "Hay café.",
+      "Es alto.",
+      "María corre.",
+      "Este libro es caro."
+    ]
+  },
+  "es-14-preterite": {
+    "pos": [
+      "Ayer compré pan.",
+      "Viajamos el lunes.",
+      "Ella llegó temprano.",
+      "Comieron en casa.",
+      "Fui al mercado."
+    ],
+    "neg": [
+      "Hoy compro pan.",
+      "Ahora viajo a casa.",
+      "Ella llega temprano.",
+      "Comemos en casa.",
+      "Voy al mercado."
+    ]
+  },
+  "es-15-ser-ir-past": {
+    "pos": [
+      "Ayer fui al parque.",
+      "Ella fue profesora.",
+      "Fuimos a casa.",
+      "Eran amigos.",
+      "Fueron al cine."
+    ],
+    "neg": [
+      "Voy al parque.",
+      "Ella es profesora.",
+      "Vamos a casa.",
+      "Son amigos.",
+      "Van al cine."
+    ]
+  },
+  "es-15-tener": {
+    "pos": [
+      "Tengo una casa.",
+      "Tienes dos hermanos.",
+      "Ella tiene café.",
+      "Tenemos tiempo.",
+      "Tienen un perro."
+    ],
+    "neg": [
+      "Soy Ana.",
+      "Estás aquí.",
+      "Voy al parque.",
+      "Hago café.",
+      "Quiero dormir."
+    ]
+  },
+  "es-15-hacer": {
+    "pos": [
+      "Hago café.",
+      "Ella hace la cena.",
+      "Hacemos ejercicio.",
+      "¿Qué haces?",
+      "Hicieron una fiesta."
+    ],
+    "neg": [
+      "Tengo una casa.",
+      "Voy al parque.",
+      "Soy Ana.",
+      "Quiero dormir.",
+      "Puedo ayudar."
+    ]
+  },
+  "es-16-imperfect": {
+    "pos": [
+      "Cuando era niño, jugaba aquí.",
+      "Antes vivíamos en Madrid.",
+      "Llovía mucho.",
+      "Ella estudiaba por la noche.",
+      "Tenía diez años."
+    ],
+    "neg": [
+      "Ayer jugué aquí.",
+      "Ahora vivimos en Madrid.",
+      "Llueve mucho.",
+      "Ella estudia por la noche.",
+      "Tengo diez años."
+    ]
+  },
+  "es-17-mixed-past": {
+    "pos": [
+      "Ayer llovía cuando salí.",
+      "Comía mientras ella estudiaba.",
+      "Cuando era niño, fui a México.",
+      "Vivíamos allí y luego nos mudamos.",
+      "Ella cocinaba cuando llegué."
+    ],
+    "neg": [
+      "Hoy llueve y salgo.",
+      "Como mientras ella estudia.",
+      "Soy niño.",
+      "Viven allí.",
+      "Ella cocina."
+    ]
+  },
+  "es-18-indirect-object": {
+    "pos": [
+      "Le doy un libro.",
+      "Les escribimos una carta.",
+      "A Ana le gusta el café.",
+      "Les cuento la historia.",
+      "Le mando un mensaje."
+    ],
+    "neg": [
+      "Veo un libro.",
+      "Escribo una carta.",
+      "Ana compra café.",
+      "Cuento la historia.",
+      "Mando el mensaje."
+    ]
+  },
+  "es-18-double-object": {
+    "pos": [
+      "Se lo doy ahora.",
+      "Se la compré ayer.",
+      "Se los enviamos.",
+      "Se las voy a mostrar.",
+      "Se lo conté."
+    ],
+    "neg": [
+      "Lo doy ahora.",
+      "La compré ayer.",
+      "Los enviamos.",
+      "Las voy a mostrar.",
+      "Lo conté."
+    ]
+  },
+  "es-19-perfect": {
+    "pos": [
+      "He comido pan.",
+      "Hemos viajado mucho.",
+      "Ella ha escrito una carta.",
+      "Han llegado tarde.",
+      "¿Has visto la película?"
+    ],
+    "neg": [
+      "Comí pan.",
+      "Viajamos mucho.",
+      "Ella escribió una carta.",
+      "Llegan tarde.",
+      "¿Ves la película?"
+    ]
+  },
+  "es-20-imperative": {
+    "pos": [
+      "Habla más despacio.",
+      "Come la fruta.",
+      "Escribe tu nombre.",
+      "Ven aquí.",
+      "Dime la verdad."
+    ],
+    "neg": [
+      "Hablas despacio.",
+      "Comes fruta.",
+      "Escribes tu nombre.",
+      "Vienes aquí.",
+      "Me dices la verdad."
+    ]
+  },
+  "es-21-future": {
+    "pos": [
+      "Mañana viajaré.",
+      "Ella tendrá tiempo.",
+      "Comeremos en casa.",
+      "Lloverá esta tarde.",
+      "Vendrán pronto."
+    ],
+    "neg": [
+      "Ayer viajé.",
+      "Ella tiene tiempo.",
+      "Comemos en casa.",
+      "Llueve hoy.",
+      "Vienen pronto."
+    ]
+  },
+  "es-22-conditional": {
+    "pos": [
+      "Me gustaría un café.",
+      "Ella viajaría mañana.",
+      "Comeríamos aquí.",
+      "Podrías ayudarme.",
+      "Tendrían más tiempo."
+    ],
+    "neg": [
+      "Me gusta el café.",
+      "Ella viaja mañana.",
+      "Comemos aquí.",
+      "Puedes ayudarme.",
+      "Tienen más tiempo."
+    ]
+  },
+  "es-23-subjunctive": {
+    "pos": [
+      "Quiero que vengas.",
+      "Ojalá llueva mañana.",
+      "Espero que estés bien.",
+      "Es posible que llegue tarde.",
+      "Quiero que estudies."
+    ],
+    "neg": [
+      "Vienes mañana.",
+      "Llueve hoy.",
+      "Estás bien.",
+      "Llega tarde.",
+      "Estudias mucho."
+    ]
+  },
+  "es-24-por-para": {
+    "pos": [
+      "Este regalo es para Ana.",
+      "Caminamos por el parque.",
+      "Salgo para Madrid.",
+      "Lo hice por ti.",
+      "Estudia para el examen."
+    ],
+    "neg": [
+      "Este regalo es de Ana.",
+      "Caminamos en el parque.",
+      "Vivo en Madrid.",
+      "Lo hice contigo.",
+      "Estudia mucho."
+    ]
+  }
+}

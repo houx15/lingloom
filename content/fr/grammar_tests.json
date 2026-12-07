@@ -1,0 +1,754 @@
+{
+  "fr-01-etre": {
+    "pos": [
+      "Je suis étudiant.",
+      "Tu es mon ami.",
+      "Elle est médecin.",
+      "Nous sommes à Paris.",
+      "Ils sont français."
+    ],
+    "neg": [
+      "J'ai une maison.",
+      "Il va au parc.",
+      "Je fais du café.",
+      "Elle aime lire.",
+      "Nous partons demain."
+    ]
+  },
+  "fr-01-gender": {
+    "pos": [
+      "La maison est jolie.",
+      "Le livre est nouveau.",
+      "La fille est fatiguée.",
+      "Le chat est petit.",
+      "La table est propre."
+    ],
+    "neg": [
+      "Je cours vite.",
+      "Il mange ici.",
+      "Nous parlons bien.",
+      "Ils arrivent demain.",
+      "Elle dort beaucoup."
+    ]
+  },
+  "fr-01-article": {
+    "pos": [
+      "Le chat dort.",
+      "La maison est grande.",
+      "Un enfant joue.",
+      "Une amie chante.",
+      "Les livres sont nouveaux."
+    ],
+    "neg": [
+      "Marie chante.",
+      "Paul court.",
+      "Je vis ici.",
+      "Nous mangeons dehors.",
+      "Ils arrivent demain."
+    ]
+  },
+  "fr-02-avoir": {
+    "pos": [
+      "J'ai un chat.",
+      "Elle a une maison.",
+      "Nous avons du pain.",
+      "Tu as le livre.",
+      "Ils ont deux enfants."
+    ],
+    "neg": [
+      "Je suis étudiant.",
+      "Elle est ici.",
+      "Nous allons au parc.",
+      "Tu fais du café.",
+      "Ils aiment lire."
+    ]
+  },
+  "fr-02-negation": {
+    "pos": [
+      "Je ne parle pas.",
+      "Il n'aime pas le café.",
+      "Nous ne sommes pas prêts.",
+      "Elle ne mange pas ici.",
+      "Tu ne viens pas demain."
+    ],
+    "neg": [
+      "Je parle français.",
+      "Il aime le café.",
+      "Nous sommes prêts.",
+      "Elle mange ici.",
+      "Tu viens demain."
+    ]
+  },
+  "fr-03-agreement": {
+    "pos": [
+      "Les maisons sont grandes.",
+      "Les filles sont fatiguées.",
+      "Un petit chat dort.",
+      "Des livres intéressants.",
+      "La rue est calme."
+    ],
+    "neg": [
+      "Je cours vite.",
+      "Il mange ici.",
+      "Nous parlons bien.",
+      "Ils arrivent demain.",
+      "Elle dort beaucoup."
+    ]
+  },
+  "fr-03-adjective-position": {
+    "pos": [
+      "Un petit café ouvre.",
+      "Une grande maison est ici.",
+      "Un bon livre est utile.",
+      "Une jolie rue existe.",
+      "Un vieux chat dort."
+    ],
+    "neg": [
+      "Le café ouvre.",
+      "La maison est ici.",
+      "Le livre est utile.",
+      "La rue existe.",
+      "Le chat dort."
+    ]
+  },
+  "fr-04-er-present": {
+    "pos": [
+      "Je parle français.",
+      "Tu aimes le café.",
+      "Elle commande un thé.",
+      "Nous mangeons ici.",
+      "Ils regardent un film."
+    ],
+    "neg": [
+      "Je finis mon livre.",
+      "Tu prends le train.",
+      "Elle vient demain.",
+      "Nous sommes prêts.",
+      "Ils ont faim."
+    ]
+  },
+  "fr-05-question-forms": {
+    "pos": [
+      "Est-ce que tu viens?",
+      "Qui parle français?",
+      "Où est la gare?",
+      "Quand arrive le train?",
+      "Est-ce qu'elle travaille?"
+    ],
+    "neg": [
+      "Tu viens demain.",
+      "Marie parle français.",
+      "La gare est ici.",
+      "Le train arrive tôt.",
+      "Elle travaille ici."
+    ]
+  },
+  "fr-05-question-words": {
+    "pos": [
+      "Qui vient demain?",
+      "Où est le café?",
+      "Quand part le train?",
+      "Qui parle?",
+      "Où habites-tu?"
+    ],
+    "neg": [
+      "Paul vient demain.",
+      "Le café est ici.",
+      "Le train part tôt.",
+      "Marie parle.",
+      "J'habite ici."
+    ]
+  },
+  "fr-06-il-y-a": {
+    "pos": [
+      "Il y a un café.",
+      "Il y a deux livres.",
+      "Il n'y a pas de lait.",
+      "Il y a une gare ici.",
+      "Il y a beaucoup de monde."
+    ],
+    "neg": [
+      "J'ai un café.",
+      "Deux livres sont là.",
+      "Le lait est frais.",
+      "La gare est près.",
+      "Beaucoup de gens arrivent."
+    ]
+  },
+  "fr-06-number": {
+    "pos": [
+      "J'ai deux chats.",
+      "Il y a trois cafés.",
+      "Ça coûte vingt euros.",
+      "Nous avons quatre livres.",
+      "Elle a dix ans."
+    ],
+    "neg": [
+      "J'ai des chats.",
+      "Il y a du café.",
+      "C'est cher.",
+      "Nous avons des livres.",
+      "Elle est jeune."
+    ]
+  },
+  "fr-06-price": {
+    "pos": [
+      "Ça coûte combien?",
+      "Le café coûte trois euros.",
+      "Combien coûte ce livre?",
+      "Ces chaussures coûtent cher.",
+      "La chambre coûte cent euros."
+    ],
+    "neg": [
+      "Le café est bon.",
+      "Le livre est intéressant.",
+      "Où est la gare?",
+      "Ces chaussures sont belles.",
+      "La chambre est grande."
+    ]
+  },
+  "fr-07-aimer": {
+    "pos": [
+      "J'aime le café.",
+      "Elle adore les livres.",
+      "Nous préférons le thé.",
+      "Tu aimes danser.",
+      "Ils adorent voyager."
+    ],
+    "neg": [
+      "Je bois du café.",
+      "Elle lit un livre.",
+      "Nous prenons le thé.",
+      "Tu danses bien.",
+      "Ils voyagent souvent."
+    ]
+  },
+  "fr-07-partitive": {
+    "pos": [
+      "Je bois du café.",
+      "Elle mange de la soupe.",
+      "Nous achetons des pommes.",
+      "Il veut du pain.",
+      "Tu prends de l'eau."
+    ],
+    "neg": [
+      "J'aime le café.",
+      "Elle lit un livre.",
+      "Nous prenons le train.",
+      "Il veut le pain.",
+      "Tu regardes la télé."
+    ]
+  },
+  "fr-08-aller": {
+    "pos": [
+      "Je vais au marché.",
+      "Elle va à Paris.",
+      "Nous allons bien.",
+      "Ils vont à l'école.",
+      "Tu vas chez Paul."
+    ],
+    "neg": [
+      "Je fais du café.",
+      "Elle vient demain.",
+      "Nous prenons le train.",
+      "Ils parlent français.",
+      "Tu manges ici."
+    ]
+  },
+  "fr-08-faire": {
+    "pos": [
+      "Je fais du café.",
+      "Elle fait la cuisine.",
+      "Nous faisons du sport.",
+      "Qu'est-ce que tu fais?",
+      "Ils font un gâteau."
+    ],
+    "neg": [
+      "Je vais au marché.",
+      "Elle vient demain.",
+      "Nous prenons le train.",
+      "Ils parlent français.",
+      "Tu manges ici."
+    ]
+  },
+  "fr-08-venir": {
+    "pos": [
+      "Je viens demain.",
+      "Elle vient de Paris.",
+      "Nous venons en train.",
+      "Ils viennent souvent.",
+      "Tu viens avec nous?"
+    ],
+    "neg": [
+      "Je vais au marché.",
+      "Elle fait du café.",
+      "Nous prenons le train.",
+      "Ils parlent français.",
+      "Tu manges ici."
+    ]
+  },
+  "fr-08-prendre": {
+    "pos": [
+      "Je prends le train.",
+      "Elle prend un café.",
+      "Nous prenons le bus.",
+      "Ils prennent le déjeuner.",
+      "Tu prends ce livre."
+    ],
+    "neg": [
+      "Je vais au marché.",
+      "Elle fait du café.",
+      "Nous venons demain.",
+      "Ils parlent français.",
+      "Tu manges ici."
+    ]
+  },
+  "fr-09-preposition-a": {
+    "pos": [
+      "Je vais à Paris.",
+      "Elle parle à Paul.",
+      "Nous sommes à la gare.",
+      "Il pense à son ami.",
+      "Tu habites à Lyon."
+    ],
+    "neg": [
+      "Je suis en France.",
+      "Elle vient de Paris.",
+      "Nous sommes chez Paul.",
+      "Il marche dans la rue.",
+      "Tu pars demain."
+    ]
+  },
+  "fr-09-preposition-en": {
+    "pos": [
+      "Je vis en France.",
+      "Elle voyage en train.",
+      "Nous partons en été.",
+      "Il travaille en ville.",
+      "Tu vas en Espagne."
+    ],
+    "neg": [
+      "Je vais à Paris.",
+      "Elle parle à Paul.",
+      "Nous sommes chez Paul.",
+      "Il marche dans la rue.",
+      "Tu pars demain."
+    ]
+  },
+  "fr-09-preposition-au": {
+    "pos": [
+      "Je vais au marché.",
+      "Elle travaille au café.",
+      "Nous allons au cinéma.",
+      "Il habite au Canada.",
+      "Tu joues au tennis."
+    ],
+    "neg": [
+      "Je vais à Paris.",
+      "Elle est en France.",
+      "Nous sommes chez Paul.",
+      "Il marche dans la rue.",
+      "Tu pars demain."
+    ]
+  },
+  "fr-09-preposition-chez": {
+    "pos": [
+      "Je vais chez Paul.",
+      "Elle mange chez sa mère.",
+      "Nous dormons chez eux.",
+      "Il travaille chez lui.",
+      "Tu viens chez moi."
+    ],
+    "neg": [
+      "Je vais à Paris.",
+      "Elle est en France.",
+      "Nous sommes au café.",
+      "Il marche dans la rue.",
+      "Tu pars demain."
+    ]
+  },
+  "fr-10-near-future": {
+    "pos": [
+      "Je vais manger.",
+      "Elle va partir.",
+      "Nous allons voyager.",
+      "Ils vont acheter du pain.",
+      "Tu vas dormir."
+    ],
+    "neg": [
+      "Je mange maintenant.",
+      "Elle part demain.",
+      "Nous voyageons souvent.",
+      "Ils achètent du pain.",
+      "Tu dors bien."
+    ]
+  },
+  "fr-11-reflexive": {
+    "pos": [
+      "Je me lève tôt.",
+      "Elle se douche le matin.",
+      "Nous nous appelons Léa et Paul.",
+      "Tu te laves les mains.",
+      "Ils se couchent tard."
+    ],
+    "neg": [
+      "J'aime le café.",
+      "Elle mange du pain.",
+      "Nous vivons ici.",
+      "Tu achètes du lait.",
+      "Ils étudient le français."
+    ]
+  },
+  "fr-11-reflexive-2": {
+    "pos": [
+      "Je me lève tôt.",
+      "Elle se douche le matin.",
+      "Nous nous appelons Léa et Paul.",
+      "Tu te laves les mains.",
+      "Ils se couchent tard."
+    ],
+    "neg": [
+      "J'aime le café.",
+      "Elle mange du pain.",
+      "Nous vivons ici.",
+      "Tu achètes du lait.",
+      "Ils étudient le français."
+    ]
+  },
+  "fr-12-possessive": {
+    "pos": [
+      "Mon livre est ici.",
+      "Ma maison est grande.",
+      "Mes amis arrivent.",
+      "Mon chat dort.",
+      "Mes chaussures sont neuves."
+    ],
+    "neg": [
+      "Le livre est ici.",
+      "La maison est grande.",
+      "Les amis arrivent.",
+      "Un chat dort.",
+      "Ces chaussures sont neuves."
+    ]
+  },
+  "fr-12-demonstrative": {
+    "pos": [
+      "Ce livre est utile.",
+      "Cette maison est grande.",
+      "Ces amis arrivent.",
+      "Ce café est bon.",
+      "Cette rue est calme."
+    ],
+    "neg": [
+      "Le livre est utile.",
+      "La maison est grande.",
+      "Les amis arrivent.",
+      "Un café est bon.",
+      "La rue est calme."
+    ]
+  },
+  "fr-13-perfect-avoir": {
+    "pos": [
+      "J'ai mangé du pain.",
+      "Elle a écrit une lettre.",
+      "Nous avons visité Paris.",
+      "Ils ont fini le travail.",
+      "Tu as vu le film."
+    ],
+    "neg": [
+      "Je mange du pain.",
+      "Elle écrit une lettre.",
+      "Nous visitons Paris.",
+      "Ils finissent le travail.",
+      "Tu vois le film."
+    ]
+  },
+  "fr-14-etre-aux": {
+    "pos": [
+      "Elle est partie tôt.",
+      "Ils sont arrivés hier.",
+      "Nous sommes venus en train.",
+      "Il est né à Lyon.",
+      "Elles sont allées au marché."
+    ],
+    "neg": [
+      "Elle part tôt.",
+      "Ils arrivent demain.",
+      "Nous venons en train.",
+      "Il naît à Lyon.",
+      "Elles vont au marché."
+    ]
+  },
+  "fr-14-agreement": {
+    "pos": [
+      "Les maisons sont grandes.",
+      "Les filles sont fatiguées.",
+      "Un petit chat dort.",
+      "Des livres intéressants.",
+      "La rue est calme."
+    ],
+    "neg": [
+      "Je cours vite.",
+      "Il mange ici.",
+      "Nous parlons bien.",
+      "Ils arrivent demain.",
+      "Elle dort beaucoup."
+    ]
+  },
+  "fr-15-direct-object": {
+    "pos": [
+      "Je le vois.",
+      "Elle la prend.",
+      "Nous les aimons.",
+      "Tu les connais.",
+      "Il la cherche."
+    ],
+    "neg": [
+      "Je vois Paul.",
+      "Elle prend le train.",
+      "Nous aimons le café.",
+      "Tu connais Marie.",
+      "Il cherche son livre."
+    ]
+  },
+  "fr-16-imperfect": {
+    "pos": [
+      "Quand j'étais petit, je jouais ici.",
+      "Il faisait froid.",
+      "Nous habitions à Lyon.",
+      "Elle travaillait le soir.",
+      "Tu avais dix ans."
+    ],
+    "neg": [
+      "Hier, j'ai joué ici.",
+      "Il fait froid.",
+      "Nous habitons à Lyon.",
+      "Elle travaille le soir.",
+      "Tu as dix ans."
+    ]
+  },
+  "fr-17-mixed-past": {
+    "pos": [
+      "Il pleuvait quand je suis sorti.",
+      "Je lisais quand elle est arrivée.",
+      "Nous habitions ici puis nous sommes partis.",
+      "Elle cuisinait quand il a appelé.",
+      "Quand j'étais petit, je suis allé à Paris."
+    ],
+    "neg": [
+      "Il pleut quand je sors.",
+      "Je lis quand elle arrive.",
+      "Nous habitons ici.",
+      "Elle cuisine maintenant.",
+      "Je suis petit."
+    ]
+  },
+  "fr-18-indirect-lui": {
+    "pos": [
+      "Je lui parle.",
+      "Elle lui donne un livre.",
+      "Nous lui écrivons.",
+      "Tu lui téléphones.",
+      "Il lui répond."
+    ],
+    "neg": [
+      "Je le vois.",
+      "Elle la connaît.",
+      "Nous aimons le café.",
+      "Tu les prends.",
+      "Il cherche son livre."
+    ]
+  },
+  "fr-18-indirect-leur": {
+    "pos": [
+      "Je leur parle.",
+      "Elle leur donne un livre.",
+      "Nous leur écrivons.",
+      "Tu leur téléphones.",
+      "Il leur répond."
+    ],
+    "neg": [
+      "Je les vois.",
+      "Elle la connaît.",
+      "Nous aimons le café.",
+      "Tu le prends.",
+      "Il cherche son livre."
+    ]
+  },
+  "fr-18-y-pronoun": {
+    "pos": [
+      "J'y vais demain.",
+      "Elle y pense souvent.",
+      "Nous y habitons.",
+      "Tu y retournes.",
+      "Il y travaille."
+    ],
+    "neg": [
+      "Je vais demain.",
+      "Elle pense souvent.",
+      "Nous habitons ici.",
+      "Tu retournes chez toi.",
+      "Il travaille au café."
+    ]
+  },
+  "fr-18-en-pronoun": {
+    "pos": [
+      "J'en veux un.",
+      "Elle en parle souvent.",
+      "Nous en avons trois.",
+      "Tu en prends?",
+      "Il en achète."
+    ],
+    "neg": [
+      "Je veux un livre.",
+      "Elle parle souvent.",
+      "Nous avons trois chats.",
+      "Tu prends le train?",
+      "Il achète du pain."
+    ]
+  },
+  "fr-19-comparison": {
+    "pos": [
+      "Il est plus grand que moi.",
+      "Elle est moins chère que ça.",
+      "C'est aussi bon que le thé.",
+      "Paul court plus vite que Léa.",
+      "Le train est moins rapide que l'avion."
+    ],
+    "neg": [
+      "Il est grand.",
+      "Elle est chère.",
+      "C'est bon.",
+      "Paul court vite.",
+      "Le train est rapide."
+    ]
+  },
+  "fr-19-comparison-2": {
+    "pos": [
+      "Il est plus grand que moi.",
+      "Elle est moins chère que ça.",
+      "C'est aussi bon que le thé.",
+      "Paul court plus vite que Léa.",
+      "Le train est moins rapide que l'avion."
+    ],
+    "neg": [
+      "Il est grand.",
+      "Elle est chère.",
+      "C'est bon.",
+      "Paul court vite.",
+      "Le train est rapide."
+    ]
+  },
+  "fr-19-comparison-3": {
+    "pos": [
+      "Il est plus grand que moi.",
+      "Elle est moins chère que ça.",
+      "C'est aussi bon que le thé.",
+      "Paul court plus vite que Léa.",
+      "Le train est moins rapide que l'avion."
+    ],
+    "neg": [
+      "Il est grand.",
+      "Elle est chère.",
+      "C'est bon.",
+      "Paul court vite.",
+      "Le train est rapide."
+    ]
+  },
+  "fr-20-imperative": {
+    "pos": [
+      "Parle plus lentement.",
+      "Mange ta soupe.",
+      "Écris ton nom.",
+      "Viens ici.",
+      "Prends le train."
+    ],
+    "neg": [
+      "Tu regardes un film.",
+      "Tu finis ta soupe.",
+      "Tu lis le journal.",
+      "Tu arrives demain.",
+      "Tu comprends le texte."
+    ]
+  },
+  "fr-21-future": {
+    "pos": [
+      "Je voyagerai demain.",
+      "Elle aura le temps.",
+      "Nous mangerons ici.",
+      "Il fera beau.",
+      "Ils viendront bientôt."
+    ],
+    "neg": [
+      "J'ai voyagé hier.",
+      "Elle a le temps.",
+      "Nous mangeons ici.",
+      "Il fait beau.",
+      "Ils viennent bientôt."
+    ]
+  },
+  "fr-22-conditional": {
+    "pos": [
+      "Je voudrais un café.",
+      "Elle voyagerait demain.",
+      "Nous mangerions ici.",
+      "Tu pourrais m'aider.",
+      "Ils auraient plus de temps."
+    ],
+    "neg": [
+      "Je veux un café.",
+      "Elle voyage demain.",
+      "Nous mangeons ici.",
+      "Tu peux m'aider.",
+      "Ils ont du temps."
+    ]
+  },
+  "fr-23-relative": {
+    "pos": [
+      "La femme qui parle est ma sœur.",
+      "Le livre que je lis est bon.",
+      "La ville où j'habite est calme.",
+      "Le café qui ouvre est petit.",
+      "Le film que tu aimes est français."
+    ],
+    "neg": [
+      "La femme parle.",
+      "Je lis un livre.",
+      "J'habite en ville.",
+      "Le café ouvre.",
+      "Tu aimes le film."
+    ]
+  },
+  "fr-24-subjunctive": {
+    "pos": [
+      "Il faut que tu viennes.",
+      "Je veux que tu sois heureux.",
+      "Il faut que nous partions.",
+      "Je souhaite qu'elle réussisse.",
+      "Je veux qu'ils fassent attention."
+    ],
+    "neg": [
+      "Tu viens demain.",
+      "Tu es heureux.",
+      "Nous partons.",
+      "Elle réussit.",
+      "Ils font attention."
+    ]
+  },
+  "fr-24-subjunctive-2": {
+    "pos": [
+      "Il faut que tu viennes.",
+      "Je veux que tu sois heureux.",
+      "Il faut que nous partions.",
+      "Je souhaite qu'elle réussisse.",
+      "Je veux qu'ils fassent attention."
+    ],
+    "neg": [
+      "Tu viens demain.",
+      "Tu es heureux.",
+      "Nous partons.",
+      "Elle réussit.",
+      "Ils font attention."
+    ]
+  }
+}
