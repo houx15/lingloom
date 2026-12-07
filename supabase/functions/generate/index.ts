@@ -25,6 +25,7 @@ const GENRES = ["story", "dialog", "diary", "intro", "any"];
 const MAX_PER_DAY = 20;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
 const THEME_MAX = { ja: 28, es: 24, fr: 24 };
+const KNOWN_LEMMA_PATTERN = /^[\p{L}\p{M}\p{N}'’ -]{1,40}$/u;
 const encoder = new TextEncoder();
 
 type GenerateDependencies = {
@@ -79,9 +80,6 @@ export function parseGenerateRequest(value: unknown): GenRequest | null {
     typeof value.topic !== "string" || !value.topic.trim() ||
     value.topic.length > 50 ||
     !Array.isArray(value.knownLemmas) || value.knownLemmas.length > 800 ||
-    !value.knownLemmas.every((lemma) =>
-      typeof lemma === "string" && lemma.trim().length > 0 && lemma.length <= 40
-    ) ||
     (value.seriesSummary !== undefined &&
       (typeof value.seriesSummary !== "string" ||
         value.seriesSummary.length > 500))) return null;
@@ -91,7 +89,12 @@ export function parseGenerateRequest(value: unknown): GenRequest | null {
     themeNo: value.themeNo,
     topic: value.topic,
     genre: value.genre as GenRequest["genre"],
-    knownLemmas: value.knownLemmas as string[],
+    knownLemmas: value.knownLemmas.filter((lemma): lemma is string =>
+      typeof lemma === "string" &&
+      KNOWN_LEMMA_PATTERN.test(lemma) &&
+      lemma.trim().length > 0 &&
+      lemma.split(" ").filter(Boolean).length <= 3
+    ),
     ...(value.seriesSummary === undefined
       ? {}
       : { seriesSummary: value.seriesSummary as string }),

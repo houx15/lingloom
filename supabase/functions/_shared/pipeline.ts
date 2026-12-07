@@ -714,7 +714,7 @@ export async function runPipeline(
         deps.llm(
           "generate",
           generateSystem(request.lang, request.uiLang, constraints),
-          generateUser(topic, request.genre),
+          generateUser(topic, request.genre, request.seriesSummary),
         )
       );
     } catch {

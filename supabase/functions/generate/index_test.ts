@@ -18,6 +18,10 @@ Deno.test("generation request validation is strict and bounded", () => {
   assertEquals(parseGenerateRequest({ ...validRequest, topic: " " }), null);
   assertEquals(parseGenerateRequest({
     ...validRequest,
+    knownLemmas: ["café", "l’été", "one two three", "four five six seven", "bad/lemma", "x".repeat(41), 3],
+  })?.knownLemmas, ["café", "l’été", "one two three"]);
+  assertEquals(parseGenerateRequest({
+    ...validRequest,
     knownLemmas: Array(801).fill("飲む"),
   }), null);
   assertEquals(parseGenerateRequest({
