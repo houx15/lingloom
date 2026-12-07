@@ -12,30 +12,17 @@
       "any": [
         [
           {
-            "s": [
-              "suis",
-              "es",
-              "est",
-              "sommes",
-              "êtes",
-              "sont",
-              "étais",
-              "était",
-              "étions",
-              "étiez",
-              "étaient",
-              "serai",
-              "seras",
-              "sera",
-              "serons",
-              "serez",
-              "seront"
-            ]
+          "lemma": [
+            "être"
+          ],
+          "pos": [
+            "AUX",
+            "VERB"
+          ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-01-gender",
@@ -71,8 +58,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-01-article",
@@ -96,6 +82,10 @@
               "des"
             ],
             "pos": "DET"
+          },
+          {
+            "pos": "NOUN",
+            "gap": 2
           }
         ]
       ]
@@ -114,22 +104,17 @@
       "any": [
         [
           {
-            "s": [
-              "ai",
-              "as",
-              "a",
-              "avons",
-              "avez",
-              "ont",
-              "avais",
-              "avait",
-              "avaient"
+            "lemma": [
+              "avoir"
+            ],
+            "pos": [
+              "AUX",
+              "VERB"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-02-negation",
@@ -146,13 +131,16 @@
           {
             "s": [
               "ne",
-              "pas"
+              "n'"
             ]
+          },
+          {
+            "s": "pas",
+            "gap": 3
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-03-agreement",
@@ -169,11 +157,23 @@
           {
             "pos": "ADJ",
             "morph": {
+              "Gender": [
+                "Masc",
+                "Fem"
+              ],
               "Number": [
                 "Sing",
                 "Plur"
               ]
-            }
+            },
+            "dep": [
+              "amod",
+              "xcomp",
+              "attr",
+              "acomp",
+              "ROOT",
+              "ccomp"
+            ]
           }
         ],
         [
@@ -188,8 +188,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-03-adjective-position",
@@ -224,8 +223,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-04-er-present",
@@ -240,38 +238,24 @@
       "any": [
         [
           {
-            "s": [
-              "parle",
-              "parles",
-              "parlons",
-              "parlez",
-              "parlent",
-              "aime",
-              "aimes",
-              "aimons",
-              "aimez",
-              "aiment",
-              "commande",
-              "commandes",
-              "commandons",
-              "commandez",
-              "commandent",
-              "mange",
-              "manges",
-              "mangeons",
-              "mangez",
-              "mangent",
-              "regarde",
-              "regardes",
-              "regardons",
-              "regardez",
-              "regardent"
-            ]
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:erai|irai|eras|iras|era|ira|erons|irons|erez|irez|eront|iront)$"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-05-question-forms",
@@ -288,9 +272,26 @@
           {
             "s": [
               "qui",
-              "où",
-              "quand"
-            ]
+              "où"
+            ],
+            "pos": [
+              "PRON",
+              "ADV"
+            ],
+            "morph": {
+              "PronType": "Int"
+            }
+          }
+        ],
+        [
+          {
+            "s": "quand",
+            "pos": "SCONJ"
+          },
+          {
+            "s": "?",
+            "pos": "PUNCT",
+            "gap": 20
           }
         ],
         [
@@ -303,8 +304,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-05-question-words",
@@ -322,8 +322,26 @@
             "s": [
               "qui",
               "où",
-              "quand"
-            ]
+              "que"
+            ],
+            "pos": [
+              "PRON",
+              "ADV"
+            ],
+            "morph": {
+              "PronType": "Int"
+            }
+          }
+        ],
+        [
+          {
+            "s": "quand",
+            "pos": "SCONJ"
+          },
+          {
+            "s": "?",
+            "pos": "PUNCT",
+            "gap": 20
           }
         ]
       ]
@@ -342,16 +360,27 @@
       "any": [
         [
           {
-            "s": [
-              "il",
-              "y",
-              "a"
-            ]
+            "s": "il",
+            "pos": "PRON"
+          },
+          {
+            "s": "y",
+            "gap": 1
+          },
+          {
+            "lemma": "avoir",
+            "pos": [
+              "AUX",
+              "VERB"
+            ],
+            "morph": {
+              "Tense": "Pres"
+            },
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-06-number",
@@ -410,7 +439,12 @@
               "aimer",
               "adorer",
               "préférer"
-            ]
+            ],
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ]
@@ -432,30 +466,42 @@
             "s": [
               "du",
               "des"
-            ]
+            ],
+            "pos": [
+              "DET",
+              "ADP"
+            ],
+            "morph": {
+              "PronType": "Art"
+            }
           }
         ],
         [
           {
-            "s": "de"
+            "s": "de",
+            "pos": "ADP"
           },
           {
             "s": "la",
+            "pos": "DET",
             "gap": 1
           }
         ],
         [
           {
-            "s": "de"
+            "s": "de",
+            "pos": "ADP"
           },
           {
             "s": "l'",
+            "pos": "DET",
             "gap": 1
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "The spaCy model does not distinguish indefinite des from partitive des reliably."
   },
   {
     "id": "fr-08-aller",
@@ -470,23 +516,17 @@
       "any": [
         [
           {
-            "s": [
-              "vais",
-              "vas",
-              "va",
-              "allons",
-              "allez",
-              "vont",
-              "allé",
-              "allée",
-              "allés",
-              "allées"
+            "lemma": [
+              "aller"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-08-faire",
@@ -501,21 +541,17 @@
       "any": [
         [
           {
-            "s": [
-              "fais",
-              "fait",
-              "faisons",
-              "faites",
-              "font",
-              "faisait",
-              "fera",
-              "feront"
+            "lemma": [
+              "faire"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-08-venir",
@@ -530,22 +566,17 @@
       "any": [
         [
           {
-            "s": [
-              "viens",
-              "vient",
-              "venons",
-              "venez",
-              "viennent",
-              "venu",
-              "venue",
-              "venus",
-              "venues"
+            "lemma": [
+              "venir"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-08-prendre",
@@ -560,21 +591,28 @@
       "any": [
         [
           {
+            "lemma": [
+              "prendre"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ],
+        [
+          {
             "s": [
               "prends",
               "prend",
               "prenons",
               "prenez",
-              "prennent",
-              "pris",
-              "prise",
-              "prises"
+              "prennent"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-09-preposition-a",
@@ -677,23 +715,25 @@
       "any": [
         [
           {
-            "s": [
-              "vais",
-              "vas",
-              "va",
-              "allons",
-              "allez",
-              "vont"
-            ]
+            "lemma": "aller",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Pres"
+            }
           },
           {
-            "s_re": ".*(?:er|ir|re)$",
-            "gap": 2
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Inf"
+            },
+            "gap": 3
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-11-reflexive",
@@ -739,6 +779,11 @@
               "lavons",
               "lavez",
               "lavent",
+              "réveille",
+              "réveilles",
+              "réveillons",
+              "réveillez",
+              "réveillent",
               "couche",
               "couches",
               "couchons",
@@ -783,8 +828,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-11-reflexive-2",
@@ -809,73 +853,13 @@
             ]
           },
           {
-            "s": [
-              "lève",
-              "lèves",
-              "levons",
-              "levez",
-              "lèvent",
-              "douche",
-              "douches",
-              "douchons",
-              "douchez",
-              "douchent",
-              "appelle",
-              "appelles",
-              "appelons",
-              "appelez",
-              "appellent",
-              "lave",
-              "laves",
-              "lavons",
-              "lavez",
-              "lavent",
-              "couche",
-              "couches",
-              "couchons",
-              "couchez",
-              "couchent"
-            ],
-            "gap": 1
-          }
-        ],
-        [
-          {
-            "s": [
-              "nous",
-              "vous"
-            ]
-          },
-          {
-            "s": [
-              "nous",
-              "vous"
-            ]
-          },
-          {
-            "s": [
-              "appelle",
-              "appelles",
-              "appelons",
-              "appelez",
-              "appellent",
-              "lève",
-              "lèves",
-              "levons",
-              "levez",
-              "lèvent",
-              "douche",
-              "douches",
-              "douchons",
-              "douchez",
-              "douchent"
-            ],
+            "lemma": "appeler",
+            "pos": "VERB",
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-12-possessive",
@@ -938,23 +922,26 @@
       "any": [
         [
           {
-            "s": [
-              "ai",
-              "as",
-              "a",
-              "avons",
-              "avez",
-              "ont"
-            ]
+            "lemma": "avoir",
+            "pos": "AUX",
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           },
           {
-            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|venu|venue|venus|venues|né|née|nés|nées|parti|partie|partis|parties|allé|allée|allés|allées|écrit|écrite|écrits|écrites|fait|faits|faite|faites|mis|mise|mises|pris|prise|prises|lu|lue|lus|lues|vu|vue|vus|vues)$",
-            "gap": 2
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-14-etre-aux",
@@ -969,23 +956,31 @@
       "any": [
         [
           {
-            "s": [
-              "suis",
-              "es",
-              "est",
-              "sommes",
-              "êtes",
-              "sont"
-            ]
+            "lemma": "être",
+            "pos": "AUX",
+            "dep": [
+              "aux",
+              "aux:pass",
+              "aux:tense"
+            ],
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
           },
           {
-            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|venu|venue|venus|venues|né|née|nés|nées|parti|partie|partis|parties|allé|allée|allés|allées|écrit|écrite|écrits|écrites|fait|faits|faite|faites|mis|mise|mises|pris|prise|prises|lu|lue|lus|lues|vu|vue|vus|vues)$",
-            "gap": 2
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-14-agreement",
@@ -1022,7 +1017,8 @@
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "Past-participle agreement depends on object position and discourse context."
   },
   {
     "id": "fr-15-direct-object",
@@ -1041,37 +1037,19 @@
               "le",
               "la",
               "les"
-            ]
+            ],
+            "pos": "PRON"
           },
           {
-            "s": [
-              "vois",
-              "voit",
-              "voient",
-              "prends",
-              "prend",
-              "prenons",
-              "prenez",
-              "prennent",
-              "aimons",
-              "aime",
-              "aimes",
-              "aiment",
-              "connais",
-              "connaît",
-              "connaissent",
-              "cherche",
-              "cherches",
-              "cherchons",
-              "cherchez",
-              "cherchent"
-            ],
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-16-imperfect",
@@ -1086,25 +1064,27 @@
       "any": [
         [
           {
-            "s_re": ".*(?:ais|ait|ions|iez|aient)$"
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Imp",
+              "VerbForm": "Fin"
+            }
           }
         ]
       ],
       "not": [
         [
           {
-            "s": [
-              "fait",
-              "fais",
-              "faisons",
-              "faites",
-              "font"
-            ]
+            "s_re": ".*(?:erais|irais|erait|irait|erions|irions|eriez|iriez|eraient|iraient)$"
+          }
+        ],
+        [
+          {
+            "s": "viennent"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-17-mixed-past",
@@ -1119,12 +1099,87 @@
       "any": [
         [
           {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            },
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues)$",
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
             "s_re": ".*(?:ais|ait|ions|iez|aient)$"
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ",
+              "NOUN"
+            ],
+            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues)$",
+            "gap": 50
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "spaCy misses imperfect tense or participle morphology on some common past forms."
   },
   {
     "id": "fr-18-indirect-lui",
@@ -1141,7 +1196,8 @@
           {
             "s": [
               "lui"
-            ]
+            ],
+            "pos": "PRON"
           }
         ]
       ]
@@ -1160,9 +1216,17 @@
       "any": [
         [
           {
-            "s": [
-              "leur"
-            ]
+            "s": "leur"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            },
+            "gap": 1
           }
         ]
       ]
@@ -1183,7 +1247,8 @@
           {
             "s": [
               "y"
-            ]
+            ],
+            "pos": "PRON"
           }
         ]
       ]
@@ -1204,7 +1269,8 @@
           {
             "s": [
               "en"
-            ]
+            ],
+            "pos": "PRON"
           }
         ]
       ]
@@ -1223,11 +1289,13 @@
       "any": [
         [
           {
-            "s": [
-              "plus",
-              "moins",
-              "aussi"
-            ]
+            "s": "plus",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 4
           }
         ]
       ]
@@ -1246,11 +1314,13 @@
       "any": [
         [
           {
-            "s": [
-              "plus",
-              "moins",
-              "aussi"
-            ]
+            "s": "moins",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 4
           }
         ]
       ]
@@ -1269,11 +1339,13 @@
       "any": [
         [
           {
-            "s": [
-              "plus",
-              "moins",
-              "aussi"
-            ]
+            "s": "aussi",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 3
           }
         ]
       ]
@@ -1292,18 +1364,22 @@
       "any": [
         [
           {
-            "s": [
-              "parle",
-              "mange",
-              "écris",
-              "viens",
-              "prends"
-            ]
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Imp",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:e|ez|ons|s|is)$"
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "The spaCy model often tags imperative forms as indicative, so the mood feature is not reliable."
   },
   {
     "id": "fr-21-future",
@@ -1322,8 +1398,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-22-conditional",
@@ -1342,8 +1417,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-23-relative",
@@ -1358,11 +1432,83 @@
       "any": [
         [
           {
-            "s": [
-              "qui",
-              "que",
-              "où"
+            "pos": [
+              "NOUN",
+              "PROPN"
             ]
+          },
+          {
+            "s": "qui",
+            "pos": "PRON",
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
+          }
+        ],
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
+          },
+          {
+            "s": "que",
+            "pos": "PRON",
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
+          }
+        ],
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
+          },
+          {
+            "s": "où",
+            "pos": [
+              "ADV",
+              "PRON"
+            ],
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
           }
         ]
       ]
@@ -1381,18 +1527,17 @@
       "any": [
         [
           {
-            "s": [
-              "viennes",
-              "sois",
-              "partions",
-              "réussisse",
-              "fassent"
-            ]
+            "lemma": "falloir",
+            "pos": "VERB"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "fr-24-subjunctive-2",
@@ -1408,16 +1553,20 @@
         [
           {
             "s": [
-              "viennes",
-              "sois",
-              "partions",
-              "réussisse",
-              "fassent"
+              "veux",
+              "veut",
+              "voulons",
+              "voulez",
+              "veulent"
             ]
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   }
 ]
