@@ -8,8 +8,20 @@ def token(
     pos: str = "X",
     morph: dict[str, str] | None = None,
     conj: str = "",
+    tag: str = "",
+    ctype: str = "",
+    dep: str = "",
 ) -> AnalyzedToken:
-    return AnalyzedToken(s, lemma or s, pos, morph or {}, conj)
+    return AnalyzedToken(
+        s=s,
+        lemma=lemma or s,
+        pos=pos,
+        morph=morph or {},
+        conj=conj,
+        tag=tag,
+        ctype=ctype,
+        dep=dep,
+    )
 
 
 def test_matcher_supports_internal_morphology_and_conjugation() -> None:
@@ -33,6 +45,43 @@ def test_matcher_supports_internal_morphology_and_conjugation() -> None:
     assert point_count(detector, tokens) == 1
     assert "morph" not in tokens[0].public()
     assert "conj" not in tokens[0].public()
+    assert "tag" not in tokens[0].public()
+    assert "ctype" not in tokens[0].public()
+
+
+def test_matcher_supports_prefix_tags_conjugation_type_and_lemma_regex() -> None:
+    tokens = [
+        token(
+            "食べ",
+            "食べる",
+            "VERB",
+            conj="連用形-一般",
+            tag="動詞-一般",
+            ctype="一段-一般",
+        )
+    ]
+    detector = {
+        "any": [
+            [
+                {
+                    "tag": "動詞",
+                    "ctype": "一段",
+                    "conj": "連用形",
+                    "lemma_re": "食.*る",
+                }
+            ]
+        ]
+    }
+
+    assert point_count(detector, tokens) == 1
+    assert point_count({"any": [[{"tag": "形容詞"}]]}, tokens) == 0
+
+
+def test_matcher_supports_dependency_prefixes() -> None:
+    tokens = [token("sont", "être", "AUX", dep="aux:pass")]
+
+    assert point_count({"any": [[{"dep": "aux"}]]}, tokens) == 1
+    assert point_count({"any": [[{"dep": "cop"}]]}, tokens) == 0
 
 
 def test_patterns_support_gaps_optional_matchers_and_exclusions() -> None:

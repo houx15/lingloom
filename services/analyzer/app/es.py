@@ -99,6 +99,8 @@ def tokenize(text: str, nlp: Any) -> list[AnalyzedToken]:
                 lemma=token.lemma_ or surface,
                 pos=pos,
                 morph=token.morph.to_dict(),
+                tag=token.tag_,
+                dep=token.dep_,
                 extras=extras,
             )
         )

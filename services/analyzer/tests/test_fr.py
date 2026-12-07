@@ -98,6 +98,8 @@ class FakeToken:
         self.text = text
         self.lemma_ = text
         self.pos_ = pos
+        self.tag_ = ""
+        self.dep_ = ""
         self.morph = FakeMorph(morph)
         self.is_punct = is_punct
 

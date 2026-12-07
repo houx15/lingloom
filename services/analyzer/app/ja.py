@@ -128,6 +128,8 @@ def tokenize(
         if isinstance(override, dict) and override.get("ambiguous"):
             ambiguous.append(len(result))
         conjugation = parts[5] if len(parts) > 5 else ""
+        tag = "-".join(part for part in parts[:4] if part and part != "*")
+        conjugation_type = parts[4] if len(parts) > 4 and parts[4] != "*" else ""
         result.append(
             AnalyzedToken(
                 s=surface,
@@ -135,6 +137,8 @@ def tokenize(
                 pos=pos,
                 morph={"SudachiPOS": "|".join(parts)},
                 conj=conjugation,
+                tag=tag,
+                ctype=conjugation_type,
                 extras=extras,
             )
         )

@@ -25,6 +25,8 @@ curl http://127.0.0.1:8000/analyze \
 
 The first startup loads SudachiPy and both spaCy language models into memory. Grammar point data is in `content/<lang>/grammar_points.json`; tests and sample sentences are under `services/analyzer/tests/` and `lib/content/`.
 
+Grammar detectors use contiguous token patterns. Matchers support exact `s`, `lemma`, and `pos`; `s_re` and `lemma_re` use full regular-expression matches. `tag`, `conj`, `ctype`, and `dep` use prefix matches against internal raw tags, Japanese conjugation forms, Japanese conjugation types, and spaCy dependency labels. Spanish and French `tag` values come from spaCy `tag_`; Japanese tags join the Sudachi POS tuple with hyphens. `morph` matches spaCy morphology fields; `gap` permits intervening tokens, `opt` makes a matcher optional, and `not` excludes a match beginning at the same token. Internal morphology is never serialized in the API response.
+
 ## Test
 
 ```sh

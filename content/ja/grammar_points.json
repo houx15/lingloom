@@ -12,12 +12,30 @@
       "any": [
         [
           {
+            "ctype": "助動詞-デス",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
             "s": [
-              "です",
-              "でした",
-              "じゃありません",
-              "ではありません"
+              "じゃ",
+              "で"
             ]
+          },
+          {
+            "s": "は",
+            "opt": true
+          },
+          {
+            "lemma": "ある",
+            "pos": "VERB",
+            "gap": 1
+          },
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形",
+            "gap": 1
           }
         ]
       ]
@@ -36,10 +54,22 @@
       "any": [
         [
           {
-            "s": [
-              "の"
-            ],
+            "pos": [
+              "NOUN",
+              "PROPN",
+              "PRON"
+            ]
+          },
+          {
+            "s": "の",
             "pos": "ADP"
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "gap": 2
           }
         ]
       ]
@@ -131,7 +161,27 @@
           },
           {
             "s": "ください",
+            "conj": "命令形",
             "gap": 2
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s": "を"
+          },
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞",
+            "gap": 2
+          },
+          {
+            "s": "ください",
+            "gap": 1
           }
         ]
       ]
@@ -154,8 +204,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-03-time",
@@ -170,7 +219,11 @@
       "any": [
         [
           {
-            "s_re": ".*時|.*分"
+            "s": [
+              "時",
+              "分"
+            ],
+            "pos": "NOUN"
           }
         ]
       ]
@@ -233,12 +286,15 @@
       "any": [
         [
           {
-            "pos": "ADJ"
+            "tag": "形容詞-一般",
+            "conj": [
+              "終止形",
+              "連体形"
+            ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-04-iadj-neg",
@@ -253,20 +309,16 @@
       "any": [
         [
           {
-            "s_re": ".*く"
-          }
-        ],
-        [
-          {
-            "s": "く"
+            "tag": "形容詞-一般",
+            "conj": "連用形"
           },
           {
-            "s": "ない"
+            "lemma": "ない",
+            "tag": "形容詞-非自立可能"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-04-iadj-mod",
@@ -281,16 +333,16 @@
       "any": [
         [
           {
-            "pos": "ADJ"
+            "tag": "形容詞-一般",
+            "conj": "連体形"
           },
           {
-            "pos": "NOUN",
+            "tag": "名詞",
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-05-na-adj",
@@ -305,16 +357,22 @@
       "any": [
         [
           {
-            "s": "な"
+            "tag": [
+              "形状詞-一般",
+              "名詞-普通名詞-形状詞可能"
+            ]
           },
           {
-            "pos": "NOUN",
+            "ctype": "助動詞-ダ",
+            "conj": "連体形"
+          },
+          {
+            "tag": "名詞",
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-05-likes",
@@ -329,12 +387,17 @@
       "any": [
         [
           {
+            "s": "が",
+            "tag": "助詞-格助詞"
+          },
+          {
             "lemma": [
               "好き",
               "嫌い",
               "上手",
               "下手"
-            ]
+            ],
+            "gap": 1
           }
         ]
       ]
@@ -353,8 +416,30 @@
       "any": [
         [
           {
-            "lemma": "ます",
-            "pos": "AUX"
+            "ctype": "助動詞-マス",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          },
+          {
+            "s": "ん",
+            "gap": 1
+          },
+          {
+            "s": "か",
+            "gap": 1
           }
         ]
       ]
@@ -425,7 +510,9 @@
           }
         ]
       ]
-    }
+    },
+    "approx": true,
+    "note": "Sudachi exposes に as a case particle but not whether it marks direction, time, location, or recipient."
   },
   {
     "id": "ja-07-exist",
@@ -448,7 +535,9 @@
           }
         ]
       ]
-    }
+    },
+    "approx": true,
+    "note": "Sudachi does not distinguish existential いる／ある from auxiliary uses after て without left context."
   },
   {
     "id": "ja-07-location",
@@ -462,6 +551,17 @@
     "detector": {
       "any": [
         [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN",
+              "PRON"
+            ]
+          },
+          {
+            "s": "の",
+            "pos": "ADP"
+          },
           {
             "s": [
               "上",
@@ -488,8 +588,7 @@
       "any": [
         [
           {
-            "lemma": "た",
-            "pos": "AUX"
+            "ctype": "助動詞-タ"
           }
         ]
       ]
@@ -512,14 +611,12 @@
             "conj": "連用形"
           },
           {
-            "lemma": "た",
-            "pos": "AUX",
+            "ctype": "助動詞-タ",
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-09-invite",
@@ -534,8 +631,7 @@
       "any": [
         [
           {
-            "lemma": "ます",
-            "pos": "AUX",
+            "ctype": "助動詞-マス",
             "conj": "未然形"
           },
           {
@@ -545,7 +641,8 @@
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "The same ませんか form can be an invitation or a polite request, which Sudachi morphology does not disambiguate."
   },
   {
     "id": "ja-09-volitional",
@@ -560,10 +657,8 @@
       "any": [
         [
           {
-            "s": [
-              "ましょう",
-              "よう"
-            ]
+            "ctype": "助動詞-マス",
+            "conj": "意志推量形"
           }
         ]
       ]
@@ -582,14 +677,11 @@
       "any": [
         [
           {
-            "s": [
-              "たい"
-            ]
+            "ctype": "助動詞-タイ"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-10-verb",
@@ -608,8 +700,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-10-te",
@@ -624,12 +715,15 @@
       "any": [
         [
           {
-            "s_re": ".*(?:て|で)"
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-10-te-request",
@@ -644,9 +738,20 @@
       "any": [
         [
           {
+            "tag": "動詞",
+            "conj": "連用形"
+          },
+          {
             "s": [
-              "ください"
-            ]
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
           }
         ]
       ]
@@ -668,19 +773,17 @@
             "s": [
               "て",
               "で"
-            ]
+            ],
+            "tag": "助詞-接続助詞"
           },
           {
-            "lemma": [
-              "いる",
-              "居る"
-            ],
-            "gap": 2
+            "lemma": "いる",
+            "tag": "動詞-非自立可能",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-12-permission",
@@ -695,11 +798,19 @@
       "any": [
         [
           {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
             "s": "も"
           },
           {
-            "s": "いい",
-            "gap": 2
+            "lemma": "いい",
+            "tag": "形容詞-非自立可能",
+            "gap": 1
           }
         ]
       ]
@@ -721,7 +832,8 @@
             "s": [
               "て",
               "で"
-            ]
+            ],
+            "tag": "助詞-接続助詞"
           },
           {
             "s": "は",
@@ -729,13 +841,13 @@
           },
           {
             "lemma": "いける",
-            "gap": 2
+            "tag": "動詞-非自立可能",
+            "gap": 1
           },
           {
-            "lemma": "ます",
-            "pos": "AUX",
+            "ctype": "助動詞-マス",
             "conj": "未然形",
-            "gap": 2
+            "gap": 1
           }
         ],
         [
@@ -743,7 +855,8 @@
             "s": [
               "て",
               "で"
-            ]
+            ],
+            "tag": "助詞-接続助詞"
           },
           {
             "s": "は",
@@ -751,23 +864,24 @@
           },
           {
             "lemma": "いける",
-            "gap": 2
+            "tag": "動詞-非自立可能",
+            "gap": 1
           },
           {
             "lemma": "ない",
-            "gap": 2
+            "ctype": "助動詞-ナイ",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
-    "id": "ja-13-prohibition",
+    "id": "ja-13-no-request",
     "theme": 13,
     "name": {
       "zh": "ない形与义务：〜ないでください",
-      "en": "nai-form & obligation: Prohibition"
+      "en": "nai-form & obligation: No Request"
     },
     "pattern": "〜ないでください",
     "prerequisites": [],
@@ -775,49 +889,22 @@
       "any": [
         [
           {
-            "s": [
-              "て",
-              "で"
-            ]
-          },
-          {
-            "s": "は",
-            "gap": 1
-          },
-          {
-            "lemma": "いける",
-            "gap": 2
-          },
-          {
-            "lemma": "ます",
-            "pos": "AUX",
-            "conj": "未然形",
-            "gap": 2
-          }
-        ],
-        [
-          {
-            "s": [
-              "て",
-              "で"
-            ]
-          },
-          {
-            "s": "は",
-            "gap": 1
-          },
-          {
-            "lemma": "いける",
-            "gap": 2
-          },
-          {
             "lemma": "ない",
-            "gap": 2
+            "ctype": "助動詞-ナイ"
+          },
+          {
+            "s": "で",
+            "tag": "助詞-接続助詞",
+            "gap": 1
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-13-obligation",
@@ -833,26 +920,49 @@
         [
           {
             "lemma": "ない",
+            "ctype": "助動詞-ナイ",
             "conj": "仮定形"
           },
           {
+            "tag": "助詞-接続助詞",
             "s": "ば",
             "gap": 1
           },
           {
             "lemma": "なる",
+            "tag": "動詞",
             "gap": 1
           },
           {
-            "lemma": "ます",
-            "pos": "AUX",
+            "ctype": "助動詞-マス",
             "conj": "未然形",
-            "gap": 2
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "conj": "仮定形"
+          },
+          {
+            "tag": "助詞-接続助詞",
+            "s": "ば",
+            "gap": 1
+          },
+          {
+            "lemma": "なる",
+            "tag": "動詞",
+            "gap": 1
+          },
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-14-ability",
@@ -918,16 +1028,34 @@
       "any": [
         [
           {
-            "s": "こと"
+            "ctype": "助動詞-タ"
+          },
+          {
+            "s": "こと",
+            "gap": 1
           },
           {
             "lemma": "ある",
+            "tag": "動詞",
+            "gap": 2
+          }
+        ],
+        [
+          {
+            "ctype": "助動詞-タ"
+          },
+          {
+            "s": "こと",
+            "gap": 1
+          },
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
             "gap": 2
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-15-listing",
@@ -943,13 +1071,22 @@
         [
           {
             "s": [
-              "たり"
-            ]
+              "たり",
+              "だり"
+            ],
+            "tag": "助詞-副助詞"
+          },
+          {
+            "s": [
+              "たり",
+              "だり"
+            ],
+            "tag": "助詞-副助詞",
+            "gap": 8
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-16-plain",
@@ -964,9 +1101,19 @@
       "any": [
         [
           {
-            "pos": [
-              "VERB",
-              "ADJ"
+            "tag": "動詞",
+            "conj": [
+              "終止形",
+              "連体形"
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "形容詞-一般",
+            "conj": [
+              "終止形",
+              "連体形"
             ]
           }
         ]
@@ -974,31 +1121,30 @@
       "not": [
         [
           {
-            "pos": [
-              "VERB",
-              "ADJ"
+            "tag": [
+              "動詞",
+              "形容詞-一般"
             ]
           },
           {
-            "lemma": "です",
+            "ctype": "助動詞-デス",
             "gap": 1
           }
         ],
         [
           {
-            "pos": [
-              "VERB",
-              "ADJ"
+            "tag": [
+              "動詞",
+              "形容詞-一般"
             ]
           },
           {
-            "lemma": "ます",
+            "ctype": "助動詞-マス",
             "gap": 1
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-16-casual",
@@ -1013,16 +1159,21 @@
       "any": [
         [
           {
+            "ctype": "助動詞-ダ",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
+            "tag": "助詞-終助詞",
             "s": [
-              "だ",
               "よ",
               "ね"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-17-comparison",
@@ -1137,7 +1288,8 @@
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "A verb modifier can be detected, but clause attachment is ambiguous without syntax."
   },
   {
     "id": "ja-20-time-clause",
@@ -1175,12 +1327,12 @@
           {
             "s": [
               "から"
-            ]
+            ],
+            "pos": "SCONJ"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-20-contrast",
@@ -1195,16 +1347,24 @@
       "any": [
         [
           {
+            "tag": "助詞-接続助詞",
             "s": [
               "けど",
-              "けれど",
-              "が"
+              "けれど"
             ]
+          }
+        ],
+        [
+          {
+            "tag": "形容詞-一般"
+          },
+          {
+            "tag": "助詞-格助詞",
+            "s": "が"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-21-potential",
@@ -1219,13 +1379,8 @@
       "any": [
         [
           {
-            "s": [
-              "話せ",
-              "行け",
-              "読め",
-              "買え",
-              "来られ"
-            ]
+            "tag": "動詞",
+            "lemma_re": ".*(?:せる|ける|める|える|られる)"
           }
         ],
         [
@@ -1236,7 +1391,8 @@
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "Potential and lexical verb readings can share a lemma and inflection."
   },
   {
     "id": "ja-22-volitional",
@@ -1251,10 +1407,8 @@
       "any": [
         [
           {
-            "s": [
-              "ましょう",
-              "よう"
-            ]
+            "ctype": "助動詞-マス",
+            "conj": "意志推量形"
           }
         ]
       ]
@@ -1317,12 +1471,12 @@
           {
             "s": [
               "ば"
-            ]
+            ],
+            "pos": "SCONJ"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-23-cond-to",
@@ -1337,14 +1491,20 @@
       "any": [
         [
           {
-            "s": [
-              "と"
-            ]
+            "tag": "動詞",
+            "conj": "終止形"
+          },
+          {
+            "s": "と",
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "tag": "動詞",
+            "gap": 8
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-24-giving",
@@ -1383,7 +1543,8 @@
       "any": [
         [
           {
-            "s": "そう"
+            "s": "そう",
+            "tag": "名詞-助動詞語幹"
           },
           {
             "lemma": "です",
@@ -1391,8 +1552,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-25-appearance",
@@ -1413,8 +1573,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-25-likely",
@@ -1450,15 +1609,25 @@
       "any": [
         [
           {
+            "ctype": [
+              "助動詞-レル",
+              "助動詞-ラレル"
+            ]
+          }
+        ],
+        [
+          {
             "lemma": [
               "られる",
               "れる"
-            ]
+            ],
+            "pos": "AUX"
           }
         ]
       ]
     },
-    "approx": true
+    "approx": true,
+    "note": "Passive and honorific uses of れる／られる are morphologically ambiguous."
   },
   {
     "id": "ja-27-causative",
@@ -1476,12 +1645,12 @@
             "lemma": [
               "せる",
               "させる"
-            ]
+            ],
+            "pos": "AUX"
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-27-causative-passive",
@@ -1509,8 +1678,7 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-28-honorific",
@@ -1528,14 +1696,12 @@
             "lemma": [
               "くださる",
               "いらっしゃる",
-              "おっしゃる",
-              "れる"
+              "おっしゃる"
             ]
           }
         ]
       ]
-    },
-    "approx": true
+    }
   },
   {
     "id": "ja-28-humble",
@@ -1562,7 +1728,6 @@
           }
         ]
       ]
-    },
-    "approx": true
+    }
   }
 ]

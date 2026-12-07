@@ -120,6 +120,8 @@ def tokenize(
                 lemma=token.lemma_ or surface,
                 pos=pos,
                 morph=morph,
+                tag=token.tag_,
+                dep=token.dep_,
                 extras=extras,
             )
         )

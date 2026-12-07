@@ -10,6 +10,11 @@ def _matches_value(actual: str, expected: Any) -> bool:
     return actual.casefold() == expected.casefold()
 
 
+def _matches_prefix(actual: str, expected: Any) -> bool:
+    values = expected if isinstance(expected, list) else [expected]
+    return any(actual.casefold().startswith(value.casefold()) for value in values)
+
+
 def _matches(matcher: dict[str, Any], token: AnalyzedToken) -> bool:
     if "s" in matcher and not _matches_value(token.s, matcher["s"]):
         return False
@@ -23,7 +28,19 @@ def _matches(matcher: dict[str, Any], token: AnalyzedToken) -> bool:
         flags=re.IGNORECASE,
     ) is None:
         return False
-    if "conj" in matcher and not token.conj.startswith(matcher["conj"]):
+    if "lemma_re" in matcher and re.fullmatch(
+        matcher["lemma_re"],
+        token.lemma,
+        flags=re.IGNORECASE,
+    ) is None:
+        return False
+    if "tag" in matcher and not _matches_prefix(token.tag, matcher["tag"]):
+        return False
+    if "conj" in matcher and not _matches_prefix(token.conj, matcher["conj"]):
+        return False
+    if "ctype" in matcher and not _matches_prefix(token.ctype, matcher["ctype"]):
+        return False
+    if "dep" in matcher and not _matches_prefix(token.dep, matcher["dep"]):
         return False
     for key, expected in matcher.get("morph", {}).items():
         if not _matches_value(token.morph.get(key, ""), expected):
