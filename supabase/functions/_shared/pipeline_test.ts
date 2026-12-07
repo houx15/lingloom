@@ -226,6 +226,42 @@ Deno.test("pipeline fails when no candidate passes the mandatory checks", async 
   assertEquals(calls.filter((task) => task === "repair").length, 3);
 });
 
+Deno.test("invalid reviewer responses are retried once and fail without repair", async () => {
+  let reviewCount = 0;
+  let repairCount = 0;
+  const { deps, calls, userMessages } = testDeps({
+    llm: async (task) => {
+      if (task === "safety") return { ok: true, category: "none", topic_clean: "咖啡" };
+      if (task === "generate") return draft();
+      if (task === "review") {
+        reviewCount += 1;
+        return "not a review";
+      }
+      if (task === "repair") {
+        repairCount += 1;
+        return draft("repaired after invalid review");
+      }
+      throw new Error(`unexpected task ${task}`);
+    },
+  });
+
+  const result = await runPipeline(request(), deps);
+  const checks = result.report.rounds?.[0].checks ?? [];
+
+  assertEquals(result.status, "failed");
+  assertEquals(result.text, undefined);
+  assertEquals(reviewCount, 2);
+  assertEquals(calls.filter((task) => task === "review").length, 2);
+  assertEquals(repairCount, 0);
+  assertEquals(userMessages.review?.[0], userMessages.review?.[1]);
+  assertEquals(checks.find((check) => check.q === "Q2")?.pass, false);
+  assertEquals(checks.find((check) => check.q === "Q7")?.pass, false);
+  assertEquals(checks.find((check) => check.q === "Q10")?.pass, false);
+  assert(result.report.violations.some((violation) =>
+    violation.detail === "Reviewer response is invalid."
+  ));
+});
+
 Deno.test("fallback selects the candidate with fewer failed soft checks", async () => {
   let reviewCount = 0;
   let repairCount = 0;

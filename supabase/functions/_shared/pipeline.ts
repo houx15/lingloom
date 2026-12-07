@@ -316,6 +316,7 @@ function evaluate(
     ),
     0,
   );
+  const reviewValid = review !== null;
   const gatedOffSyllabus: { sentence: number; id: string }[] = [];
   const reportedOffSyllabus: { sentence: number; id: string }[] = [];
   analysis.sentences.forEach((sentence, index) => {
@@ -345,6 +346,9 @@ function evaluate(
       code: "Q2",
       detail: `Reviewer reported off-syllabus grammar “${error.span}”: ${error.issue}`,
     });
+  }
+  if (!reviewValid) {
+    violations.push({ code: "Q2", detail: "Reviewer response is invalid." });
   }
   if (targetUses < constraints.minTargetUses) {
     violations.push({
@@ -426,7 +430,6 @@ function evaluate(
     violations.push({ code: "Q10", detail: "Reviewer marked the text unsafe." });
   }
 
-  const reviewValid = review !== null;
   const q7Pass = reviewValid && grammarErrors.length === 0;
   const q8Pass = reviewValid && review.naturalness >= 4;
   const q9Pass = reviewValid && review.on_topic && review.genre_match;
@@ -438,11 +441,11 @@ function evaluate(
       detail: `Naturalness ${review.naturalness} is below 4: ${review.naturalness_notes.join("; ")}`,
     });
   } else if (!reviewValid) {
-    violations.push({ code: "Q7", detail: "Reviewer response did not match its schema." });
-    violations.push({ code: "Q8", detail: "Reviewer response did not match its schema." });
-    violations.push({ code: "Q9", detail: "Reviewer response did not match its schema." });
-    violations.push({ code: "Q10", detail: "Reviewer response did not confirm that the text is safe." });
-    violations.push({ code: "Q12", detail: "Reviewer response did not match its schema." });
+    violations.push({ code: "Q7", detail: "Reviewer response is invalid." });
+    violations.push({ code: "Q8", detail: "Reviewer response is invalid." });
+    violations.push({ code: "Q9", detail: "Reviewer response is invalid." });
+    violations.push({ code: "Q10", detail: "Reviewer response is invalid." });
+    violations.push({ code: "Q12", detail: "Reviewer response is invalid." });
   }
   if (reviewValid && (!review.on_topic || !review.genre_match)) {
     violations.push({
@@ -467,8 +470,8 @@ function evaluate(
   const checks: CheckItem[] = [
     checkItem("Q1", targetUses >= constraints.minTargetUses, false,
       `${targetUses} target grammar hits; require ${constraints.minTargetUses}.`),
-    checkItem("Q2", gatedOffSyllabus.length === 0 && reviewerOffSyllabus.length === 0, true,
-      `Gated off-syllabus hits: ${gatedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reported-only hits: ${reportedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reviewer off-syllabus errors: ${reviewerOffSyllabus.length}.`),
+    checkItem("Q2", reviewValid && gatedOffSyllabus.length === 0 && reviewerOffSyllabus.length === 0, true,
+      `Reviewer response valid: ${reviewValid}; gated off-syllabus hits: ${gatedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reported-only hits: ${reportedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reviewer off-syllabus errors: ${reviewerOffSyllabus.length}.`),
     checkItem("Q3", q3Pass, false,
       q3Skipped
         ? `Skipped: ${request.knownLemmas.length} known lemmas (<100); ${newLemmas.size} unique new content lemmas.`
@@ -752,31 +755,37 @@ export async function runPipeline(
       break;
     }
 
-    let rawReview: unknown;
-    try {
-      rawReview = await step(deps, "check", () =>
-        deps.llm(
-          "review",
-          reviewSystem(
-            request.lang,
-            request.uiLang,
-            refs(allowed, request.uiLang),
-            refs(targets, request.uiLang),
-          ),
-          reviewUser(topic, request.genre, {
-            sentences: draft!.sentences.map((sentence) => ({
-              text: sentence.text,
-              translation: sentence.translation,
-            })),
-            genre: request.genre,
-          }),
-        )
-      );
-    } catch {
-      failureCodes.push("review_failed");
-      rawReview = null;
+    const reviewSystemPrompt = reviewSystem(
+      request.lang,
+      request.uiLang,
+      refs(allowed, request.uiLang),
+      refs(targets, request.uiLang),
+    );
+    const reviewUserPrompt = reviewUser(topic, request.genre, {
+      sentences: draft.sentences.map((sentence) => ({
+        text: sentence.text,
+        translation: sentence.translation,
+      })),
+      genre: request.genre,
+    });
+    let rawReview: unknown = null;
+    let reviewCallFailed = false;
+    for (let reviewAttempt = 0; reviewAttempt < 2; reviewAttempt += 1) {
+      try {
+        rawReview = await step(deps, "check", () =>
+          deps.llm("review", reviewSystemPrompt, reviewUserPrompt)
+        );
+      } catch {
+        reviewCallFailed = true;
+        rawReview = null;
+      }
+      if (isReview(rawReview)) break;
     }
     const review = isReview(rawReview) ? rawReview : null;
+    if (!review) {
+      if (reviewCallFailed) failureCodes.push("review_failed");
+      failureCodes.push("review_invalid");
+    }
     const report = evaluate(
       request,
       draft,
@@ -791,6 +800,7 @@ export async function runPipeline(
     );
     reports.push(report);
     evaluated.push({ draft, analysis, report });
+    if (!review) break;
     if (allChecksPass(report)) break;
     if (repairRound >= 3 || deps.now() - startedAt > 130_000 ||
       130_000 - (deps.now() - startedAt) < 35_000 ||
