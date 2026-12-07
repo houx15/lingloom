@@ -17,7 +17,7 @@ import { AidedInput } from "@/components/AidedInput";
 import { Mascot } from "@/components/Mascot";
 import { Tip } from "@/components/Tip";
 import { todayKey, useApp, type SessionStep } from "@/lib/store";
-import { LANG_META, pickText, WORDS } from "@/lib/content";
+import { LANG_META, pickText } from "@/lib/content";
 import { THEMES } from "@/lib/content/themes";
 import { useL } from "@/lib/l10n";
 import { speak, stopSpeaking } from "@/lib/speech";
@@ -25,7 +25,7 @@ import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { buildKnownLemmas, claimGenerationStart, fetchGeneratedText, generatedWordToCustomWord, generateText, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
+import { buildKnownLemmas, claimGenerationStart, dictionaryMatch, fetchGeneratedText, generatedWordToCustomWord, generateText, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
 import type { Word } from "@/lib/types";
 
@@ -471,10 +471,7 @@ function WordsStep({ onNext }: { onNext: () => void }) {
   const [moreChoice, setMoreChoice] = useState<Record<string, boolean>>({});
   const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length + moreWords.filter(({ w }) => moreChoice[w.id]).length;
   const setStatus = (word: Word, sentenceIdx: number, status: "learning" | "mastered") => {
-    const staticWord = Object.values(WORDS[lang]).find((candidate) =>
-      candidate.id === word.id ||
-      candidate.lemma.normalize("NFC").toLowerCase() === word.lemma.normalize("NFC").toLowerCase()
-    );
+    const staticWord = dictionaryMatch(lang, word);
     const generated = Object.values(generatedWords).find((candidate) =>
       candidate.lemma.normalize("NFC").toLowerCase() === word.lemma.normalize("NFC").toLowerCase()
     );

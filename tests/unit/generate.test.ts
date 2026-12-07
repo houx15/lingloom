@@ -34,6 +34,7 @@ function generatedText(id: string): GeneratedText {
     words: {
       "ja:コーヒー": {
         id: "コーヒー",
+        posClass: "noun",
         lemma: "コーヒー",
         pos: { zh: "名词", en: "noun" },
         gloss: { zh: "新生成释义", en: "generated gloss" },
@@ -267,7 +268,13 @@ describe("generation helpers", () => {
     ).toBeUndefined();
     expect(
       generatedWordToCustomWord(
-        { ...generated, id: "私", lemma: "私" },
+        {
+          ...generated,
+          id: "私",
+          lemma: "私",
+          posClass: "other",
+          pos: { zh: "代词", en: "pronoun" },
+        },
         "ja",
         "en",
         "私は学生です。",
@@ -426,9 +433,45 @@ describe("generation helpers", () => {
     useApp.getState().reset();
   });
 
+  it("aligns generated words to dictionary entries only when their POS classes match", () => {
+    const nounToken = { s: "cerca", w: "es:cerca", posClass: "noun" as const };
+    const generatedNoun = {
+      id: "cerca",
+      lemma: "cerca (de)",
+      posClass: "noun" as const,
+      pos: { zh: "名词", en: "noun" },
+      gloss: { zh: "篱笆", en: "fence" },
+      status: "new" as const,
+    };
+    const mismatch = resolveTokenWord(
+      nounToken,
+      "es",
+      { "es:cerca": generatedNoun },
+    );
+    expect(mismatch).toBe(generatedNoun);
+    expect(generatedWordToCustomWord(generatedNoun, "es", "en", "La cerca es alta.", [])).toMatchObject({
+      sourceWordId: "cerca",
+      origin: "generated",
+    });
+
+    const generatedAdverb = {
+      ...generatedNoun,
+      posClass: "adverb" as const,
+      pos: { zh: "副词", en: "adverb" },
+    };
+    const aligned = resolveTokenWord(
+      { ...nounToken, posClass: "adverb" },
+      "es",
+      { "es:cerca": generatedAdverb },
+    );
+    expect(aligned?.id).toBe("cerca");
+    expect(aligned?.posClass).toBe("adverb");
+    expect(generatedWordToCustomWord(generatedAdverb, "es", "en", "Vive cerca.", [])).toBeUndefined();
+  });
+
   it("looks up static dictionary words by analyzer lemma", () => {
-    const expected = Object.values(WORDS.ja).find((word) => word.lemma !== word.id)!;
-    const token = { s: expected.lemma, w: `ja:${expected.lemma}` };
+    const expected = Object.values(WORDS.ja).find((word) => word.pos.en === "noun")!;
+    const token = { s: expected.lemma, w: `ja:${expected.lemma}`, posClass: "noun" as const };
     expect(resolveTokenWord(token, "ja")?.id).toBe(expected.id);
   });
 });

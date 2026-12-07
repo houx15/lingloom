@@ -3,12 +3,15 @@ export type UiLang = "zh" | "en";
 export type L10n = { zh: string; en: string };
 export type Mode = "main" | "light";
 export type WordStatus = "new" | "learning" | "mastered";
+export type WordPosClass = "noun" | "verb" | "adjective" | "adverb" | "other";
 
 export type Token = {
   /** surface text */
   s: string;
   /** dictionary word id */
   w?: string;
+  /** coarse part of speech from generated-text analysis */
+  posClass?: WordPosClass;
   /** furigana segments: [base, reading?] */
   ruby?: [string, string?][];
   /** grammar point tag inside the text */
@@ -30,6 +33,7 @@ export type Sentence = { tokens: Token[]; tr: L10n };
 export type Word = {
   id: string;
   sourceWordId?: string;
+  posClass?: WordPosClass;
   lemma: string;
   reading?: string;
   pos: L10n;

@@ -11,6 +11,7 @@ import type {
   Token,
   UiLang,
   Word,
+  WordPosClass,
 } from "../../../lib/types.ts";
 import {
   exerciseSystem,
@@ -580,12 +581,21 @@ function candidateWord(
   );
   return {
     id: token.lemma,
+    posClass: coarsePos(token.pos),
     lemma: token.lemma,
     ...(token.reading ? { reading: token.reading } : {}),
     pos: labels[token.pos] ?? { zh: "表达", en: "expression" },
     gloss: entry?.gloss ?? { zh: "", en: "" },
     status: "new",
   };
+}
+
+function coarsePos(pos: string): WordPosClass {
+  if (pos === "NOUN" || pos === "PROPN") return "noun";
+  if (pos === "VERB" || pos === "AUX") return "verb";
+  if (pos === "ADJ") return "adjective";
+  if (pos === "ADV") return "adverb";
+  return "other";
 }
 
 function copyToken(
@@ -596,6 +606,7 @@ function copyToken(
   glossary: Draft["glossary"],
 ): Token {
   const token: Token = { s: source.s };
+  if (source.content) token.posClass = coarsePos(source.pos);
   if (source.content && source.pos !== "PROPN") {
     const id = `${lang}:${source.lemma}`;
     token.w = id;

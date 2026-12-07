@@ -14,6 +14,7 @@ import type {
   Token,
   UiLang,
   Word,
+  WordPosClass,
 } from "./types";
 
 export type GenerateProgress = {
@@ -198,9 +199,7 @@ export function generatedWordToCustomWord(
   customWords: CustomWord[],
 ): Omit<CustomWord, "addedAt"> | undefined {
   const lemma = normalizeLemma(word.lemma);
-  const staticWord = Object.values(WORDS[lang]).some((candidate) =>
-    candidate.id === word.id || normalizeDictionaryLemma(candidate) === lemma
-  );
+  const staticWord = dictionaryMatch(lang, word);
   const existing = customWords.find((candidate) =>
     candidate.lang === lang &&
     normalizeLemma(candidate.lemma ?? candidate.s) === lemma
@@ -383,6 +382,46 @@ function normalizeDictionaryLemma(word: Word) {
   return normalizeLemma(entry.lemma ?? entry.s ?? entry.id);
 }
 
+function dictionaryWordPosClass(word: Word): WordPosClass | undefined {
+  switch (word.pos.en.trim().toLowerCase()) {
+    case "noun":
+      return "noun";
+    case "verb":
+      return "verb";
+    case "adjective":
+      return "adjective";
+    case "adverb":
+      return "adverb";
+    case "pronoun":
+    case "preposition":
+    case "expression":
+      return "other";
+    default:
+      return undefined;
+  }
+}
+
+function wordPosClass(word: Word): WordPosClass | undefined {
+  return word.posClass ?? dictionaryWordPosClass(word);
+}
+
+function findDictionaryWord(
+  lang: LangCode,
+  lemma: string,
+  posClass: WordPosClass | undefined,
+): Word | undefined {
+  if (!posClass) return undefined;
+  return Object.values(WORDS[lang]).find((word) => {
+    const entry = word as Word & { s?: string };
+    return normalizeLemma(entry.lemma ?? entry.s ?? entry.id) === normalizeLemma(lemma) &&
+      dictionaryWordPosClass(word) === posClass;
+  });
+}
+
+export function dictionaryMatch(lang: LangCode, word: Word): Word | undefined {
+  return findDictionaryWord(lang, word.lemma, wordPosClass(word));
+}
+
 export function resolveTokenWord(
   token: Token,
   lang: LangCode,
@@ -391,17 +430,29 @@ export function resolveTokenWord(
 ): Word | undefined {
   if (!token.w) return undefined;
   const dictionary = WORDS[lang];
-  const direct = dictionary[token.w];
-  if (direct) return direct;
   const lemma = token.w.startsWith(`${lang}:`)
     ? token.w.slice(lang.length + 1)
     : token.w;
-  const staticMatch = Object.values(dictionary).find((word) =>
-    normalizeDictionaryLemma(word) === normalizeLemma(lemma)
-  );
-  if (staticMatch) return staticMatch;
   const generated = generatedWords[token.w];
-  if (generated) return generated;
+  if (generated) {
+    const posClass = token.posClass ?? wordPosClass(generated);
+    const staticMatch = findDictionaryWord(lang, generated.lemma ?? lemma, posClass);
+    if (staticMatch) return { ...staticMatch, posClass };
+    return generated;
+  }
+  if (token.posClass) {
+    const staticMatch = findDictionaryWord(lang, lemma, token.posClass);
+    if (staticMatch) return { ...staticMatch, posClass: token.posClass };
+  } else {
+    const direct = dictionary[token.w];
+    if (direct) return direct;
+    if (!token.w.startsWith(`${lang}:`)) {
+      const staticMatch = Object.values(dictionary).find((word) =>
+        normalizeDictionaryLemma(word) === normalizeLemma(lemma)
+      );
+      if (staticMatch) return staticMatch;
+    }
+  }
   const custom = customWords.find((word) =>
     word.lang === lang &&
     (normalizeLemma(word.lemma ?? word.s) === normalizeLemma(lemma) ||
