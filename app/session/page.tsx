@@ -17,7 +17,7 @@ import { AidedInput } from "@/components/AidedInput";
 import { Mascot } from "@/components/Mascot";
 import { Tip } from "@/components/Tip";
 import { todayKey, useApp, type SessionStep } from "@/lib/store";
-import { LANG_META, pickText } from "@/lib/content";
+import { LANG_META, pickText, WORDS } from "@/lib/content";
 import { THEMES } from "@/lib/content/themes";
 import { useL } from "@/lib/l10n";
 import { speak, stopSpeaking } from "@/lib/speech";
@@ -25,11 +25,12 @@ import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { buildKnownLemmas, generateText, resolveText, resolveTokenWord } from "@/lib/generate";
+import { buildKnownLemmas, fetchGeneratedText, generatedWordToCustomWord, generateText, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
 import type { Word } from "@/lib/types";
 
 const STEPS: SessionStep[] = ["reading", "grammar", "words", "output", "done"];
+const activeGenerationRequests = new Map<string, AbortController>();
 
 export default function Session() {
   const t = useTranslations("session");
@@ -422,6 +423,23 @@ function WordsStep({ onNext }: { onNext: () => void }) {
   const [choice, setChoice] = useState<Record<string, "add" | "known" | "remove">>({});
   const [moreChoice, setMoreChoice] = useState<Record<string, boolean>>({});
   const count = newWords.filter((x) => (choice[x.w.id] ?? "add") === "add").length + moreWords.filter(({ w }) => moreChoice[w.id]).length;
+  const setStatus = (word: Word, sentenceIdx: number, status: "learning" | "mastered") => {
+    const staticWord = Object.values(WORDS[lang]).find((candidate) =>
+      candidate.id === word.id ||
+      candidate.lemma.normalize("NFC").toLowerCase() === word.lemma.normalize("NFC").toLowerCase()
+    );
+    app.setWordStatus(lang, staticWord?.id ?? word.id, status);
+    const generated = generatedWords[word.id];
+    if (!generated || staticWord) return;
+    const customWord = generatedWordToCustomWord(
+      generated,
+      lang,
+      app.uiLang,
+      sentenceText(text.sentences[sentenceIdx], lang),
+      customWords,
+    );
+    if (customWord) app.upsertGeneratedWord(customWord);
+  };
 
   return (
     <div className="flex-1 px-5 pb-8">
@@ -470,12 +488,12 @@ function WordsStep({ onNext }: { onNext: () => void }) {
         tone="vocab"
         className="mt-6"
         onClick={() => {
-          newWords.forEach(({ w }) => {
+          newWords.forEach(({ w, si }) => {
             const c = choice[w.id] ?? "add";
-            if (c === "add") app.setWordStatus(lang, w.id, "learning");
-            if (c === "known") app.setWordStatus(lang, w.id, "mastered");
+            if (c === "add") setStatus(w, si, "learning");
+            if (c === "known") setStatus(w, si, "mastered");
           });
-          moreWords.forEach(({ w }) => { if (moreChoice[w.id]) app.setWordStatus(lang, w.id, "learning"); });
+          moreWords.forEach(({ w, si }) => { if (moreChoice[w.id]) setStatus(w, si, "learning"); });
           app.setSession({ newCount: newWords.length });
           onNext();
         }}

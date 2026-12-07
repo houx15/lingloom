@@ -5,6 +5,7 @@ import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types"
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
 import type { Card } from "./core/fsrs";
+import type { L10n } from "./types";
 
 export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme: number; accent?: "latam" | "spain" };
 
@@ -31,7 +32,17 @@ export type ActiveSession = {
 export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
 
 export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
-export type CustomWord = { id: string; lang: LangCode; s: string; gloss?: string; addedAt: number };
+export type CustomWord = {
+  id: string;
+  lang: LangCode;
+  s: string;
+  lemma?: string;
+  reading?: string;
+  gloss?: string;
+  pos?: L10n;
+  sourceSentence?: string;
+  addedAt: number;
+};
 
 export type DoneByDate = { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number; minutesByLang?: Partial<Record<LangCode, number>> };
 
@@ -72,6 +83,7 @@ export type AppState = {
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
   addCustomWord: (word: Omit<CustomWord, "id" | "addedAt">) => void;
+  upsertGeneratedWord: (word: Omit<CustomWord, "addedAt">) => void;
   addGeneratedText: (text: GeneratedText) => void;
   updateCustomWord: (id: string, gloss: string) => void;
   removeCustomWord: (id: string) => void;
@@ -160,6 +172,9 @@ export const useApp = create<AppState>()(
           { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
         ],
       })),
+      upsertGeneratedWord: (word) => set((s) => s.customWords.some((item) => item.id === word.id)
+        ? {}
+        : { customWords: [...s.customWords, { ...word, addedAt: Date.now() }] }),
       addGeneratedText: (text) => set((s) => ({
         generatedTexts: appendGeneratedText(s.generatedTexts, text),
       })),

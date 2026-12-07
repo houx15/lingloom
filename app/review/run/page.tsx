@@ -32,7 +32,7 @@ export default function ReviewRun() {
   const app = useApp();
   const { code, langName } = useActive();
   const stats = useStats(code);
-  const [deck] = useState(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards)), new Date(), app.cards));
+  const [deck] = useState(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards)), new Date(), app.cards, app.customWords));
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [typed, setTyped] = useState("");

@@ -154,6 +154,34 @@ export function buildKnownLemmas(
   return [...lemmas].slice(0, 800);
 }
 
+export function generatedWordToCustomWord(
+  word: Word,
+  lang: LangCode,
+  uiLang: UiLang,
+  sourceSentence: string,
+  customWords: CustomWord[],
+): Omit<CustomWord, "addedAt"> | undefined {
+  const lemma = normalizeLemma(word.lemma);
+  const staticWord = Object.values(WORDS[lang]).some((candidate) =>
+    candidate.id === word.id || normalizeLemma(candidate.lemma) === lemma
+  );
+  if (staticWord || customWords.some((candidate) =>
+    candidate.lang === lang &&
+    (candidate.id === word.id ||
+      normalizeLemma(candidate.lemma ?? candidate.s) === lemma)
+  )) return undefined;
+  return {
+    id: word.id,
+    lang,
+    s: word.lemma,
+    lemma: word.lemma,
+    ...(word.reading ? { reading: word.reading } : {}),
+    gloss: word.gloss[uiLang],
+    pos: word.pos,
+    sourceSentence,
+  };
+}
+
 export function buildGeneratedFocus(
   lang: LangCode,
   themeNo: number,

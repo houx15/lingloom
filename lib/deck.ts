@@ -1,13 +1,25 @@
 import { createEmptyCard, type Card } from "./core/fsrs";
 import { TEXTS, WORDS } from "./content";
 import type { LangCode, Sentence, Word, WordStatus } from "./types";
-import type { StoredCard } from "./store";
+import type { CustomWord, StoredCard } from "./store";
 
 export type CardType = "R1" | "R2" | "R3" | "K" | "G" | "E";
 export type DeckCard = { id: string; type: CardType; word: Word; lapses: number; source?: { s: Sentence; textId: string }; card: Card; error?: { wrong: string; right: string; accept?: string[] } };
 
-export function sourceSentence(lang: LangCode, wordId: string) {
+export function sourceSentence(lang: LangCode, wordId: string, customWords: CustomWord[] = []) {
   for (const t of TEXTS[lang]) for (const s of t.sentences) if (s.tokens.some((tk) => tk.w === wordId)) return { s, textId: t.id };
+  const lemma = wordId.startsWith(`${lang}:`) ? wordId.slice(lang.length + 1) : wordId;
+  const custom = customWords.find((word) =>
+    word.lang === lang &&
+    (word.id === wordId ||
+      (word.lemma ?? word.s).normalize("NFC").toLowerCase() === lemma.normalize("NFC").toLowerCase())
+  );
+  if (custom?.sourceSentence) {
+    return {
+      s: { tokens: [{ s: custom.sourceSentence }], tr: { zh: "", en: "" } },
+      textId: `custom:${custom.id}`,
+    };
+  }
   return undefined;
 }
 
@@ -23,8 +35,24 @@ function reviveCard(card: Card): Card {
   };
 }
 
-export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = []): DeckCard[] {
-  const words = Object.values(WORDS[lang]).filter((w) => (statuses[`${lang}:${w.id}`] ?? w.status) !== "new");
+export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = [], customWords: CustomWord[] = []): DeckCard[] {
+  const dictionaryWords = Object.values(WORDS[lang]);
+  const staticLemmas = new Set(dictionaryWords.map((word) => word.lemma.normalize("NFC").toLowerCase()));
+  const custom = customWords
+    .filter((word) => word.lang === lang && word.gloss?.trim())
+    .filter((word) => !staticLemmas.has((word.lemma ?? word.s).normalize("NFC").toLowerCase()))
+    .map((word) => ({
+      id: word.id,
+      lemma: word.lemma ?? word.s,
+      ...(word.reading ? { reading: word.reading } : {}),
+      pos: word.pos ?? { zh: "自定义", en: "Custom" },
+      gloss: { zh: word.gloss!, en: word.gloss! },
+      status: statuses[`${lang}:${word.id}`] ?? "learning" as WordStatus,
+    }));
+  const words = [
+    ...dictionaryWords,
+    ...custom,
+  ].filter((word) => (statuses[`${lang}:${word.id}`] ?? word.status) !== "new");
   const out: DeckCard[] = [];
   const mk = (type: CardType, w: Word, lapses = 0): DeckCard => {
     const stored = storedCards.find((item) => item.lang === lang
@@ -36,7 +64,7 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
       type: cardType,
       word: w,
       lapses: stored?.lapses ?? lapses,
-      source: sourceSentence(lang, w.id),
+      source: sourceSentence(lang, w.id, customWords),
       card: stored ? reviveCard(stored.card) : createEmptyCard(now),
     };
   };
