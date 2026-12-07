@@ -69,3 +69,19 @@ class Analyzer:
                 self.analyze_sentence(lang, sentence) for sentence in sentences
             ],
         }
+
+    def catalog(self, lang: str) -> dict[str, Any]:
+        return {
+            "version": VERSION,
+            "points": [
+                {
+                    "id": point["id"],
+                    "theme": point["theme"],
+                    "name": point["name"],
+                    "pattern": point["pattern"],
+                    "gate": point.get("gate", True),
+                    "approx": point.get("approx", False),
+                }
+                for point in self._points[lang]
+            ],
+        }
