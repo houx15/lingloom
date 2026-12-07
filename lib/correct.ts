@@ -37,7 +37,8 @@ export function mockCorrect(lang: LangCode, input: string, focus: GrammarFocus, 
       };
     }
   }
-  if (requireTarget && !focus.outputMarker.some((m) => s.toLowerCase().includes(m.toLowerCase()))) {
+  if (requireTarget && focus.outputMarker.length > 0 &&
+    !focus.outputMarker.some((m) => s.toLowerCase().includes(m.toLowerCase()))) {
     return {
       is_correct: false,
       corrected: focus.outputSample,

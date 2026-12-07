@@ -8,6 +8,8 @@ import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
 import { placementStart } from "@/lib/content/placement";
 import { buildDeck } from "@/lib/deck";
+import { mockCorrect } from "@/lib/correct";
+import { buildGeneratedFocus } from "@/lib/generate";
 import { WORDS } from "@/lib/content";
 import type { StoredCard } from "@/lib/store";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
@@ -71,6 +73,45 @@ describe("review error cards", () => {
       wrong: "喫茶店で行きます。",
       right: "喫茶店へ行きます。",
       accept: ["喫茶店に行きます。"],
+    });
+  });
+
+  it("includes generated custom words and their source sentence", () => {
+    const custom = {
+      id: "ja:手帳",
+      lang: "ja" as const,
+      s: "手帳",
+      lemma: "手帳",
+      reading: "てちょう",
+      gloss: "planner",
+      pos: { zh: "名词", en: "noun" },
+      sourceSentence: "手帳を買いました。",
+      addedAt: 1,
+    };
+    const deck = buildDeck(
+      "ja",
+      { "ja:ja:手帳": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [custom],
+    );
+    const card = deck.find((item) => item.word.id === custom.id && item.type !== "E");
+    expect(card?.word).toMatchObject({
+      lemma: "手帳",
+      reading: "てちょう",
+      gloss: { zh: "planner", en: "planner" },
+    });
+    expect(card?.source?.s.tokens[0].s).toBe("手帳を買いました。");
+  });
+
+  it("does not require a target marker when the focus has none", () => {
+    const focus = { ...buildGeneratedFocus("ja", 2, [], []), outputMarker: [] };
+    expect(mockCorrect("ja", "今日はいい天気です。", focus)).toMatchObject({
+      is_correct: true,
+      corrected: "今日はいい天気です。",
+      errors: [],
     });
   });
 });
