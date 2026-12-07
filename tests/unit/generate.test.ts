@@ -469,6 +469,24 @@ describe("generation helpers", () => {
     expect(generatedWordToCustomWord(generatedAdverb, "es", "en", "Vive cerca.", [])).toBeUndefined();
   });
 
+  it("aligns mañana as an adverb to its dictionary entry covering tomorrow", () => {
+    const generated = {
+      id: "mañana",
+      lemma: "mañana",
+      posClass: "adverb" as const,
+      pos: { zh: "副词", en: "adverb" },
+      gloss: { zh: "", en: "" },
+      status: "new" as const,
+    };
+    const aligned = resolveTokenWord(
+      { s: "mañana", w: "es:mañana", posClass: "adverb" },
+      "es",
+      { "es:mañana": generated },
+    );
+    expect(aligned?.id).toBe("manana");
+    expect(aligned?.gloss.en).toContain("tomorrow");
+  });
+
   it("uses a generated storm-text gloss for a dictionary-aligned French word", () => {
     const stormText: GeneratedText = {
       ...generatedText("storm"),

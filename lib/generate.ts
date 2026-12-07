@@ -1,4 +1,5 @@
 import { findText, TEXTS, WORDS } from "./content";
+import { dictionaryPosMatches, posLabelClasses } from "./content/pos";
 import { THEMES } from "./content/themes";
 import { supabase } from "./supabase";
 import { useApp, type CustomWord, type LibraryEntry } from "./store";
@@ -382,27 +383,10 @@ function normalizeDictionaryLemma(word: Word) {
   return normalizeLemma(entry.lemma ?? entry.s ?? entry.id);
 }
 
-function dictionaryWordPosClass(word: Word): WordPosClass | undefined {
-  switch (word.pos.en.trim().toLowerCase()) {
-    case "noun":
-      return "noun";
-    case "verb":
-      return "verb";
-    case "adjective":
-      return "adjective";
-    case "adverb":
-      return "adverb";
-    case "pronoun":
-    case "preposition":
-    case "expression":
-      return "other";
-    default:
-      return undefined;
-  }
-}
-
 function wordPosClass(word: Word): WordPosClass | undefined {
-  return word.posClass ?? dictionaryWordPosClass(word);
+  if (word.posClass) return word.posClass;
+  const mapped = posLabelClasses(word.pos);
+  return mapped.fullyMapped && mapped.classes.length === 1 ? mapped.classes[0] : undefined;
 }
 
 function findDictionaryWord(
@@ -410,11 +394,10 @@ function findDictionaryWord(
   lemma: string,
   posClass: WordPosClass | undefined,
 ): Word | undefined {
-  if (!posClass) return undefined;
   return Object.values(WORDS[lang]).find((word) => {
     const entry = word as Word & { s?: string };
     return normalizeLemma(entry.lemma ?? entry.s ?? entry.id) === normalizeLemma(lemma) &&
-      dictionaryWordPosClass(word) === posClass;
+      dictionaryPosMatches(word.pos, posClass);
   });
 }
 
