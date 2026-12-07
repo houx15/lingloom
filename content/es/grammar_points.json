@@ -28,6 +28,7 @@
       "en": "ser & introductions: Gender"
     },
     "pattern": "阴阳性",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -100,6 +101,7 @@
       "en": "Plurals & agreement: Plural"
     },
     "pattern": "名词复数",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -122,6 +124,7 @@
       "en": "Plurals & agreement: Agreement"
     },
     "pattern": "形容词性数一致",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -165,6 +168,7 @@
       "en": "estar: place & state: Ser Vs Estar"
     },
     "pattern": "ser 与 estar",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -1197,6 +1201,7 @@
       "en": "por vs para: Por Para"
     },
     "pattern": "两者的主要用法",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [

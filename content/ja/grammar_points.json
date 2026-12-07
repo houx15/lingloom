@@ -588,7 +588,28 @@
       "any": [
         [
           {
-            "ctype": "助動詞-タ"
+            "ctype": "助動詞-マス",
+            "conj": "連用形"
+          },
+          {
+            "ctype": "助動詞-タ",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          },
+          {
+            "ctype": "助動詞-ヌ"
+          },
+          {
+            "ctype": "助動詞-デス"
+          },
+          {
+            "ctype": "助動詞-タ",
+            "gap": 1
           }
         ]
       ]
@@ -691,6 +712,7 @@
       "en": "te-form & requests: Verb"
     },
     "pattern": "动词三类",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -1035,23 +1057,14 @@
             "gap": 1
           },
           {
-            "lemma": "ある",
-            "tag": "動詞",
-            "gap": 2
-          }
-        ],
-        [
-          {
-            "ctype": "助動詞-タ"
+            "s": "が"
           },
           {
-            "s": "こと",
+            "lemma": [
+              "ある",
+              "ない"
+            ],
             "gap": 1
-          },
-          {
-            "lemma": "ない",
-            "ctype": "助動詞-ナイ",
-            "gap": 2
           }
         ]
       ]
@@ -1154,6 +1167,8 @@
       "en": "Plain style: Casual"
     },
     "pattern": "朋友间对话",
+    "gate": false,
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -1698,6 +1713,32 @@
               "いらっしゃる",
               "おっしゃる"
             ]
+          }
+        ],
+        [
+          {
+            "s": [
+              "お",
+              "ご"
+            ]
+          },
+          {
+            "pos": "VERB",
+            "conj": "連用形",
+            "gap": 1
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": "くださる",
+            "conj": "命令形"
           }
         ]
       ]

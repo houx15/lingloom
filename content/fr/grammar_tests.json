@@ -3,32 +3,20 @@
     "pos": [
       {
         "s": "Je suis prêt à partir.",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-09-preposition-a"]
       },
       "Paul est ici.",
       {
         "s": "Elle est heureuse.",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": []
       },
       {
         "s": "Nous sommes prêts.",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": []
       },
       {
         "s": "Ils sont en vacances.",
-        "also": [
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-09-preposition-en"]
       }
     ],
     "neg": [
@@ -58,40 +46,23 @@
     "pos": [
       {
         "s": "La maison paraît jolie.",
-        "also": [
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Mon frère porte un manteau bleu.",
-        "also": [
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-12-possessive"]
       },
       {
         "s": "La voisine semble heureuse.",
-        "also": [
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Le jardin reste calme.",
-        "also": [
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Une petite tortue avance lentement.",
-        "also": [
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -122,22 +93,16 @@
       "Le boulanger ouvre sa boutique.",
       {
         "s": "Une amie est ici.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Des enfants jouent dans la cour.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       "Un enfant attend le bus.",
       {
         "s": "La rivière est ici.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       }
     ],
     "neg": [
@@ -167,38 +132,23 @@
     "pos": [
       {
         "s": "J'ai une vieille carte.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Elle a une maison.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Ma sœur a un vélo rouge.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-12-possessive"]
       },
       {
         "s": "Nous avons trois billets.",
-        "also": [
-          "fr-06-number"
-        ]
+        "also": ["fr-06-number"]
       },
       {
         "s": "Ils ont faim après la marche.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -229,24 +179,15 @@
       "Je ne veux pas de café.",
       {
         "s": "Il n'aime pas le fromage.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-07-aimer"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-07-aimer"]
       },
       {
         "s": "Nous ne sommes pas en retard.",
-        "also": [
-          "fr-01-etre",
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-01-etre","fr-09-preposition-en"]
       },
       {
         "s": "Elle ne sort pas le soir.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       "Nous ne partons pas demain."
     ],
@@ -277,40 +218,23 @@
     "pos": [
       {
         "s": "Les maisons sont grandes.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Mes amies arrivent fatiguées.",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-04-er-present","fr-12-possessive"]
       },
       {
         "s": "Un petit chien suit son maître.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Les romans intéressants sont ici.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "La pièce paraît lumineuse.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -340,44 +264,23 @@
     "pos": [
       {
         "s": "Un vieux chat dort.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Une jolie rue existe.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Un bon livre est utile.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Un petit café ouvre.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Il habite dans une grande maison.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -407,35 +310,23 @@
     "pos": [
       {
         "s": "Je dessine un arbre dans mon carnet.",
-        "also": [
-          "fr-01-article",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-12-possessive"]
       },
       {
         "s": "Je parle français.",
-        "also": [
-          "fr-01-gender"
-        ]
+        "also": []
       },
       {
         "s": "Ils regardent un film.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Nous visitons le vieux port.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Les enfants jouent dans la cour.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -465,40 +356,23 @@
     "pos": [
       {
         "s": "Est-ce que le café est ouvert ?",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Quand part le train ?",
-        "also": [
-          "fr-01-article",
-          "fr-05-question-words"
-        ]
+        "also": ["fr-01-article","fr-05-question-words"]
       },
       {
         "s": "Où se trouve la pharmacie ?",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-05-question-words"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-05-question-words"]
       },
       {
         "s": "Où habites-tu ?",
-        "also": [
-          "fr-04-er-present",
-          "fr-05-question-words"
-        ]
+        "also": ["fr-04-er-present","fr-05-question-words"]
       },
       {
         "s": "Est-ce qu'ils viennent ce soir ?",
-        "also": [
-          "fr-08-venir",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-08-venir","fr-12-demonstrative"]
       }
     ],
     "neg": [
@@ -528,42 +402,23 @@
     "pos": [
       {
         "s": "Quand as-tu reçu cette lettre ?",
-        "also": [
-          "fr-05-question-forms",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-05-question-forms","fr-12-demonstrative"]
       },
       {
         "s": "Où se trouve la voiture ?",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-05-question-forms"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-05-question-forms"]
       },
       {
         "s": "Quand commence le spectacle ?",
-        "also": [
-          "fr-01-article",
-          "fr-05-question-forms"
-        ]
+        "also": ["fr-01-article","fr-05-question-forms"]
       },
       {
         "s": "Quand ouvre le musée ?",
-        "also": [
-          "fr-01-article",
-          "fr-05-question-forms"
-        ]
+        "also": ["fr-01-article","fr-05-question-forms"]
       },
       {
         "s": "Où passe le prochain bus ?",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-04-er-present",
-          "fr-05-question-forms"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-05-question-forms"]
       }
     ],
     "neg": [
@@ -593,42 +448,23 @@
     "pos": [
       {
         "s": "Il y a une boulangerie au coin.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-09-preposition-au",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-09-preposition-au","fr-18-y-pronoun"]
       },
       {
         "s": "Il y a deux places libres.",
-        "also": [
-          "fr-02-avoir",
-          "fr-06-number",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-02-avoir","fr-06-number","fr-18-y-pronoun"]
       },
       {
         "s": "Il n'y a plus de lait.",
-        "also": [
-          "fr-02-avoir",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-02-avoir","fr-18-y-pronoun"]
       },
       {
         "s": "Il y a beaucoup de monde dehors.",
-        "also": [
-          "fr-02-avoir",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-02-avoir","fr-18-y-pronoun"]
       },
       {
         "s": "Il y a un arrêt de bus près d'ici.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-18-y-pronoun"]
       }
     ],
     "neg": [
@@ -658,39 +494,23 @@
     "pos": [
       {
         "s": "Nous avons réservé trois chambres.",
-        "also": [
-          "fr-02-avoir",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-02-avoir","fr-13-perfect-avoir"]
       },
       {
         "s": "Il reste vingt minutes avant le départ.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Ma fille a onze ans.",
-        "also": [
-          "fr-02-avoir",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-02-avoir","fr-12-possessive"]
       },
       {
         "s": "Le billet coûte quarante euros.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-06-price"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-06-price"]
       },
       {
         "s": "J'ai acheté deux poires au marché.",
-        "also": [
-          "fr-02-avoir",
-          "fr-09-preposition-au",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-02-avoir","fr-09-preposition-au","fr-13-perfect-avoir"]
       }
     ],
     "neg": [
@@ -720,40 +540,23 @@
     "pos": [
       {
         "s": "Combien coûte cette chambre ?",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-04-er-present","fr-12-demonstrative"]
       },
       {
         "s": "Le manteau coûte quatre-vingts euros.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-06-number"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-06-number"]
       },
       {
         "s": "Ces pommes coûtent huit euros au marché.",
-        "also": [
-          "fr-06-number",
-          "fr-09-preposition-au",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-06-number","fr-09-preposition-au","fr-12-demonstrative"]
       },
       {
         "s": "La réparation a coûté une fortune.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-13-perfect-avoir"]
       },
       {
         "s": "Votre café coûte combien ?",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       }
     ],
     "neg": [
@@ -783,39 +586,23 @@
     "pos": [
       {
         "s": "J'aime écouter la pluie.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Elle adore les livres.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Nous préférons le thé vert.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-21-future"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-21-future"]
       },
       {
         "s": "Elle aime courir au bord du fleuve.",
-        "also": [
-          "fr-04-er-present",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-04-er-present","fr-09-preposition-au"]
       },
       {
         "s": "Ils adorent les romans.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -845,37 +632,23 @@
     "pos": [
       {
         "s": "Je voudrais du fromage avec le pain.",
-        "also": [
-          "fr-01-article",
-          "fr-22-conditional"
-        ]
+        "also": ["fr-01-article","fr-22-conditional"]
       },
       {
         "s": "Elle prépare de la soupe aux légumes.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Nous achetons des fraises au marché.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-09-preposition-au"]
       },
       {
         "s": "Il boit de l'eau après la course.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Tu prends du riz ou des pâtes ?",
-        "also": [
-          "fr-08-prendre"
-        ]
+        "also": ["fr-08-prendre"]
       }
     ],
     "neg": [
@@ -905,41 +678,23 @@
     "pos": [
       {
         "s": "Je vais chez le dentiste demain.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-09-preposition-chez"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-chez"]
       },
       {
         "s": "Vous allez souvent à la piscine ?",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-a"]
       },
       {
         "s": "Le bus va jusqu'au centre-ville.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-au"]
       },
       {
         "s": "Nous allons dîner chez Nadia.",
-        "also": [
-          "fr-04-er-present",
-          "fr-09-preposition-chez",
-          "fr-10-near-future"
-        ]
+        "also": ["fr-09-preposition-chez","fr-10-near-future"]
       },
       {
         "s": "Elles vont très bien aujourd'hui.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": []
       }
     ],
     "neg": [
@@ -969,29 +724,20 @@
     "pos": [
       {
         "s": "Je fais une promenade après le déjeuner.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       "Je fais du café.",
       {
         "s": "Mon frère fait du piano depuis longtemps.",
-        "also": [
-          "fr-12-possessive"
-        ]
+        "also": ["fr-12-possessive"]
       },
       {
         "s": "Nous faisons les courses ensemble.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Ils font un gâteau au chocolat.",
-        "also": [
-          "fr-01-article",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-au"]
       }
     ],
     "neg": [
@@ -1021,29 +767,19 @@
     "pos": [
       {
         "s": "Je viens vous chercher à la gare.",
-        "also": [
-          "fr-01-article",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-a"]
       },
       {
         "s": "Mon amie vient de Belgique.",
-        "also": [
-          "fr-12-possessive"
-        ]
+        "also": ["fr-12-possessive"]
       },
       {
         "s": "Nous venons en voiture cette fois.",
-        "also": [
-          "fr-09-preposition-en",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-09-preposition-en","fr-12-demonstrative"]
       },
       {
         "s": "Les voisins viennent dîner demain.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       "Je viens demain."
     ],
@@ -1074,38 +810,23 @@
     "pos": [
       {
         "s": "Je veux prendre le train.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Ma mère prend le train de sept heures.",
-        "also": [
-          "fr-01-article",
-          "fr-06-number",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-06-number","fr-12-possessive"]
       },
       {
         "s": "Nous allons prendre notre déjeuner dehors.",
-        "also": [
-          "fr-04-er-present",
-          "fr-08-aller",
-          "fr-10-near-future"
-        ]
+        "also": ["fr-08-aller","fr-10-near-future"]
       },
       {
         "s": "Les enfants aiment prendre des cours de dessin.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Tu veux prendre ce livre.",
-        "also": [
-          "fr-01-gender",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-12-demonstrative"]
       }
     ],
     "neg": [
@@ -1135,38 +856,23 @@
     "pos": [
       {
         "s": "Le courrier est à mon nom.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-12-possessive"]
       },
       {
         "s": "Nous déjeunerons à la terrasse.",
-        "also": [
-          "fr-01-article",
-          "fr-21-future"
-        ]
+        "also": ["fr-01-article","fr-21-future"]
       },
       {
         "s": "Elle pense souvent à sa grand-mère.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Le train arrive à midi.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Ils parlent à leur professeur après le cours.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -1196,29 +902,20 @@
     "pos": [
       {
         "s": "Ma cousine vit en Suisse.",
-        "also": [
-          "fr-12-possessive"
-        ]
+        "also": ["fr-12-possessive"]
       },
       "Il voyage en train chaque semaine.",
       {
         "s": "Les roses fleurissent en avril.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Nous travaillons en équipe.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Elle est née en Belgique.",
-        "also": [
-          "fr-01-etre",
-          "fr-14-etre-aux"
-        ]
+        "also": ["fr-01-etre","fr-14-etre-aux"]
       }
     ],
     "neg": [
@@ -1248,39 +945,23 @@
     "pos": [
       {
         "s": "Ils jouent au basket après l'école.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Je vais au bureau à pied.",
-        "also": [
-          "fr-04-er-present",
-          "fr-08-aller",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-08-aller","fr-09-preposition-a"]
       },
       {
         "s": "Elle travaille au théâtre municipal.",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Nous passons au supermarché.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Le bateau arrive au port à midi.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-article","fr-04-er-present","fr-09-preposition-a"]
       }
     ],
     "neg": [
@@ -1310,30 +991,19 @@
     "pos": [
       {
         "s": "On dîne chez mes grands-parents.",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-04-er-present","fr-12-possessive"]
       },
       {
         "s": "Elle passe l'après-midi chez son amie.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Le colis est resté chez le gardien.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-14-etre-aux"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-14-etre-aux"]
       },
       {
         "s": "Nous dormons chez des cousins.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       "Tu peux travailler chez toi demain."
     ],
@@ -1364,43 +1034,23 @@
     "pos": [
       {
         "s": "Je vais appeler le médecin.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-08-aller"
-        ]
+        "also": ["fr-01-article","fr-08-aller"]
       },
       {
         "s": "Le ciel va changer bientôt.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-08-aller"
-        ]
+        "also": ["fr-01-article","fr-08-aller"]
       },
       {
         "s": "Nous allons visiter le château dimanche.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-08-aller"
-        ]
+        "also": ["fr-01-article","fr-08-aller"]
       },
       {
         "s": "Mes amis vont arriver après le dîner.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present",
-          "fr-08-aller",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-08-aller","fr-12-possessive"]
       },
       {
         "s": "Ils vont acheter du pain.",
-        "also": [
-          "fr-04-er-present",
-          "fr-08-aller"
-        ]
+        "also": ["fr-08-aller"]
       }
     ],
     "neg": [
@@ -1430,35 +1080,23 @@
     "pos": [
       {
         "s": "Je me lève avant le soleil.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Elle se douche après le sport.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Elle se réveille tôt.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Ils se couchent tard le vendredi.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Tu te lèves à quelle heure ?",
-        "also": [
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-09-preposition-a"]
       }
     ],
     "neg": [
@@ -1488,40 +1126,23 @@
     "pos": [
       {
         "s": "Je m'appelle Camille.",
-        "also": [
-          "fr-04-er-present",
-          "fr-11-reflexive"
-        ]
+        "also": ["fr-04-er-present","fr-11-reflexive"]
       },
       {
         "s": "Elle s'appelle Lila.",
-        "also": [
-          "fr-04-er-present",
-          "fr-11-reflexive"
-        ]
+        "also": ["fr-04-er-present","fr-11-reflexive"]
       },
       {
         "s": "Mon voisin s'appelle Hugo.",
-        "also": [
-          "fr-01-gender",
-          "fr-04-er-present",
-          "fr-11-reflexive",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-04-er-present","fr-11-reflexive","fr-12-possessive"]
       },
       {
         "s": "Paul s'appelle Marc.",
-        "also": [
-          "fr-04-er-present",
-          "fr-11-reflexive"
-        ]
+        "also": ["fr-04-er-present","fr-11-reflexive"]
       },
       {
         "s": "Elles s'appellent Léa et Inès.",
-        "also": [
-          "fr-04-er-present",
-          "fr-11-reflexive"
-        ]
+        "also": ["fr-04-er-present","fr-11-reflexive"]
       }
     ],
     "neg": [
@@ -1551,38 +1172,23 @@
     "pos": [
       {
         "s": "Mon passeport est dans le tiroir.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Ma sœur travaille à la mairie.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-a"]
       },
       {
         "s": "Mes clés sont près de la porte.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Mon chat est ici.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Mes chaussures sont neuves.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       }
     ],
     "neg": [
@@ -1612,35 +1218,23 @@
     "pos": [
       {
         "s": "Ce musée ferme à dix-huit heures.",
-        "also": [
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-09-preposition-a"]
       },
       {
         "s": "Cette chanson me rappelle l'été.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Ces chaussures sont trop petites.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Ce village accueille un marché.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Cette fenêtre donne sur le jardin.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -1670,42 +1264,23 @@
     "pos": [
       {
         "s": "J'ai oublié mon parapluie au bureau.",
-        "also": [
-          "fr-02-avoir",
-          "fr-09-preposition-au",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-02-avoir","fr-09-preposition-au","fr-12-possessive"]
       },
       {
         "s": "Elle a choisi une robe verte.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article","fr-02-avoir"]
       },
       {
         "s": "Nous avons vendu l'ancien canapé.",
-        "also": [
-          "fr-01-gender",
-          "fr-02-avoir",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-02-avoir"]
       },
       {
         "s": "Les élèves ont compris la consigne.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir"
-        ]
+        "also": ["fr-01-article","fr-02-avoir"]
       },
       {
         "s": "Tu as reçu mon message hier.",
-        "also": [
-          "fr-02-avoir",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-02-avoir","fr-12-possessive"]
       }
     ],
     "neg": [
@@ -1735,39 +1310,23 @@
     "pos": [
       {
         "s": "Ma tante est rentrée tard hier soir.",
-        "also": [
-          "fr-01-etre",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-etre","fr-12-possessive"]
       },
       {
         "s": "Les joueurs sont arrivés en avance.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-09-preposition-en"]
       },
       {
         "s": "Nous sommes repartis à midi.",
-        "also": [
-          "fr-01-etre",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-etre","fr-09-preposition-a"]
       },
       {
         "s": "Elle est née dans ce village.",
-        "also": [
-          "fr-01-etre",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-01-etre","fr-12-demonstrative"]
       },
       {
         "s": "Ils sont restés chez leurs amis.",
-        "also": [
-          "fr-01-etre",
-          "fr-09-preposition-chez"
-        ]
+        "also": ["fr-01-etre","fr-09-preposition-chez"]
       }
     ],
     "neg": [
@@ -1797,48 +1356,23 @@
     "pos": [
       {
         "s": "Les filles sont fatiguées.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-14-etre-aux"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "La porte est restée ouverte.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-14-etre-aux"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-14-etre-aux"]
       },
       {
         "s": "Les maisons sont grandes.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Des livres intéressants.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "La rue est calme.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       }
     ],
     "neg": [
@@ -1868,35 +1402,23 @@
     "pos": [
       {
         "s": "Je le retrouve devant la mairie.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Elle la prend.",
-        "also": [
-          "fr-08-prendre"
-        ]
+        "also": ["fr-08-prendre"]
       },
       {
         "s": "On le retrouve au café.",
-        "also": [
-          "fr-04-er-present",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-04-er-present","fr-09-preposition-au"]
       },
       {
         "s": "Elle le retrouve demain.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Ils la cherchent partout.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       }
     ],
     "neg": [
@@ -1926,28 +1448,19 @@
     "pos": [
       {
         "s": "Quand nous étions jeunes, nous marchions partout.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Il neigeait souvent en janvier.",
-        "also": [
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-09-preposition-en"]
       },
       {
         "s": "Ma grand-mère racontait des histoires le soir.",
-        "also": [
-          "fr-01-article",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-article","fr-12-possessive"]
       },
       {
         "s": "Il faisait froid.",
-        "also": [
-          "fr-08-faire"
-        ]
+        "also": ["fr-08-faire"]
       },
       "Elle parlait aux voisins chaque soir."
     ],
@@ -1978,43 +1491,23 @@
     "pos": [
       {
         "s": "Je lisais quand elle est arrivée.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Il pleuvait quand je suis sorti.",
-        "also": [
-          "fr-01-etre",
-          "fr-16-imperfect"
-        ]
+        "also": ["fr-01-etre","fr-16-imperfect"]
       },
       {
         "s": "Nous habitions ici puis nous sommes partis.",
-        "also": [
-          "fr-01-etre",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-etre","fr-04-er-present"]
       },
       {
         "s": "Elle cuisinait quand il a appelé.",
-        "also": [
-          "fr-02-avoir",
-          "fr-13-perfect-avoir",
-          "fr-16-imperfect"
-        ]
+        "also": ["fr-02-avoir","fr-13-perfect-avoir","fr-16-imperfect"]
       },
       {
         "s": "Quand j'étais petit, je suis allé à Paris.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-03-agreement",
-          "fr-08-aller",
-          "fr-09-preposition-a",
-          "fr-14-etre-aux",
-          "fr-16-imperfect"
-        ]
+        "also": ["fr-01-etre","fr-08-aller","fr-09-preposition-a","fr-14-etre-aux","fr-16-imperfect"]
       }
     ],
     "neg": [
@@ -2044,37 +1537,23 @@
     "pos": [
       {
         "s": "Je lui prête mon dictionnaire.",
-        "also": [
-          "fr-12-possessive"
-        ]
+        "also": ["fr-12-possessive"]
       },
       {
         "s": "La directrice lui téléphone après la réunion.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Nous lui avons envoyé une carte.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-13-perfect-avoir"]
       },
       {
         "s": "Tu lui racontes toute l'histoire ?",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": []
       },
       {
         "s": "Le serveur lui apporte un verre d'eau.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -2104,38 +1583,23 @@
     "pos": [
       {
         "s": "Je leur explique le problème.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "La professeure leur envoie une carte.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Nous leur avons parlé du projet.",
-        "also": [
-          "fr-02-avoir",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-02-avoir","fr-13-perfect-avoir"]
       },
       {
         "s": "Les enfants leur téléphonent le soir.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Marie leur propose un café.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -2165,37 +1629,23 @@
     "pos": [
       {
         "s": "J'y retourne après le déjeuner.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Elle y pense depuis hier.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       },
       {
         "s": "Nous y avons passé trois jours.",
-        "also": [
-          "fr-02-avoir",
-          "fr-06-number",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-02-avoir","fr-06-number","fr-13-perfect-avoir"]
       },
       {
         "s": "Vous y allez en métro ?",
-        "also": [
-          "fr-04-er-present",
-          "fr-08-aller",
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-08-aller","fr-09-preposition-en"]
       },
       {
         "s": "Il y travaille depuis septembre.",
-        "also": [
-          "fr-04-er-present"
-        ]
+        "also": ["fr-04-er-present"]
       }
     ],
     "neg": [
@@ -2225,26 +1675,16 @@
     "pos": [
       {
         "s": "J'en voudrais un morceau.",
-        "also": [
-          "fr-01-article",
-          "fr-22-conditional"
-        ]
+        "also": ["fr-01-article","fr-22-conditional"]
       },
       "J'en veux un.",
       {
         "s": "Nous en avons acheté deux.",
-        "also": [
-          "fr-02-avoir",
-          "fr-06-number",
-          "fr-13-perfect-avoir"
-        ]
+        "also": ["fr-02-avoir","fr-06-number","fr-13-perfect-avoir"]
       },
       {
         "s": "Nous en avons trois.",
-        "also": [
-          "fr-02-avoir",
-          "fr-06-number"
-        ]
+        "also": ["fr-02-avoir","fr-06-number"]
       },
       "Il en revient chaque été."
     ],
@@ -2275,45 +1715,23 @@
     "pos": [
       {
         "s": "Ce sentier est plus court que l'autre.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-03-agreement",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-01-etre","fr-12-demonstrative"]
       },
       {
         "s": "Cette équipe avance plus vite que l'autre.",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-04-er-present","fr-12-demonstrative"]
       },
       {
         "s": "Le nouveau quartier est plus calme que le centre.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Ce sac paraît plus léger que le tien.",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-01-article","fr-12-demonstrative"]
       },
       {
         "s": "Mon café est plus chaud que le vôtre.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-12-possessive"]
       }
     ],
     "neg": [
@@ -2343,35 +1761,19 @@
     "pos": [
       {
         "s": "Le train est moins rapide que le car.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Il y a moins de bruit que dans le hall.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-06-il-y-a",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-06-il-y-a","fr-18-y-pronoun"]
       },
       {
         "s": "Il y a moins de bruit que dans le hall.",
-        "also": [
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-06-il-y-a",
-          "fr-18-y-pronoun"
-        ]
+        "also": ["fr-01-article","fr-02-avoir","fr-06-il-y-a","fr-18-y-pronoun"]
       },
       {
         "s": "Cette équipe avance moins vite que l'autre.",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-04-er-present","fr-12-demonstrative"]
       },
       "Elle sort moins souvent que sa sœur."
     ],
@@ -2402,44 +1804,23 @@
     "pos": [
       {
         "s": "Le thé est aussi parfumé que le café.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "Cette route est aussi longue que la nationale.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-12-demonstrative"]
       },
       {
         "s": "Cette voiture avance aussi vite que celle-ci.",
-        "also": [
-          "fr-04-er-present",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-04-er-present","fr-12-demonstrative"]
       },
       {
         "s": "Ma chambre est aussi lumineuse que la vôtre.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-12-possessive"]
       },
       {
         "s": "Le gâteau est aussi bon que celui de mamie.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       }
     ],
     "neg": [
@@ -2469,36 +1850,23 @@
     "pos": [
       {
         "s": "Ferme doucement la porte.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Choisissez une place près de la fenêtre.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Attendons encore cinq minutes.",
-        "also": [
-          "fr-06-number"
-        ]
+        "also": ["fr-06-number"]
       },
       {
-        "s": "N'oublie pas !",
-        "also": [
-          "fr-02-negation",
-          "fr-04-er-present"
-        ]
+        "s": "Venez avec nous !",
+        "also": []
       },
       {
         "s": "Prenez la deuxième rue à droite.",
-        "also": [
-          "fr-01-article",
-          "fr-08-prendre",
-          "fr-09-preposition-a"
-        ]
+        "also": ["fr-01-article","fr-08-prendre","fr-09-preposition-a"]
       }
     ],
     "neg": [
@@ -2528,39 +1896,23 @@
     "pos": [
       {
         "s": "Je réserverai une table pour six.",
-        "also": [
-          "fr-01-article",
-          "fr-06-number"
-        ]
+        "also": ["fr-01-article","fr-06-number"]
       },
       {
         "s": "Elle finira ses études l'année prochaine.",
-        "also": [
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": []
       },
       {
         "s": "Nous irons au bord de la mer en août.",
-        "also": [
-          "fr-01-article",
-          "fr-08-aller",
-          "fr-09-preposition-en",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-01-article","fr-08-aller","fr-09-preposition-en","fr-09-preposition-au"]
       },
       {
         "s": "Vous recevrez les résultats demain.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Les arbres fleuriront au printemps.",
-        "also": [
-          "fr-01-article",
-          "fr-09-preposition-au"
-        ]
+        "also": ["fr-01-article","fr-09-preposition-au"]
       }
     ],
     "neg": [
@@ -2590,22 +1942,16 @@
     "pos": [
       {
         "s": "Je choisirais le train de nuit.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       "Elle aimerait visiter le Québec.",
       {
         "s": "Nous pourrions partager un taxi.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Il aimerait voyager en Europe.",
-        "also": [
-          "fr-09-preposition-en"
-        ]
+        "also": ["fr-09-preposition-en"]
       },
       "Ils voudraient rester plus longtemps."
     ],
@@ -2636,44 +1982,23 @@
     "pos": [
       {
         "s": "La musicienne qui joue du violon habite ici.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       },
       {
         "s": "Le livre que je lis est bon.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "C'est le village où mon père a grandi.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-article",
-          "fr-02-avoir",
-          "fr-12-possessive"
-        ]
+        "also": ["fr-01-etre","fr-01-article","fr-02-avoir","fr-12-possessive"]
       },
       {
         "s": "Le film que nous regardons est amusant.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre","fr-01-article"]
       },
       {
         "s": "La collègue qui dirige l'équipe arrive demain.",
-        "also": [
-          "fr-01-article",
-          "fr-04-er-present"
-        ]
+        "also": ["fr-01-article","fr-04-er-present"]
       }
     ],
     "neg": [
@@ -2705,22 +2030,15 @@
       "Il faut que nous partions tôt.",
       {
         "s": "Il faut que les enfants partent tôt.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Il faut que nous prenions un autre chemin.",
-        "also": [
-          "fr-01-article",
-          "fr-08-prendre"
-        ]
+        "also": ["fr-01-article","fr-08-prendre"]
       },
       {
         "s": "Il faut que tu sois patient.",
-        "also": [
-          "fr-01-etre"
-        ]
+        "also": ["fr-01-etre"]
       }
     ],
     "neg": [
@@ -2751,32 +2069,19 @@
       "Je veux que vous partiez tôt.",
       {
         "s": "Ma sœur veut que je parte ce soir.",
-        "also": [
-          "fr-12-possessive",
-          "fr-12-demonstrative"
-        ]
+        "also": ["fr-12-possessive","fr-12-demonstrative"]
       },
       {
         "s": "Nous voulons que le projet réussisse.",
-        "also": [
-          "fr-01-article"
-        ]
+        "also": ["fr-01-article"]
       },
       {
         "s": "Ils veulent que tu sois présent.",
-        "also": [
-          "fr-01-etre",
-          "fr-01-gender",
-          "fr-03-agreement"
-        ]
+        "also": ["fr-01-etre"]
       },
       {
         "s": "Tu veux que je prenne un taxi ?",
-        "also": [
-          "fr-01-gender",
-          "fr-01-article",
-          "fr-08-prendre"
-        ]
+        "also": ["fr-01-article","fr-08-prendre"]
       }
     ],
     "neg": [

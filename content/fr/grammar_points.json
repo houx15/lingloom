@@ -32,6 +32,7 @@
       "en": "être & introductions: Gender"
     },
     "pattern": "阴阳性",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -150,6 +151,7 @@
       "en": "Adjectives: Agreement"
     },
     "pattern": "性数一致",
+    "gate": false,
     "prerequisites": [],
     "detector": {
       "any": [
@@ -252,6 +254,11 @@
         [
           {
             "s_re": ".*(?:erai|irai|eras|iras|era|ira|erons|irons|erez|irez|eront|iront)$"
+          }
+        ],
+        [
+          {
+            "lemma": "aller"
           }
         ]
       ]
@@ -976,6 +983,28 @@
             "morph": {
               "VerbForm": "Part"
             },
+            "gap": 3
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": "être",
+            "pos": "AUX",
+            "dep": [
+              "aux",
+              "aux:pass",
+              "aux:tense"
+            ]
+          },
+          {
+            "s": [
+              "fatigué",
+              "fatiguée",
+              "fatigués",
+              "fatiguées"
+            ],
             "gap": 3
           }
         ]

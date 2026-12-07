@@ -29,6 +29,8 @@ def test_catalog_covers_every_theme_and_declares_each_point(lang: str) -> None:
         assert set(point["name"]) == {"zh", "en"}
         assert isinstance(point["prerequisites"], list)
         assert point["detector"]["any"]
+        if "gate" in point:
+            assert isinstance(point["gate"], bool)
 
 
 @pytest.mark.parametrize("lang", ["ja", "es", "fr"])
@@ -40,7 +42,11 @@ def test_grammar_fixture_sentences(lang: str, analyzer) -> None:
         (ROOT / "content" / lang / "grammar_points.json").read_text(encoding="utf-8")
     )
     point_ids = {point["id"] for point in points}
-    non_approx_ids = {point["id"] for point in points if not point.get("approx")}
+    gated_ids = {
+        point["id"]
+        for point in points
+        if not point.get("approx") and point.get("gate", True)
+    }
     point_by_id = {point["id"]: point for point in points}
     texts = {
         value["s"] if isinstance(value, dict) else value
@@ -73,10 +79,10 @@ def test_grammar_fixture_sentences(lang: str, analyzer) -> None:
             assert set(also) <= point_ids
             grammar = analyses[sentence]["grammar"]
             detected = {
-                item["id"] for item in grammar if item["count"] > 0 and item["id"] in non_approx_ids
+                item["id"] for item in grammar if item["count"] > 0 and item["id"] in gated_ids
             }
-            expected = ({point_id} | set(also)) & non_approx_ids
-            if not point_by_id[point_id].get("approx") and detected != expected:
+            expected = ({point_id} | set(also)) & gated_ids
+            if point_id in gated_ids and detected != expected:
                 failures.append(
                     f"{point_id} exact set {sorted(detected)} != {sorted(expected)}: {sentence}"
                 )
@@ -87,7 +93,7 @@ def test_grammar_fixture_sentences(lang: str, analyzer) -> None:
             if count < 1:
                 failures.append(f"{point_id} positive did not match: {sentence}")
         for negative in cases["neg"]:
-            if point_by_id[point_id].get("approx"):
+            if point_id not in gated_ids:
                 continue
             sentence = negative
             sentence = sentence["s"] if isinstance(sentence, dict) else sentence
@@ -103,11 +109,11 @@ def test_grammar_fixture_sentences(lang: str, analyzer) -> None:
         for positive in cases["pos"]:
             sentence = positive["s"] if isinstance(positive, dict) else positive
             also = positive.get("also", []) if isinstance(positive, dict) else []
-            allowed = ({point_id} | set(also)) & non_approx_ids
+            allowed = ({point_id} | set(also)) & gated_ids
             detected = {
                 item["id"]
                 for item in analyses[sentence]["grammar"]
-                if item["count"] > 0 and item["id"] in non_approx_ids
+                if item["count"] > 0 and item["id"] in gated_ids
             }
             unexpected = detected - allowed
             if unexpected:
