@@ -38,7 +38,7 @@ function reviveCard(card: Card): Card {
 export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = [], customWords: CustomWord[] = []): DeckCard[] {
   const dictionaryWords = Object.values(WORDS[lang]);
   const staticLemmas = new Set(dictionaryWords.map((word) => word.lemma.normalize("NFC").toLowerCase()));
-  const custom = customWords
+  const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
     .filter((word) => !staticLemmas.has((word.lemma ?? word.s).normalize("NFC").toLowerCase()))
     .map((word) => ({
