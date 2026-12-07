@@ -33,6 +33,7 @@ export type CatalogPoint = {
   pattern: string;
   gate?: boolean;
   approx?: boolean;
+  includes?: string[];
 };
 
 export type AnalyzerToken = {
@@ -318,15 +319,34 @@ function evaluate(
   );
   const reviewValid = review !== null;
   const gatedOffSyllabus: { sentence: number; id: string }[] = [];
-  const reportedOffSyllabus: { sentence: number; id: string }[] = [];
+  const reportedOffSyllabus: {
+    sentence: number;
+    id: string;
+    includedIn?: string;
+  }[] = [];
   analysis.sentences.forEach((sentence, index) => {
+    const hitCounts = new Map(sentence.grammar.map((hit) => [hit.id, hit.count]));
     for (const hit of sentence.grammar) {
+      if (hit.count <= 0) continue;
       if (allowedIds.has(hit.id)) continue;
       const catalogPoint = pointById.get(hit.id);
       if (catalogPoint?.gate === false || catalogPoint?.approx === true) {
         reportedOffSyllabus.push({ sentence: index, id: hit.id });
       } else {
-        gatedOffSyllabus.push({ sentence: index, id: hit.id });
+        const includedBy = allowed.find((point) => {
+          const parentCount = hitCounts.get(point.id) ?? 0;
+          return parentCount > 0 && hit.count <= parentCount &&
+            point.includes?.includes(hit.id);
+        });
+        if (includedBy) {
+          reportedOffSyllabus.push({
+            sentence: index,
+            id: hit.id,
+            includedIn: includedBy.id,
+          });
+        } else {
+          gatedOffSyllabus.push({ sentence: index, id: hit.id });
+        }
       }
     }
   });
@@ -471,7 +491,7 @@ function evaluate(
     checkItem("Q1", targetUses >= constraints.minTargetUses, false,
       `${targetUses} target grammar hits; require ${constraints.minTargetUses}.`),
     checkItem("Q2", reviewValid && gatedOffSyllabus.length === 0 && reviewerOffSyllabus.length === 0, true,
-      `Reviewer response valid: ${reviewValid}; gated off-syllabus hits: ${gatedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reported-only hits: ${reportedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reviewer off-syllabus errors: ${reviewerOffSyllabus.length}.`),
+      `Reviewer response valid: ${reviewValid}; gated off-syllabus hits: ${gatedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}`).join(", ") || "none"}; reported-only hits: ${reportedOffSyllabus.map((hit) => `s${hit.sentence + 1}:${hit.id}${hit.includedIn ? ` (included in ${hit.includedIn})` : ""}`).join(", ") || "none"}; reviewer off-syllabus errors: ${reviewerOffSyllabus.length}.`),
     checkItem("Q3", q3Pass, false,
       q3Skipped
         ? `Skipped: ${request.knownLemmas.length} known lemmas (<100); ${newLemmas.size} unique new content lemmas.`

@@ -95,7 +95,9 @@ const validExercises = [
 type TestDepsOptions = {
   llm: Deps["llm"];
   analyze?: Deps["analyze"];
+  catalog?: Deps["catalog"];
   now?: Deps["now"];
+  signal?: AbortSignal;
 };
 
 function testDeps(options: TestDepsOptions) {
@@ -103,6 +105,7 @@ function testDeps(options: TestDepsOptions) {
   const userMessages: Record<string, string[]> = {};
   const events: ProgressEvent[] = [];
   const deps: Deps = {
+    signal: options.signal,
     llm: async (task, system, user) => {
       calls.push(task);
       (userMessages[task] ??= []).push(user);
@@ -111,7 +114,7 @@ function testDeps(options: TestDepsOptions) {
     analyze: options.analyze ?? (async (_lang, sentences) =>
       makeAnalysis(sentences)
     ),
-    catalog: async () => POINTS,
+    catalog: options.catalog ?? (async () => POINTS),
     now: options.now ?? (() => 0),
     emit: (event) => events.push(event),
   };
@@ -196,6 +199,72 @@ Deno.test("Q2 hard failure is repaired before the pipeline returns ok", async ()
   assertEquals(result.report.round, 1);
   assertEquals(repairCount, 1);
   assert(calls.includes("repair"));
+});
+
+Deno.test("theme two request grammar includes its inherent を component only with ください", async () => {
+  const requestId = "ja-02-request";
+  const particleId = "ja-06-particle-wo";
+  const catalog: CatalogPoint[] = [
+    {
+      id: requestId,
+      theme: 2,
+      name: { zh: "请求", en: "Request" },
+      pattern: "〜をください",
+      includes: [particleId],
+    },
+    {
+      id: particleId,
+      theme: 6,
+      name: { zh: "宾语助词", en: "Object particle" },
+      pattern: "を",
+    },
+  ];
+  const makeDraft = (text: string) => ({
+    title: "パン",
+    sentences: Array.from({ length: 3 }, () => ({
+      text,
+      translation: { zh: "请给我面包。", en: "Please give me bread." },
+      grammar_tags: [requestId],
+    })),
+    glossary: [{ lemma: "パン", gloss: { zh: "面包", en: "bread" } }],
+  });
+  const run = async (withRequest: boolean) => {
+    const { deps } = testDeps({
+      llm: async (task) => {
+        if (task === "safety") return { ok: true, category: "none", topic_clean: "パン" };
+        if (task === "generate" || task === "repair") {
+          return makeDraft(withRequest ? "パンをください。" : "パンを食べます。");
+        }
+        if (task === "review") return goodReview;
+        if (task === "exercise") return { exercises: validExercises };
+        throw new Error(`unexpected task ${task}`);
+      },
+      catalog: async () => catalog,
+      analyze: async (_lang, sentences) =>
+        await makeAnalysis(sentences, () =>
+          withRequest
+            ? [{ id: requestId, count: 1 }, { id: particleId, count: 1 }]
+            : [{ id: particleId, count: 1 }]
+        ),
+    });
+    return await runPipeline(request({ themeNo: 2, topic: "パン" }), deps);
+  };
+
+  const included = await run(true);
+  assertEquals(included.report.checks.find((check) => check.q === "Q2")?.pass, true);
+  assertEquals(
+    included.report.checks.find((check) => check.q === "Q2")?.detail.includes(
+      `included in ${requestId}`,
+    ) ?? false,
+    true,
+  );
+
+  const omitted = await run(false);
+  assertEquals(omitted.report.checks.find((check) => check.q === "Q2")?.pass, false);
+  assertEquals(
+    omitted.report.checks.find((check) => check.q === "Q2")?.detail.includes(particleId) ?? false,
+    true,
+  );
 });
 
 Deno.test("pipeline fails when no candidate passes the mandatory checks", async () => {

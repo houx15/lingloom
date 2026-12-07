@@ -31,6 +31,7 @@ class StubAnalyzer:
                 "pattern": "test pattern",
                 "gate": True,
                 "approx": False,
+                "includes": ["ja-02-example"],
             }],
         }
 
@@ -61,6 +62,7 @@ def test_catalog_returns_catalog_point_fields() -> None:
             "pattern": "test pattern",
             "gate": True,
             "approx": False,
+            "includes": ["ja-02-example"],
         }],
     }
 

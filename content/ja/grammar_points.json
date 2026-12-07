@@ -106,6 +106,7 @@
       "en": "Demonstratives & asking: Demo Det"
     },
     "pattern": "この・その・あの",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -129,6 +130,7 @@
       "en": "Demonstratives & asking: Place"
     },
     "pattern": "ここ・そこ",
+    "includes": ["ja-10-te"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -152,6 +154,7 @@
       "en": "Demonstratives & asking: Request"
     },
     "pattern": "〜をください",
+    "includes": ["ja-06-particle-wo"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -195,6 +198,7 @@
       "en": "Numbers, time, prices: Number"
     },
     "pattern": "数词",
+    "includes": ["ja-06-particle-wo"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -237,6 +241,7 @@
       "en": "Numbers, time, prices: Price"
     },
     "pattern": "いくら",
+    "includes": ["ja-06-particle-de"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -281,6 +286,7 @@
       "en": "i-adjectives: Iadj"
     },
     "pattern": "肯定",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -328,6 +334,7 @@
       "en": "i-adjectives: Iadj Mod"
     },
     "pattern": "修饰名词",
+    "includes": ["ja-06-particle-wo", "ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -547,6 +554,7 @@
       "en": "Existence & location: Location"
     },
     "pattern": "上・下・中・前・後ろ",
+    "includes": ["ja-10-te", "ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -712,6 +720,7 @@
       "en": "te-form & requests: Verb"
     },
     "pattern": "动词三类",
+    "includes": ["ja-16-plain"],
     "gate": false,
     "prerequisites": [],
     "detector": {
@@ -787,6 +796,7 @@
       "en": "Progressive & states: Progressive"
     },
     "pattern": "〜ています",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -936,6 +946,7 @@
       "en": "nai-form & obligation: Obligation"
     },
     "pattern": "〜なければなりません",
+    "includes": ["ja-23-cond-ba"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -994,6 +1005,7 @@
       "en": "Dictionary form: Ability"
     },
     "pattern": "〜ことができます",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -1022,6 +1034,7 @@
       "en": "Dictionary form: Before"
     },
     "pattern": "〜前に",
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
