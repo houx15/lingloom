@@ -247,6 +247,7 @@ describe("generation helpers", () => {
     expect(custom).toEqual({
       id: "手帳",
       sourceWordId: "手帳",
+      origin: "generated",
       lang: "ja",
       s: "手帳",
       lemma: "手帳",
@@ -331,7 +332,10 @@ describe("generation helpers", () => {
     useApp.getState().upsertGeneratedWord(custom);
 
     const collected = useApp.getState();
-    expect(collected.customWords[0]).toMatchObject({ sourceWordId: "手帳" });
+    expect(collected.customWords[0]).toMatchObject({
+      sourceWordId: "手帳",
+      origin: "generated",
+    });
     expect(collected.customWords[0].id).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
@@ -350,6 +354,41 @@ describe("generation helpers", () => {
         .some((card) => card.word.lemma === "手帳"),
     ).toBe(false);
     expect(buildKnownLemmas("ja", uncollected.wordStatus, uncollected.customWords)).not.toContain("手帳");
+    useApp.getState().reset();
+  });
+
+  it("links a generated lemma to an existing manual word without replacing or deleting it", () => {
+    useApp.getState().reset();
+    useApp.getState().addCustomWord({
+      lang: "ja",
+      s: "手帳",
+      lemma: "手帳",
+      gloss: "My personal gloss",
+    });
+    const manualId = useApp.getState().customWords[0].id;
+    useApp.getState().upsertGeneratedWord({
+      id: "手帳",
+      sourceWordId: "手帳",
+      origin: "generated",
+      lang: "ja",
+      s: "手帳",
+      lemma: "手帳",
+      gloss: "Generated gloss",
+    });
+    const linked = useApp.getState().customWords[0];
+    expect(useApp.getState().customWords).toHaveLength(1);
+    expect(linked).toMatchObject({
+      id: manualId,
+      sourceWordId: "手帳",
+      gloss: "My personal gloss",
+    });
+    expect(linked.origin).toBeUndefined();
+
+    useApp.getState().setWordStatus("ja", "手帳", "learning");
+    useApp.getState().setWordStatus("ja", "手帳", "new");
+    expect(useApp.getState().customWords).toHaveLength(1);
+    expect(useApp.getState().customWords[0].id).toBe(manualId);
+    expect(useApp.getState().wordStatus["ja:手帳"]).toBe("new");
     useApp.getState().reset();
   });
 

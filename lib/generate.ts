@@ -210,6 +210,7 @@ export function generatedWordToCustomWord(
   return {
     id: sourceWordId,
     sourceWordId,
+    origin: "generated",
     lang,
     s: word.lemma,
     lemma: word.lemma,

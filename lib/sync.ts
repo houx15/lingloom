@@ -118,6 +118,7 @@ function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
     lang: row.language as LangCode,
     s: String(row.surface),
     gloss: row.gloss == null ? undefined : String(row.gloss),
+    ...(row.origin === "manual" || row.origin === "generated" ? { origin: row.origin } : {}),
     addedAt: new Date(String(row.created_at)).getTime(),
   }));
   const wordStatus: Record<string, WordStatus> = {};
@@ -305,6 +306,7 @@ function customWordRows(userId: string, words: CustomWord[]) {
     language: word.lang,
     surface: word.s,
     gloss: word.gloss?.trim() || null,
+    origin: word.origin ?? "manual",
     created_at: new Date(word.addedAt).toISOString(),
   }));
 }

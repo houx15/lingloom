@@ -35,6 +35,7 @@ export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1
 export type CustomWord = {
   id: string;
   sourceWordId?: string;
+  origin?: "manual" | "generated";
   lang: LangCode;
   s: string;
   lemma?: string;
@@ -168,12 +169,19 @@ export const useApp = create<AppState>()(
         }),
       setWordStatus: (lang, id, st) => set((s) => {
         const key = `${lang}:${id}`;
-        if (st === "new" && s.customWords.some((word) => word.lang === lang && word.sourceWordId === id)) {
+        if (
+          st === "new" &&
+          s.customWords.some((word) =>
+            word.lang === lang && word.sourceWordId === id && word.origin === "generated"
+          )
+        ) {
           const wordStatus = { ...s.wordStatus };
           delete wordStatus[key];
           return {
             wordStatus,
-            customWords: s.customWords.filter((word) => word.lang !== lang || word.sourceWordId !== id),
+            customWords: s.customWords.filter((word) =>
+              word.lang !== lang || word.sourceWordId !== id || word.origin !== "generated"
+            ),
           };
         }
         return { wordStatus: { ...s.wordStatus, [key]: st } };
@@ -202,7 +210,7 @@ export const useApp = create<AppState>()(
         return {
           customWords: [
             ...s.customWords,
-            { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
+            { ...word, origin: "generated", id: crypto.randomUUID(), addedAt: Date.now() },
           ],
         };
       }),
