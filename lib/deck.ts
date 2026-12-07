@@ -38,13 +38,16 @@ function reviveCard(card: Card): Card {
 
 export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = [], customWords: CustomWord[] = []): DeckCard[] {
   const dictionaryWords = Object.values(WORDS[lang]);
+  const wordIsInDeck = (word: Word) =>
+    (statuses[`${lang}:${word.sourceWordId ?? word.id}`] ?? word.status) !== "new";
   const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
     .filter((word) => !dictionaryWords.some((dictionaryWord) => {
       const sameLemma =
         (dictionaryWord.lemma ?? dictionaryWord.id).normalize("NFC").toLowerCase() ===
           (word.lemma ?? word.s).normalize("NFC").toLowerCase();
-      return sameLemma && (!word.pos || posLabelsOverlap(dictionaryWord.pos, word.pos));
+      return sameLemma && wordIsInDeck(dictionaryWord) &&
+        (!word.pos || posLabelsOverlap(dictionaryWord.pos, word.pos));
     }))
     .map((word) => {
       const statusId = word.sourceWordId ?? word.id;
@@ -63,9 +66,7 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
   const words = [
     ...dictionaryWords,
     ...custom,
-  ].filter((word) =>
-    (statuses[`${lang}:${word.sourceWordId ?? word.id}`] ?? word.status) !== "new"
-  );
+  ].filter(wordIsInDeck);
   const out: DeckCard[] = [];
   const mk = (type: CardType, w: Word, lapses = 0): DeckCard => {
     const stored = storedCards.find((item) => item.lang === lang

@@ -150,7 +150,21 @@ describe("review error cards", () => {
       gloss: "nearby",
       addedAt: 3,
     };
-    const deck = buildDeck(
+    const newTwinDeck = buildDeck(
+      "es",
+      {},
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [manual],
+    );
+    const newTwinCards = newTwinDeck.filter((card) =>
+      card.word.lemma === "cerca (de)" && card.type !== "E"
+    );
+    expect(newTwinCards.map((card) => card.word.id)).toEqual([manual.id]);
+
+    const learningTwinDeck = buildDeck(
       "es",
       { "es:cerca": "learning" },
       true,
@@ -159,8 +173,10 @@ describe("review error cards", () => {
       [],
       [manual],
     );
-    expect(deck.some((card) => card.word.id === manual.id)).toBe(false);
-    expect(deck.some((card) => card.word.id === "cerca")).toBe(true);
+    const learningTwinCards = learningTwinDeck.filter((card) =>
+      card.word.lemma === "cerca (de)" && card.type !== "E"
+    );
+    expect(learningTwinCards.map((card) => card.word.id)).toEqual(["cerca"]);
   });
 
   it("does not require a target marker when the focus has none", () => {
