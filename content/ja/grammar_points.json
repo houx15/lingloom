@@ -1,0 +1,1795 @@
+[
+  {
+    "id": "ja-01-copula",
+    "theme": 1,
+    "name": {
+      "zh": "名词句：〜は〜です／じゃありません／ですか",
+      "en": "Noun sentences: Copula"
+    },
+    "pattern": "〜は〜です／じゃありません／ですか",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-デス",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
+            "s": [
+              "じゃ",
+              "で"
+            ]
+          },
+          {
+            "s": "は",
+            "opt": true
+          },
+          {
+            "lemma": "ある",
+            "pos": "VERB",
+            "gap": 1
+          },
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-01-no",
+    "theme": 1,
+    "name": {
+      "zh": "名词句：の",
+      "en": "Noun sentences: No"
+    },
+    "pattern": "の",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN",
+              "PRON"
+            ]
+          },
+          {
+            "s": "の",
+            "pos": "ADP"
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-02-demo",
+    "theme": 2,
+    "name": {
+      "zh": "指示词与索取：これ・それ・あれ",
+      "en": "Demonstratives & asking: Demo"
+    },
+    "pattern": "これ・それ・あれ",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "これ",
+              "それ",
+              "あれ"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-02-demo-det",
+    "theme": 2,
+    "name": {
+      "zh": "指示词与索取：この・その・あの",
+      "en": "Demonstratives & asking: Demo Det"
+    },
+    "pattern": "この・その・あの",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "この",
+              "その",
+              "あの"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-02-place",
+    "theme": 2,
+    "name": {
+      "zh": "指示词与索取：ここ・そこ",
+      "en": "Demonstratives & asking: Place"
+    },
+    "pattern": "ここ・そこ",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "ここ",
+              "そこ",
+              "あそこ"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-02-request",
+    "theme": 2,
+    "name": {
+      "zh": "指示词与索取：〜をください",
+      "en": "Demonstratives & asking: Request"
+    },
+    "pattern": "〜をください",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "を"
+          },
+          {
+            "s": "ください",
+            "conj": "命令形",
+            "gap": 2
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s": "を"
+          },
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞",
+            "gap": 2
+          },
+          {
+            "s": "ください",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-03-number",
+    "theme": 3,
+    "name": {
+      "zh": "数字、时间、价格：数词",
+      "en": "Numbers, time, prices: Number"
+    },
+    "pattern": "数词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "NUM"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-03-time",
+    "theme": 3,
+    "name": {
+      "zh": "数字、时间、价格：〜時〜分",
+      "en": "Numbers, time, prices: Time"
+    },
+    "pattern": "〜時〜分",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "時",
+              "分"
+            ],
+            "pos": "NOUN"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-03-price",
+    "theme": 3,
+    "name": {
+      "zh": "数字、时间、价格：いくら",
+      "en": "Numbers, time, prices: Price"
+    },
+    "pattern": "いくら",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "いくら"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-03-range",
+    "theme": 3,
+    "name": {
+      "zh": "数字、时间、价格：〜から〜まで",
+      "en": "Numbers, time, prices: Range"
+    },
+    "pattern": "〜から〜まで",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "から"
+          },
+          {
+            "s": "まで",
+            "gap": 8
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-04-iadj",
+    "theme": 4,
+    "name": {
+      "zh": "い形容词：肯定",
+      "en": "i-adjectives: Iadj"
+    },
+    "pattern": "肯定",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "形容詞-一般",
+            "conj": [
+              "終止形",
+              "連体形"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-04-iadj-neg",
+    "theme": 4,
+    "name": {
+      "zh": "い形容词：否定（〜くない）",
+      "en": "i-adjectives: Iadj Neg"
+    },
+    "pattern": "否定（〜くない）",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "形容詞-一般",
+            "conj": "連用形"
+          },
+          {
+            "lemma": "ない",
+            "tag": "形容詞-非自立可能"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-04-iadj-mod",
+    "theme": 4,
+    "name": {
+      "zh": "い形容词：修饰名词",
+      "en": "i-adjectives: Iadj Mod"
+    },
+    "pattern": "修饰名词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "形容詞-一般",
+            "conj": "連体形"
+          },
+          {
+            "tag": "名詞",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-05-na-adj",
+    "theme": 5,
+    "name": {
+      "zh": "な形容词与好恶：〜な＋名词",
+      "en": "na-adjectives & likes: Na Adj"
+    },
+    "pattern": "〜な＋名词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": [
+              "形状詞-一般",
+              "名詞-普通名詞-形状詞可能"
+            ]
+          },
+          {
+            "ctype": "助動詞-ダ",
+            "conj": "連体形"
+          },
+          {
+            "tag": "名詞",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-05-likes",
+    "theme": 5,
+    "name": {
+      "zh": "な形容词与好恶：〜が好き／嫌い／上手／下手",
+      "en": "na-adjectives & likes: Likes"
+    },
+    "pattern": "〜が好き／嫌い／上手／下手",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "が",
+            "tag": "助詞-格助詞"
+          },
+          {
+            "lemma": [
+              "好き",
+              "嫌い",
+              "上手",
+              "下手"
+            ],
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-06-masu",
+    "theme": 6,
+    "name": {
+      "zh": "动词ます形：〜ます／〜ません",
+      "en": "Verbs: ます form: Masu"
+    },
+    "pattern": "〜ます／〜ません",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          },
+          {
+            "s": "ん",
+            "gap": 1
+          },
+          {
+            "s": "か",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-06-particle-wo",
+    "theme": 6,
+    "name": {
+      "zh": "动词ます形：を",
+      "en": "Verbs: ます form: Particle Wo"
+    },
+    "pattern": "を",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "を"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-06-particle-de",
+    "theme": 6,
+    "name": {
+      "zh": "动词ます形：で",
+      "en": "Verbs: ます form: Particle De"
+    },
+    "pattern": "で",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "で"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-06-particle-dir",
+    "theme": 6,
+    "name": {
+      "zh": "动词ます形：へ／に",
+      "en": "Verbs: ます form: Particle Dir"
+    },
+    "pattern": "へ／に",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "へ",
+              "に"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "Sudachi exposes に as a case particle but not whether it marks direction, time, location, or recipient."
+  },
+  {
+    "id": "ja-07-exist",
+    "theme": 7,
+    "name": {
+      "zh": "存在与位置：あります／います",
+      "en": "Existence & location: Exist"
+    },
+    "pattern": "あります／います",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "ある",
+              "いる"
+            ],
+            "pos": "VERB"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "Sudachi does not distinguish existential いる／ある from auxiliary uses after て without left context."
+  },
+  {
+    "id": "ja-07-location",
+    "theme": 7,
+    "name": {
+      "zh": "存在与位置：上・下・中・前・後ろ",
+      "en": "Existence & location: Location"
+    },
+    "pattern": "上・下・中・前・後ろ",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN",
+              "PRON"
+            ]
+          },
+          {
+            "s": "の",
+            "pos": "ADP"
+          },
+          {
+            "s": [
+              "上",
+              "下",
+              "中",
+              "前",
+              "後ろ"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-08-past",
+    "theme": 8,
+    "name": {
+      "zh": "过去：〜ました／〜ませんでした",
+      "en": "Past tense: Past"
+    },
+    "pattern": "〜ました／〜ませんでした",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "連用形"
+          },
+          {
+            "ctype": "助動詞-タ",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          },
+          {
+            "ctype": "助動詞-ヌ"
+          },
+          {
+            "ctype": "助動詞-デス"
+          },
+          {
+            "ctype": "助動詞-タ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-08-adj-past",
+    "theme": 8,
+    "name": {
+      "zh": "过去：〜かったです",
+      "en": "Past tense: Adj Past"
+    },
+    "pattern": "〜かったです",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "conj": "連用形"
+          },
+          {
+            "ctype": "助動詞-タ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-09-invite",
+    "theme": 9,
+    "name": {
+      "zh": "邀请与愿望：〜ませんか",
+      "en": "Invitations & wishes: Invite"
+    },
+    "pattern": "〜ませんか",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形"
+          },
+          {
+            "s": "か",
+            "gap": 2
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "The same ませんか form can be an invitation or a polite request, which Sudachi morphology does not disambiguate."
+  },
+  {
+    "id": "ja-09-volitional",
+    "theme": 9,
+    "name": {
+      "zh": "邀请与愿望：〜ましょう",
+      "en": "Invitations & wishes: Volitional"
+    },
+    "pattern": "〜ましょう",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-マス",
+            "conj": "意志推量形"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-09-desire",
+    "theme": 9,
+    "name": {
+      "zh": "邀请与愿望：〜たい",
+      "en": "Invitations & wishes: Desire"
+    },
+    "pattern": "〜たい",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-タイ"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-10-verb",
+    "theme": 10,
+    "name": {
+      "zh": "て形与请求：动词三类",
+      "en": "te-form & requests: Verb"
+    },
+    "pattern": "动词三类",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-10-te",
+    "theme": 10,
+    "name": {
+      "zh": "て形与请求：て形",
+      "en": "te-form & requests: Te"
+    },
+    "pattern": "て形",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-10-te-request",
+    "theme": 10,
+    "name": {
+      "zh": "て形与请求：〜てください",
+      "en": "te-form & requests: Te Request"
+    },
+    "pattern": "〜てください",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "動詞",
+            "conj": "連用形"
+          },
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-11-progressive",
+    "theme": 11,
+    "name": {
+      "zh": "进行与状态：〜ています",
+      "en": "Progressive & states: Progressive"
+    },
+    "pattern": "〜ています",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "lemma": "いる",
+            "tag": "動詞-非自立可能",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-12-permission",
+    "theme": 12,
+    "name": {
+      "zh": "许可与禁止：〜てもいいですか",
+      "en": "Permission & prohibition: Permission"
+    },
+    "pattern": "〜てもいいですか",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "s": "も"
+          },
+          {
+            "lemma": "いい",
+            "tag": "形容詞-非自立可能",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-12-prohibition",
+    "theme": 12,
+    "name": {
+      "zh": "许可与禁止：〜てはいけません",
+      "en": "Permission & prohibition: Prohibition"
+    },
+    "pattern": "〜てはいけません",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "s": "は",
+            "gap": 1
+          },
+          {
+            "lemma": "いける",
+            "tag": "動詞-非自立可能",
+            "gap": 1
+          },
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "s": [
+              "て",
+              "で"
+            ],
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "s": "は",
+            "gap": 1
+          },
+          {
+            "lemma": "いける",
+            "tag": "動詞-非自立可能",
+            "gap": 1
+          },
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-13-no-request",
+    "theme": 13,
+    "name": {
+      "zh": "ない形与义务：〜ないでください",
+      "en": "nai-form & obligation: No Request"
+    },
+    "pattern": "〜ないでください",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ"
+          },
+          {
+            "s": "で",
+            "tag": "助詞-接続助詞",
+            "gap": 1
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-13-obligation",
+    "theme": 13,
+    "name": {
+      "zh": "ない形与义务：〜なければなりません",
+      "en": "nai-form & obligation: Obligation"
+    },
+    "pattern": "〜なければなりません",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "conj": "仮定形"
+          },
+          {
+            "tag": "助詞-接続助詞",
+            "s": "ば",
+            "gap": 1
+          },
+          {
+            "lemma": "なる",
+            "tag": "動詞",
+            "gap": 1
+          },
+          {
+            "ctype": "助動詞-マス",
+            "conj": "未然形",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "conj": "仮定形"
+          },
+          {
+            "tag": "助詞-接続助詞",
+            "s": "ば",
+            "gap": 1
+          },
+          {
+            "lemma": "なる",
+            "tag": "動詞",
+            "gap": 1
+          },
+          {
+            "lemma": "ない",
+            "ctype": "助動詞-ナイ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-14-ability",
+    "theme": 14,
+    "name": {
+      "zh": "辞书形：〜ことができます",
+      "en": "Dictionary form: Ability"
+    },
+    "pattern": "〜ことができます",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "こと"
+          },
+          {
+            "s": "が",
+            "gap": 1
+          },
+          {
+            "lemma": "できる",
+            "pos": "VERB",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-14-before",
+    "theme": 14,
+    "name": {
+      "zh": "辞书形：〜前に",
+      "en": "Dictionary form: Before"
+    },
+    "pattern": "〜前に",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "前"
+          },
+          {
+            "s": "に",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-15-experience",
+    "theme": 15,
+    "name": {
+      "zh": "た形与经历：〜たことがあります",
+      "en": "ta-form & experience: Experience"
+    },
+    "pattern": "〜たことがあります",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-タ"
+          },
+          {
+            "s": "こと",
+            "gap": 1
+          },
+          {
+            "s": "が"
+          },
+          {
+            "lemma": [
+              "ある",
+              "ない"
+            ],
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-15-listing",
+    "theme": 15,
+    "name": {
+      "zh": "た形与经历：〜たり〜たり",
+      "en": "ta-form & experience: Listing"
+    },
+    "pattern": "〜たり〜たり",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "たり",
+              "だり"
+            ],
+            "tag": "助詞-副助詞"
+          },
+          {
+            "s": [
+              "たり",
+              "だり"
+            ],
+            "tag": "助詞-副助詞",
+            "gap": 8
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-16-plain",
+    "theme": 16,
+    "name": {
+      "zh": "普通体：普通形",
+      "en": "Plain style: Plain"
+    },
+    "pattern": "普通形",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "動詞",
+            "conj": [
+              "終止形",
+              "連体形"
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "形容詞-一般",
+            "conj": [
+              "終止形",
+              "連体形"
+            ]
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "tag": [
+              "動詞",
+              "形容詞-一般"
+            ]
+          },
+          {
+            "ctype": "助動詞-デス",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "tag": [
+              "動詞",
+              "形容詞-一般"
+            ]
+          },
+          {
+            "ctype": "助動詞-マス",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-16-casual",
+    "theme": 16,
+    "name": {
+      "zh": "普通体：朋友间对话",
+      "en": "Plain style: Casual"
+    },
+    "pattern": "朋友间对话",
+    "gate": false,
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": "助動詞-ダ",
+            "conj": "終止形"
+          }
+        ],
+        [
+          {
+            "tag": "助詞-終助詞",
+            "s": [
+              "よ",
+              "ね"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-17-comparison",
+    "theme": 17,
+    "name": {
+      "zh": "比较：〜より〜のほうが",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "〜より〜のほうが",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "より"
+          },
+          {
+            "s": "ほう",
+            "gap": 5
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-17-superlative",
+    "theme": 17,
+    "name": {
+      "zh": "比较：〜がいちばん",
+      "en": "Comparison: Superlative"
+    },
+    "pattern": "〜がいちばん",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "いちばん",
+              "一番"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-18-opinion",
+    "theme": 18,
+    "name": {
+      "zh": "引用与想法：〜と思います",
+      "en": "Quoting & opinions: Opinion"
+    },
+    "pattern": "〜と思います",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "と"
+          },
+          {
+            "lemma": "思う",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-18-quote",
+    "theme": 18,
+    "name": {
+      "zh": "引用与想法：〜と言いました",
+      "en": "Quoting & opinions: Quote"
+    },
+    "pattern": "〜と言いました",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "と"
+          },
+          {
+            "lemma": "言う",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-19-relative",
+    "theme": 19,
+    "name": {
+      "zh": "名词修饰从句：普通形＋名词",
+      "en": "Relative clauses: Relative"
+    },
+    "pattern": "普通形＋名词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB"
+          },
+          {
+            "pos": "NOUN",
+            "gap": 3
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "A verb modifier can be detected, but clause attachment is ambiguous without syntax."
+  },
+  {
+    "id": "ja-20-time-clause",
+    "theme": 20,
+    "name": {
+      "zh": "时间、理由、转折：〜とき",
+      "en": "Time, reason, contrast: Time Clause"
+    },
+    "pattern": "〜とき",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "とき"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-20-reason",
+    "theme": 20,
+    "name": {
+      "zh": "时间、理由、转折：〜から",
+      "en": "Time, reason, contrast: Reason"
+    },
+    "pattern": "〜から",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "から"
+            ],
+            "pos": "SCONJ"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-20-contrast",
+    "theme": 20,
+    "name": {
+      "zh": "时间、理由、转折：〜が／けど",
+      "en": "Time, reason, contrast: Contrast"
+    },
+    "pattern": "〜が／けど",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "助詞-接続助詞",
+            "s": [
+              "けど",
+              "けれど"
+            ]
+          }
+        ],
+        [
+          {
+            "tag": "形容詞-一般"
+          },
+          {
+            "tag": "助詞-格助詞",
+            "s": "が"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-21-potential",
+    "theme": 21,
+    "name": {
+      "zh": "可能形：〜られる／〜える",
+      "en": "Potential form: Potential"
+    },
+    "pattern": "〜られる／〜える",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "動詞",
+            "lemma_re": ".*(?:せる|ける|める|える|られる)"
+          }
+        ],
+        [
+          {
+            "lemma": "られる",
+            "pos": "AUX"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "Potential and lexical verb readings can share a lemma and inflection."
+  },
+  {
+    "id": "ja-22-volitional",
+    "theme": 22,
+    "name": {
+      "zh": "意志形与计划：〜よう",
+      "en": "Volitional & plans: Volitional"
+    },
+    "pattern": "〜よう",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "conj": "意志推量形"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "pos": "VERB",
+            "conj": "意志推量形"
+          },
+          {
+            "ctype": "助動詞-マス",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-22-plan",
+    "theme": 22,
+    "name": {
+      "zh": "意志形与计划：〜つもりです",
+      "en": "Volitional & plans: Plan"
+    },
+    "pattern": "〜つもりです",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "つもり"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-23-cond-tara",
+    "theme": 23,
+    "name": {
+      "zh": "条件：〜たら",
+      "en": "Conditionals: Cond Tara"
+    },
+    "pattern": "〜たら",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "たら"
+            ]
+          }
+        ],
+        [
+          {
+            "s": [
+              "だら"
+            ],
+            "ctype": "助動詞-タ",
+            "conj": "仮定形"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-23-cond-ba",
+    "theme": 23,
+    "name": {
+      "zh": "条件：〜ば",
+      "en": "Conditionals: Cond Ba"
+    },
+    "pattern": "〜ば",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "ば"
+            ],
+            "pos": "SCONJ"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-23-cond-to",
+    "theme": 23,
+    "name": {
+      "zh": "条件：〜と",
+      "en": "Conditionals: Cond To"
+    },
+    "pattern": "〜と",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "tag": "動詞",
+            "conj": "終止形"
+          },
+          {
+            "s": "と",
+            "tag": "助詞-接続助詞"
+          },
+          {
+            "tag": "動詞",
+            "gap": 8
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-24-giving",
+    "theme": 24,
+    "name": {
+      "zh": "授受：あげる・もらう・くれる",
+      "en": "Giving & receiving: Giving"
+    },
+    "pattern": "あげる・もらう・くれる",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "あげる",
+              "もらう",
+              "くれる",
+              "いただく"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-25-hearsay",
+    "theme": 25,
+    "name": {
+      "zh": "推测与传闻：〜そうです",
+      "en": "Guessing & hearsay: Hearsay"
+    },
+    "pattern": "〜そうです",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "そう",
+            "tag": "名詞-助動詞語幹"
+          },
+          {
+            "lemma": "です",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-25-appearance",
+    "theme": 25,
+    "name": {
+      "zh": "推测与传闻：〜ようです",
+      "en": "Guessing & hearsay: Appearance"
+    },
+    "pattern": "〜ようです",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "よう"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-25-likely",
+    "theme": 25,
+    "name": {
+      "zh": "推测与传闻：〜らしい",
+      "en": "Guessing & hearsay: Likely"
+    },
+    "pattern": "〜らしい",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "らしい"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-26-passive",
+    "theme": 26,
+    "name": {
+      "zh": "被动：〜られる",
+      "en": "Passive: Passive"
+    },
+    "pattern": "〜られる",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "ctype": [
+              "助動詞-レル",
+              "助動詞-ラレル"
+            ]
+          }
+        ],
+        [
+          {
+            "lemma": [
+              "られる",
+              "れる"
+            ],
+            "pos": "AUX"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "Passive and honorific uses of れる／られる are morphologically ambiguous."
+  },
+  {
+    "id": "ja-27-causative",
+    "theme": 27,
+    "name": {
+      "zh": "使役：〜させる",
+      "en": "Causative: Causative"
+    },
+    "pattern": "〜させる",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "せる",
+              "させる"
+            ],
+            "pos": "AUX"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-27-causative-passive",
+    "theme": 27,
+    "name": {
+      "zh": "使役：〜させられる",
+      "en": "Causative: Causative Passive"
+    },
+    "pattern": "〜させられる",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "せる",
+              "させる"
+            ],
+            "pos": "AUX"
+          },
+          {
+            "lemma": "られる",
+            "pos": "AUX",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-28-honorific",
+    "theme": 28,
+    "name": {
+      "zh": "敬语入门：常用尊敬语",
+      "en": "Intro to keigo: Honorific"
+    },
+    "pattern": "常用尊敬语",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "くださる",
+              "いらっしゃる",
+              "おっしゃる"
+            ]
+          }
+        ],
+        [
+          {
+            "s": [
+              "お",
+              "ご"
+            ]
+          },
+          {
+            "pos": "VERB",
+            "conj": "連用形",
+            "gap": 1
+          },
+          {
+            "lemma": "くださる",
+            "conj": "命令形",
+            "gap": 1
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": "くださる",
+            "conj": "命令形"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "ja-28-humble",
+    "theme": 28,
+    "name": {
+      "zh": "敬语入门：谦让语",
+      "en": "Intro to keigo: Humble"
+    },
+    "pattern": "谦让语",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "いただく",
+              "申す",
+              "申し上げる",
+              "参る",
+              "おります",
+              "おる",
+              "いたす"
+            ]
+          }
+        ]
+      ]
+    }
+  }
+]

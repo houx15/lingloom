@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/services/analyzer/.venv/
+__pycache__/
+.pytest_cache/
 
 # next.js
 /.next/

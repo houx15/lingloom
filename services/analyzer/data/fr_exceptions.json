@@ -1,0 +1,27 @@
+{
+  "h_aspire": [
+    "haricot",
+    "héros",
+    "hibou",
+    "homard",
+    "honte",
+    "huit",
+    "hasard",
+    "haut"
+  ],
+  "pronounced_final": [
+    "bus",
+    "fils",
+    "ours",
+    "sens",
+    "tous",
+    "huit",
+    "net",
+    "sud"
+  ],
+  "silent_letters": {
+    "est": [1, 2],
+    "et": [1],
+    "sept": [2]
+  }
+}

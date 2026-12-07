@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "es-01-ser",
+    "theme": 1,
+    "name": {
+      "zh": "ser 与自我介绍：ser",
+      "en": "ser & introductions: Ser"
+    },
+    "pattern": "ser",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "ser"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-01-gender",
+    "theme": 1,
+    "name": {
+      "zh": "ser 与自我介绍：阴阳性",
+      "en": "ser & introductions: Gender"
+    },
+    "pattern": "阴阳性",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "morph": {
+              "Gender": [
+                "Masc",
+                "Fem"
+              ]
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-01-article",
+    "theme": 1,
+    "name": {
+      "zh": "ser 与自我介绍：el/la/un/una",
+      "en": "ser & introductions: Article"
+    },
+    "pattern": "el/la/un/una",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "el",
+              "la",
+              "un",
+              "una",
+              "los",
+              "las",
+              "unos",
+              "unas"
+            ],
+            "pos": "DET"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s": [
+              "lo",
+              "la",
+              "los",
+              "las"
+            ]
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-02-plural",
+    "theme": 2,
+    "name": {
+      "zh": "复数与形容词一致：名词复数",
+      "en": "Plurals & agreement: Plural"
+    },
+    "pattern": "名词复数",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "NOUN",
+            "morph": {
+              "Number": "Plur"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-02-agreement",
+    "theme": 2,
+    "name": {
+      "zh": "复数与形容词一致：形容词性数一致",
+      "en": "Plurals & agreement: Agreement"
+    },
+    "pattern": "形容词性数一致",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "morph": {
+              "Number": "Plur"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-03-estar",
+    "theme": 3,
+    "name": {
+      "zh": "estar 与位置、状态：estar",
+      "en": "estar: place & state: Estar"
+    },
+    "pattern": "estar",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "estar"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-03-ser-vs-estar",
+    "theme": 3,
+    "name": {
+      "zh": "estar 与位置、状态：ser 与 estar",
+      "en": "estar: place & state: Ser Vs Estar"
+    },
+    "pattern": "ser 与 estar",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "ser",
+              "estar"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-04-hay",
+    "theme": 4,
+    "name": {
+      "zh": "hay、数字与价格：hay",
+      "en": "hay, numbers, prices: Hay"
+    },
+    "pattern": "hay",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "hay"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-04-number",
+    "theme": 4,
+    "name": {
+      "zh": "hay、数字与价格：0–100",
+      "en": "hay, numbers, prices: Number"
+    },
+    "pattern": "0–100",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "NUM"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-04-price",
+    "theme": 4,
+    "name": {
+      "zh": "hay、数字与价格：¿Cuánto cuesta?",
+      "en": "hay, numbers, prices: Price"
+    },
+    "pattern": "¿Cuánto cuesta?",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "costar"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-05-ar-present",
+    "theme": 5,
+    "name": {
+      "zh": "-ar 动词：规则 -ar 动词现在时",
+      "en": "-ar verbs: Ar Present"
+    },
+    "pattern": "规则 -ar 动词现在时",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".*ar",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": [
+              "estar",
+              "dar"
+            ],
+            "pos": "VERB"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:ré|rás|rá|remos|réis|rán)$"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "The model tags some affirmative tú commands as indicative present, so mood cannot reliably separate them from -ar present forms."
+  },
+  {
+    "id": "es-06-er-ir-present",
+    "theme": 6,
+    "name": {
+      "zh": "-er、-ir 动词与疑问词：-er/-ir 现在时",
+      "en": "-er/-ir verbs & questions: Er Ir Present"
+    },
+    "pattern": "-er/-ir 现在时",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".*(?:er|ir)",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:ré|rás|rá|remos|réis|rán)$"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:é|í|aste|iste|ó|ió|aron|ieron|asteis|isteis)$"
+          }
+        ],
+        [
+          {
+            "s_re": "duch.*",
+            "pos": "VERB"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-06-question-words",
+    "theme": 6,
+    "name": {
+      "zh": "-er、-ir 动词与疑问词：qué、dónde、cuándo",
+      "en": "-er/-ir verbs & questions: Question Words"
+    },
+    "pattern": "qué、dónde、cuándo",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "qué",
+              "dónde",
+              "cuándo"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-07-gustar",
+    "theme": 7,
+    "name": {
+      "zh": "gustar 结构：me gusta / me gustan",
+      "en": "gustar: Gustar"
+    },
+    "pattern": "me gusta / me gustan",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "gustar"
+            ],
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-07-encantar",
+    "theme": 7,
+    "name": {
+      "zh": "gustar 结构：encantar",
+      "en": "gustar: Encantar"
+    },
+    "pattern": "encantar",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "encantar"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-08-tener",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：tener",
+      "en": "Common irregular verbs: Tener"
+    },
+    "pattern": "tener",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "tener",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-08-ir",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：ir",
+      "en": "Common irregular verbs: Ir"
+    },
+    "pattern": "ir",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "ir",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-08-hacer",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：hacer",
+      "en": "Common irregular verbs: Hacer"
+    },
+    "pattern": "hacer",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "hacer",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-08-querer",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：querer",
+      "en": "Common irregular verbs: Querer"
+    },
+    "pattern": "querer",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "querer",
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-08-poder",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：poder",
+      "en": "Common irregular verbs: Poder"
+    },
+    "pattern": "poder",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "poder",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-09-ir-a",
+    "theme": 9,
+    "name": {
+      "zh": "近将来与时间：ir a + 不定式",
+      "en": "Near future & time: Ir A"
+    },
+    "pattern": "ir a + 不定式",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "ir",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres"
+            }
+          },
+          {
+            "s": "a"
+          },
+          {
+            "morph": {
+              "VerbForm": "Inf"
+            },
+            "pos": "VERB",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-10-reflexive",
+    "theme": 10,
+    "name": {
+      "zh": "反身动词：levantarse",
+      "en": "Reflexive verbs: Reflexive"
+    },
+    "pattern": "levantarse",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "PRON",
+            "morph": {
+              "Reflex": "Yes"
+            }
+          },
+          {
+            "lemma": "levantar",
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-10-reflexive-2",
+    "theme": 10,
+    "name": {
+      "zh": "反身动词：ducharse",
+      "en": "Reflexive verbs: Reflexive"
+    },
+    "pattern": "ducharse",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "PRON",
+            "morph": {
+              "Reflex": "Yes"
+            }
+          },
+          {
+            "lemma_re": "duch.*",
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-11-direct-object",
+    "theme": 11,
+    "name": {
+      "zh": "直接宾语代词：lo、la、los、las",
+      "en": "Direct object pronouns: Direct Object"
+    },
+    "pattern": "lo、la、los、las",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "lo",
+              "la",
+              "los",
+              "las"
+            ]
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-12-gerund",
+    "theme": 12,
+    "name": {
+      "zh": "现在进行时：estar + 现在分词",
+      "en": "Present progressive: Gerund"
+    },
+    "pattern": "estar + 现在分词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "estar",
+            "pos": [
+              "AUX",
+              "VERB"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            }
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Ger"
+            },
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-13-comparison",
+    "theme": 13,
+    "name": {
+      "zh": "比较：más / menos … que",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "más / menos … que",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "más",
+              "menos",
+              "mejor",
+              "peor",
+              "mayor",
+              "menor"
+            ]
+          },
+          {
+            "s": "que",
+            "pos": [
+              "PRON",
+              "SCONJ"
+            ],
+            "gap": 20
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-13-comparison-2",
+    "theme": 13,
+    "name": {
+      "zh": "比较：tan … como",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "tan … como",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "tan",
+              "tanto"
+            ],
+            "pos": "ADV"
+          },
+          {
+            "s": "como",
+            "pos": "SCONJ",
+            "gap": 20
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-14-preterite",
+    "theme": 14,
+    "name": {
+      "zh": "简单过去时（规则）：pretérito indefinido",
+      "en": "Preterite (regular): Preterite"
+    },
+    "pattern": "pretérito indefinido",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:ría|rías|ríamos|ríais|rían)$"
+          }
+        ],
+        [
+          {
+            "lemma": [
+              "andar",
+              "caber",
+              "dar",
+              "decir",
+              "estar",
+              "hacer",
+              "haber",
+              "ir",
+              "poder",
+              "poner",
+              "querer",
+              "saber",
+              "ser",
+              "tener",
+              "traer",
+              "venir",
+              "ver"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-15-ser-ir-past",
+    "theme": 15,
+    "name": {
+      "zh": "简单过去时（不规则）：ser/ir",
+      "en": "Preterite (irregular): Ser Ir Past"
+    },
+    "pattern": "ser/ir",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "ser",
+              "ir"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Past"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-15-tener",
+    "theme": 15,
+    "name": {
+      "zh": "简单过去时（不规则）：tener",
+      "en": "Preterite (irregular): Tener"
+    },
+    "pattern": "tener",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "tener",
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-15-hacer",
+    "theme": 15,
+    "name": {
+      "zh": "简单过去时（不规则）：hacer",
+      "en": "Preterite (irregular): Hacer"
+    },
+    "pattern": "hacer",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "hacer",
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Past",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-16-imperfect",
+    "theme": 16,
+    "name": {
+      "zh": "未完成过去时：pretérito imperfecto",
+      "en": "Imperfect: Imperfect"
+    },
+    "pattern": "pretérito imperfecto",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Imp",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-17-mixed-past",
+    "theme": 17,
+    "name": {
+      "zh": "两种过去时的对比：indefinido + imperfecto",
+      "en": "Preterite vs imperfect: Mixed Past"
+    },
+    "pattern": "indefinido + imperfecto",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Past"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            },
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Past"
+            },
+            "gap": 50
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-18-indirect-object",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词：le、les",
+      "en": "Indirect object pronouns: Indirect Object"
+    },
+    "pattern": "le、les",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "PRON",
+            "morph": {
+              "Case": "Dat"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-18-double-object",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词：se lo",
+      "en": "Indirect object pronouns: Double Object"
+    },
+    "pattern": "se lo",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "se"
+          },
+          {
+            "s": [
+              "lo",
+              "la",
+              "los",
+              "las"
+            ],
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-19-perfect",
+    "theme": 19,
+    "name": {
+      "zh": "现在完成时：haber + 过去分词",
+      "en": "Present perfect: Perfect"
+    },
+    "pattern": "haber + 过去分词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "he",
+              "has",
+              "ha",
+              "hemos",
+              "habéis",
+              "han"
+            ],
+            "pos": "AUX",
+            "morph": {
+              "VerbForm": [
+                "Fin",
+                "Inf"
+              ]
+            }
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "es-20-imperative",
+    "theme": 20,
+    "name": {
+      "zh": "命令式：tú 的肯定和否定命令",
+      "en": "Imperative: Imperative"
+    },
+    "pattern": "tú 的肯定和否定命令",
+    "prerequisites": [],
+      "detector": {
+        "any": [
+          [
+            {
+              "s": [
+                "habla",
+                "come",
+                "escribe",
+                "ven",
+                "dime"
+              ],
+              "pos": [
+                "VERB",
+                "PROPN"
+              ]
+            }
+          ]
+        ]
+      },
+      "approx": true,
+      "note": "spaCy often labels second-person command forms as indicative or proper nouns, leaving imperative mood unavailable."
+  },
+  {
+    "id": "es-21-future",
+    "theme": 21,
+    "name": {
+      "zh": "将来时：简单将来时",
+      "en": "Future: Future"
+    },
+    "pattern": "简单将来时",
+    "prerequisites": [],
+      "detector": {
+        "any": [
+          [
+            {
+              "s_re": ".*(?:aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán|tendré|tendrás|tendrá|tendremos|tendrán|haré|harás|hará|haremos|harán|vendré|vendrás|vendrá|vendremos|vendrán)$",
+              "pos": [
+                "VERB",
+                "AUX"
+              ]
+            }
+          ]
+        ]
+      },
+      "approx": true,
+      "note": "The spaCy Spanish model tags common future forms as present and exposes no reliable future feature."
+  },
+  {
+    "id": "es-22-conditional",
+    "theme": 22,
+    "name": {
+      "zh": "条件式：简单条件式",
+      "en": "Conditional: Conditional"
+    },
+    "pattern": "简单条件式",
+    "prerequisites": [],
+      "detector": {
+        "any": [
+          [
+            {
+              "s_re": ".*(?:ría|rías|ríamos|ríais|rían|tendría|tendrías|tendríamos|tendrían)$",
+              "pos": [
+                "VERB",
+                "AUX"
+              ]
+            }
+          ]
+        ]
+      }
+  },
+  {
+    "id": "es-23-subjunctive",
+    "theme": 23,
+    "name": {
+      "zh": "虚拟式入门：quiero que、ojalá",
+      "en": "Intro to subjunctive: Subjunctive"
+    },
+    "pattern": "quiero que、ojalá",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Sub",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "s": "que",
+            "pos": "SCONJ"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX",
+              "ADJ"
+            ],
+            "gap": 3
+          }
+        ],
+        [
+          {
+            "s": "ojalá"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX",
+              "ADJ"
+            ],
+            "gap": 2
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "The Spanish model labels common subjunctive forms as indicative or adjectives; trigger-context matching is only a best approximation."
+  },
+  {
+    "id": "es-24-por-para",
+    "theme": 24,
+    "name": {
+      "zh": "por 与 para：两者的主要用法",
+      "en": "por vs para: Por Para"
+    },
+    "pattern": "两者的主要用法",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "por",
+              "para"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  }
+]

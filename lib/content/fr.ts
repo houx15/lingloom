@@ -109,11 +109,11 @@ export const FR_TEXTS: SampleText[] = [
     topic: { zh: "我的猫", en: "My cat" },
     genre: "intro",
     sentences: [
-      { tokens: [{ s: "Minou" }, { s: "est", w: "etre", sil: [1] }, { s: "un" }, { s: "chat", w: "chat", sil: [3] }, { s: "noir", w: "noir" }, { s: ".", p: true }],
+      { tokens: [{ s: "Minou" }, { s: "est", w: "etre", sil: [1, 2] }, { s: "un" }, { s: "chat", w: "chat", sil: [3] }, { s: "noir", w: "noir" }, { s: ".", p: true }],
         tr: { zh: "米努是一只黑猫。", en: "Minou is a black cat." } },
       { tokens: [{ s: "Il" }, { s: "adore", w: "adorer", g: "aimer", sil: [4] }, { s: "le" }, { s: "canapé", w: "canape" }, { s: ".", p: true }],
         tr: { zh: "它超爱沙发。", en: "He loves the sofa." } },
-      { tokens: [{ s: "Le" }, { s: "soir", w: "soir" }, { s: ",", p: true }, { s: "il" }, { s: "mange", w: "manger", sil: [5] }, { s: "du", g: "part" }, { s: "poisson", w: "poisson" }, { s: ".", p: true }],
+      { tokens: [{ s: "Le" }, { s: "soir", w: "soir" }, { s: ",", p: true }, { s: "il" }, { s: "mange", w: "manger", sil: [4] }, { s: "du", g: "part" }, { s: "poisson", w: "poisson" }, { s: ".", p: true }],
         tr: { zh: "晚上，它吃一些鱼。", en: "In the evening, he eats some fish." } },
       { tokens: [{ s: "Il" }, { s: "n'", join: true }, { s: "aime", w: "aimer", g: "aimer", sil: [3] }, { s: "pas", sil: [2] }, { s: "l'", join: true }, { s: "eau", w: "eau" }, { s: ".", p: true }],
         tr: { zh: "它不喜欢水。", en: "He doesn't like water." } },
