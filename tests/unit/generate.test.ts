@@ -249,7 +249,7 @@ describe("generation helpers", () => {
         "ja",
         "en",
         "手帳を買いました。",
-        [{ ...custom!, addedAt: 1 }],
+        [{ ...custom!, id: "different-id", addedAt: 1 }],
       ),
     ).toBeUndefined();
     expect(
@@ -264,8 +264,11 @@ describe("generation helpers", () => {
 
     useApp.getState().reset();
     useApp.getState().upsertGeneratedWord(custom!);
-    useApp.getState().upsertGeneratedWord(custom!);
+    useApp.getState().upsertGeneratedWord({ ...custom!, id: "different-id" });
     expect(useApp.getState().customWords).toHaveLength(1);
+    expect(useApp.getState().customWords[0].id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
     expect(
       buildKnownLemmas("ja", {}, useApp.getState().customWords),
     ).toContain("手帳");

@@ -172,9 +172,20 @@ export const useApp = create<AppState>()(
           { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
         ],
       })),
-      upsertGeneratedWord: (word) => set((s) => s.customWords.some((item) => item.id === word.id)
-        ? {}
-        : { customWords: [...s.customWords, { ...word, addedAt: Date.now() }] }),
+      upsertGeneratedWord: (word) => set((s) => {
+        const lemma = (word.lemma ?? word.s).normalize("NFC").toLowerCase();
+        return s.customWords.some((item) =>
+          item.lang === word.lang &&
+          (item.lemma ?? item.s).normalize("NFC").toLowerCase() === lemma
+        )
+          ? {}
+          : {
+            customWords: [
+              ...s.customWords,
+              { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
+            ],
+          };
+      }),
       addGeneratedText: (text) => set((s) => ({
         generatedTexts: appendGeneratedText(s.generatedTexts, text),
       })),

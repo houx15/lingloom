@@ -182,8 +182,7 @@ export function generatedWordToCustomWord(
   );
   if (staticWord || customWords.some((candidate) =>
     candidate.lang === lang &&
-    (candidate.id === word.id ||
-      normalizeLemma(candidate.lemma ?? candidate.s) === lemma)
+    normalizeLemma(candidate.lemma ?? candidate.s) === lemma
   )) return undefined;
   return {
     id: word.id,
