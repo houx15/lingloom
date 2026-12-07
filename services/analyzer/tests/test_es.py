@@ -19,6 +19,8 @@ from services.analyzer.app.es import stress_span
         ("pingüino", (3, 6)),
         ("química", (0, 3)),
         ("guía", (0, 3)),
+        ("pequeña", (2, 5)),
+        ("pequeño", (2, 5)),
         ("examen", (1, 3)),
         ("exámenes", (1, 3)),
         ("robots", (2, 6)),

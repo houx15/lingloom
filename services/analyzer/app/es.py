@@ -9,6 +9,7 @@ _ACCENTED_WEAK = set("íú")
 _ONSET_CLUSTERS = {
     "pl", "pr", "bl", "br", "cl", "cr", "dr", "tr", "fl", "fr", "gl", "gr",
     "ch", "ll", "rr",
+    "qu", "gu",
 }
 _NON_WORD = re.compile(r"^[^\wáéíóúüñ]+$", re.IGNORECASE)
 
