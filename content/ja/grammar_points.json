@@ -106,7 +106,6 @@
       "en": "Demonstratives & asking: Demo Det"
     },
     "pattern": "この・その・あの",
-    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -130,7 +129,6 @@
       "en": "Demonstratives & asking: Place"
     },
     "pattern": "ここ・そこ",
-    "includes": ["ja-10-te"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -198,7 +196,6 @@
       "en": "Numbers, time, prices: Number"
     },
     "pattern": "数词",
-    "includes": ["ja-06-particle-wo"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -241,7 +238,6 @@
       "en": "Numbers, time, prices: Price"
     },
     "pattern": "いくら",
-    "includes": ["ja-06-particle-de"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -334,7 +330,7 @@
       "en": "i-adjectives: Iadj Mod"
     },
     "pattern": "修饰名词",
-    "includes": ["ja-06-particle-wo", "ja-16-plain"],
+    "includes": ["ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -554,7 +550,6 @@
       "en": "Existence & location: Location"
     },
     "pattern": "上・下・中・前・後ろ",
-    "includes": ["ja-10-te", "ja-16-plain"],
     "prerequisites": [],
     "detector": {
       "any": [

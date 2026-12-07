@@ -212,7 +212,6 @@
       "en": "hay, numbers, prices: Number"
     },
     "pattern": "0–100",
-    "includes": ["es-06-er-ir-present"],
     "prerequisites": [],
     "detector": {
       "any": [
@@ -637,7 +636,6 @@
       "en": "Direct object pronouns: Direct Object"
     },
     "pattern": "lo、la、los、las",
-    "includes": ["es-14-preterite"],
     "prerequisites": [],
     "detector": {
       "any": [
