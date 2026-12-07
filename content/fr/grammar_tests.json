@@ -1915,6 +1915,14 @@
         "also": ["fr-01-article","fr-08-aller","fr-09-preposition-en","fr-09-preposition-au"]
       },
       {
+        "s": "Nous enverrons une lettre demain.",
+        "also": ["fr-01-article"]
+      },
+      {
+        "s": "Nous renverrons une lettre demain.",
+        "also": ["fr-01-article"]
+      },
+      {
         "s": "Vous recevrez les résultats demain.",
         "also": ["fr-01-article"]
       },

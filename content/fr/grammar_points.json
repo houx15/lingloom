@@ -282,6 +282,15 @@
           {
             "lemma": "aller"
           }
+        ],
+        [
+          {
+            "lemma": [
+              "envoyer",
+              "renvoyer"
+            ],
+            "s_re": ".*rrons$"
+          }
         ]
       ]
     }
@@ -1464,7 +1473,7 @@
               "Number": "Plur",
               "Person": "1"
             },
-            "lemma_re": "(?!aller$).+er",
+            "lemma_re": "(?!(?:aller|envoyer|renvoyer)$).+er",
             "s_re": ".*[^e]rons$"
           }
         ]
