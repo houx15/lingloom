@@ -40,11 +40,12 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
   const dictionaryWords = Object.values(WORDS[lang]);
   const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
-    .filter((word) => !dictionaryWords.some((dictionaryWord) =>
-      (dictionaryWord.lemma ?? dictionaryWord.id).normalize("NFC").toLowerCase() ===
-        (word.lemma ?? word.s).normalize("NFC").toLowerCase() &&
-      posLabelsOverlap(dictionaryWord.pos, word.pos)
-    ))
+    .filter((word) => !dictionaryWords.some((dictionaryWord) => {
+      const sameLemma =
+        (dictionaryWord.lemma ?? dictionaryWord.id).normalize("NFC").toLowerCase() ===
+          (word.lemma ?? word.s).normalize("NFC").toLowerCase();
+      return sameLemma && (!word.pos || posLabelsOverlap(dictionaryWord.pos, word.pos));
+    }))
     .map((word) => {
       const statusId = word.sourceWordId ?? word.id;
       const status: WordStatus = statuses[`${lang}:${statusId}`] ??

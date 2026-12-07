@@ -141,6 +141,28 @@ describe("review error cards", () => {
     expect(deck.some((card) => card.word.id === homograph.id)).toBe(true);
   });
 
+  it("deduplicates manual custom words by lemma when POS is missing", () => {
+    const manual = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a203",
+      lang: "es" as const,
+      s: "cerca",
+      lemma: "cerca (de)",
+      gloss: "nearby",
+      addedAt: 3,
+    };
+    const deck = buildDeck(
+      "es",
+      { "es:cerca": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [manual],
+    );
+    expect(deck.some((card) => card.word.id === manual.id)).toBe(false);
+    expect(deck.some((card) => card.word.id === "cerca")).toBe(true);
+  });
+
   it("does not require a target marker when the focus has none", () => {
     const focus = { ...buildGeneratedFocus("ja", 2, [], []), outputMarker: [] };
     expect(mockCorrect("ja", "今日はいい天気です。", focus)).toMatchObject({
