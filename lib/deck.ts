@@ -1,5 +1,6 @@
 import { createEmptyCard, type Card } from "./core/fsrs";
 import { TEXTS, WORDS } from "./content";
+import { posLabelsOverlap } from "./content/pos";
 import type { LangCode, Sentence, Word, WordStatus } from "./types";
 import type { CustomWord, StoredCard } from "./store";
 
@@ -37,10 +38,13 @@ function reviveCard(card: Card): Card {
 
 export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = [], customWords: CustomWord[] = []): DeckCard[] {
   const dictionaryWords = Object.values(WORDS[lang]);
-  const staticLemmas = new Set(dictionaryWords.map((word) => word.lemma.normalize("NFC").toLowerCase()));
   const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
-    .filter((word) => !staticLemmas.has((word.lemma ?? word.s).normalize("NFC").toLowerCase()))
+    .filter((word) => !dictionaryWords.some((dictionaryWord) =>
+      (dictionaryWord.lemma ?? dictionaryWord.id).normalize("NFC").toLowerCase() ===
+        (word.lemma ?? word.s).normalize("NFC").toLowerCase() &&
+      posLabelsOverlap(dictionaryWord.pos, word.pos)
+    ))
     .map((word) => {
       const statusId = word.sourceWordId ?? word.id;
       const status: WordStatus = statuses[`${lang}:${statusId}`] ??

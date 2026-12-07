@@ -107,6 +107,40 @@ describe("review error cards", () => {
     expect(card?.source?.s.tokens[0].s).toBe("手帳を買いました。");
   });
 
+  it("deduplicates custom words only when their dictionary lemma and POS match", () => {
+    const samePos = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a201",
+      sourceWordId: "mañana",
+      lang: "es" as const,
+      s: "mañana",
+      lemma: "mañana",
+      gloss: "tomorrow",
+      pos: { zh: "副词", en: "adverb" },
+      addedAt: 1,
+    };
+    const homograph = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a202",
+      sourceWordId: "cerca",
+      lang: "es" as const,
+      s: "cerca",
+      lemma: "cerca (de)",
+      gloss: "fence",
+      pos: { zh: "名词", en: "noun" },
+      addedAt: 2,
+    };
+    const deck = buildDeck(
+      "es",
+      { "es:mañana": "learning", "es:cerca": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [samePos, homograph],
+    );
+    expect(deck.some((card) => card.word.id === samePos.id)).toBe(false);
+    expect(deck.some((card) => card.word.id === homograph.id)).toBe(true);
+  });
+
   it("does not require a target marker when the focus has none", () => {
     const focus = { ...buildGeneratedFocus("ja", 2, [], []), outputMarker: [] };
     expect(mockCorrect("ja", "今日はいい天気です。", focus)).toMatchObject({
