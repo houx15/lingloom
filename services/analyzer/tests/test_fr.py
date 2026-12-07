@@ -152,3 +152,12 @@ def test_elision_tokens_attach_to_the_following_word() -> None:
     assert [token.s for token in result] == ["j'", "aime", "l'", "eau"]
     assert result[0].extras["join"] is True
     assert result[2].extras["join"] is True
+
+
+def test_typographic_apostrophe_elision_attaches_to_the_following_word() -> None:
+    nlp: Any = spacy.blank("fr")
+    configure_tokenizer(nlp)
+    result = tokenize("n’aime pas", nlp, EXCEPTIONS)
+
+    assert [token.s for token in result] == ["n’", "aime", "pas"]
+    assert result[0].extras["join"] is True

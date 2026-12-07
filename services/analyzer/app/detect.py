@@ -10,13 +10,18 @@ def _matches_value(actual: str, expected: Any) -> bool:
     return actual.casefold() == expected.casefold()
 
 
+def _matching_surface(surface: str) -> str:
+    return surface.replace("’", "'")
+
+
 def _matches_prefix(actual: str, expected: Any) -> bool:
     values = expected if isinstance(expected, list) else [expected]
     return any(actual.casefold().startswith(value.casefold()) for value in values)
 
 
 def _matches(matcher: dict[str, Any], token: AnalyzedToken) -> bool:
-    if "s" in matcher and not _matches_value(token.s, matcher["s"]):
+    surface = _matching_surface(token.s)
+    if "s" in matcher and not _matches_value(surface, matcher["s"]):
         return False
     if "lemma" in matcher and not _matches_value(token.lemma, matcher["lemma"]):
         return False
@@ -24,7 +29,7 @@ def _matches(matcher: dict[str, Any], token: AnalyzedToken) -> bool:
         return False
     if "s_re" in matcher and re.fullmatch(
         matcher["s_re"],
-        token.s,
+        surface,
         flags=re.IGNORECASE,
     ) is None:
         return False

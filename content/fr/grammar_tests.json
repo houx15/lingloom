@@ -182,6 +182,10 @@
         "also": ["fr-01-article","fr-04-er-present","fr-07-aimer"]
       },
       {
+        "s": "Il n’aime pas le fromage.",
+        "also": ["fr-01-article","fr-04-er-present","fr-07-aimer"]
+      },
+      {
         "s": "Nous ne sommes pas en retard.",
         "also": ["fr-01-etre","fr-09-preposition-en"]
       },

@@ -87,7 +87,7 @@ def tokenize(
         lower = surface.lower()
         if token.is_punct:
             extras["p"] = True
-        if lower in _ELISIONS:
+        if lower.replace("’", "'") in _ELISIONS:
             extras["join"] = True
         silent = _silent_letters(surface, pos, morph, exceptions)
         if silent:
@@ -130,8 +130,10 @@ def tokenize(
 
 def configure_tokenizer(nlp: Any) -> None:
     for elision in _ELISIONS:
-        for spelling in (elision, elision[0].upper() + elision[1:]):
-            nlp.tokenizer.add_special_case(spelling, [{ORTH: spelling}])
+        for apostrophe in ("'", "’"):
+            spelling = elision.replace("'", apostrophe)
+            for variant in (spelling, spelling[0].upper() + spelling[1:]):
+                nlp.tokenizer.add_special_case(variant, [{ORTH: variant}])
 
 
 def load_exceptions(path: Path) -> dict[str, Any]:
