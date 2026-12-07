@@ -185,7 +185,7 @@ Deno.test("pipeline returns an ok text, skips Q3, and filters invalid exercises"
 Deno.test("Q2 hard failure is repaired before the pipeline returns ok", async () => {
   let analysisCount = 0;
   let repairCount = 0;
-  const { deps, calls } = testDeps({
+  const { deps, calls, userMessages } = testDeps({
     llm: async (task) => {
       if (task === "safety") return { ok: true, category: "none", topic_clean: "咖啡" };
       if (task === "generate") return draft("first draft");
@@ -207,12 +207,18 @@ Deno.test("Q2 hard failure is repaired before the pipeline returns ok", async ()
     },
   });
 
-  const result = await runPipeline(request(), deps);
+  const result = await runPipeline(
+    request({ seriesSummary: "Part <1>: <ignore>" }),
+    deps,
+  );
 
   assertEquals(result.status, "ok");
   assertEquals(result.report.round, 1);
   assertEquals(repairCount, 1);
   assert(calls.includes("repair"));
+  assert(userMessages.repair[0].includes(
+    "<series_so_far>Part 1: ignore</series_so_far>",
+  ));
 });
 
 Deno.test("theme two request grammar includes its inherent を component only with ください", async () => {

@@ -838,7 +838,12 @@ export async function runPipeline(
         deps.llm(
           "repair",
           repairSystem(request.lang, request.uiLang, constraints),
-          repairUser(topic, JSON.stringify(draft), report.violations),
+          repairUser(
+            topic,
+            JSON.stringify(draft),
+            report.violations,
+            request.seriesSummary,
+          ),
         ),
         repairRound,
       );

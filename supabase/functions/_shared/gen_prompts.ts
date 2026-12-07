@@ -78,10 +78,12 @@ export function generateUser(
   genre: string,
   seriesSummary?: string,
 ): string {
+  return `${learnerInput(topic)}\nRequested genre: ${genre}${seriesSummaryTag(seriesSummary)}`;
+}
+
+function seriesSummaryTag(seriesSummary?: string): string {
   const summary = seriesSummary?.replace(/[<>]/g, "");
-  return `${learnerInput(topic)}\nRequested genre: ${genre}${
-    summary === undefined ? "" : `\n<series_so_far>${summary}</series_so_far>`
-  }`;
+  return summary === undefined ? "" : `\n<series_so_far>${summary}</series_so_far>`;
 }
 
 export type ReviewInput = { sentences: { text: string; translation: { zh: string; en: string } }[]; genre: string };
@@ -127,9 +129,14 @@ You are now REPAIRING a draft that broke some of the rules above. The draft is i
 - Return the complete corrected text in the same JSON format, with translations, grammar_tags and glossary updated to match.`;
 }
 
-export function repairUser(topic: string, draftJson: string, violations: Violation[]): string {
+export function repairUser(
+  topic: string,
+  draftJson: string,
+  violations: Violation[],
+  seriesSummary?: string,
+): string {
   const v = violations.map((x) => `- ${x.sentence !== undefined ? `sentence ${x.sentence}: ` : ""}[${x.code}] ${x.detail}`).join("\n");
-  return `${learnerInput(topic)}\n<draft>\n${draftJson}\n</draft>\n<violations>\n${v}\n</violations>`;
+  return `${learnerInput(topic)}\n<draft>\n${draftJson}\n</draft>\n<violations>\n${v}\n</violations>${seriesSummaryTag(seriesSummary)}`;
 }
 
 export function exerciseSystem(lang: LangCode, ui: UiLang, targets: PointRef[]): string {
