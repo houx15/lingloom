@@ -81,18 +81,21 @@ export function resolveLlmConfig(
   if ((format !== "anthropic" && format !== "openai") || !baseUrl || !model) {
     throw new LlmConfigError();
   }
-  try {
-    const url = new URL(baseUrl);
-    const isSecure = url.protocol === "https:";
-    const isLocalHttp = url.protocol === "http:" &&
-      ["localhost", "127.0.0.1"].includes(url.hostname);
-    if (!isSecure && !isLocalHttp) {
-      throw new Error();
-    }
-  } catch {
+  if (!isAllowedUrl(baseUrl)) {
     throw new LlmConfigError();
   }
   return { format, baseUrl, model, apiKey };
+}
+
+export function isAllowedUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ||
+      (url.protocol === "http:" &&
+        ["localhost", "127.0.0.1"].includes(url.hostname));
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeEndpoint(format: LlmFormat, baseUrl: string): string {
