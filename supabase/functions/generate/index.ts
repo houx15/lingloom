@@ -282,7 +282,7 @@ export async function handleGenerate(
   const { count, error: countError } = await service.from("events")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id)
-    .in("name", ["gen_reserved", "gen_done", "gen_rejected"])
+    .in("name", ["gen_reserved", "gen_done", "gen_failed"])
     .gte("at", since);
   if (countError) {
     await rejectEvent(service, reservationId, "gen_rejected", {
@@ -360,7 +360,7 @@ export async function handleGenerate(
         reservationId,
         result.status === "ok" || result.status === "fallback"
           ? "gen_done"
-          : "gen_rejected",
+          : "gen_failed",
         {
           lang: body.lang,
           themeNo: body.themeNo,
@@ -372,7 +372,7 @@ export async function handleGenerate(
       ).catch(() => undefined);
       send({ type: "result", ...result });
     } catch {
-      await updateEvent(service, reservationId, "gen_rejected", {
+      await updateEvent(service, reservationId, "gen_failed", {
         lang: body.lang,
         themeNo: body.themeNo,
         status: "failed",
