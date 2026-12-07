@@ -62,7 +62,10 @@ def _starts_with_liaison_vowel(
     exceptions: dict[str, Any],
 ) -> bool:
     word = surface.lower()
-    if word in exceptions.get("h_aspire", []):
+    h_aspire = exceptions.get("h_aspire", [])
+    if word in h_aspire or (
+        word.endswith(("s", "x")) and word[:-1] in h_aspire
+    ):
         return False
     return bool(word) and (word[0] in _VOWEL_STARTS or word[0] == "h")
 

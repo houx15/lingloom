@@ -118,6 +118,8 @@ class FakeNlp:
         ([FakeToken("les", "DET"), FakeToken("amis", "NOUN")], [0]),
         ([FakeToken("un", "DET"), FakeToken("homme", "NOUN")], [0]),
         ([FakeToken("les", "DET"), FakeToken("héros", "NOUN")], []),
+        ([FakeToken("les", "DET"), FakeToken("haricots", "NOUN")], []),
+        ([FakeToken("les", "DET"), FakeToken("hommes", "NOUN")], [0]),
         ([FakeToken("l'", "DET"), FakeToken("eau", "NOUN")], []),
         ([FakeToken("nous", "PRON"), FakeToken("avons", "AUX")], [0]),
         ([FakeToken("ils", "PRON"), FakeToken("sont", "AUX")], []),
