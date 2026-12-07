@@ -1,5 +1,7 @@
-from fastapi.testclient import TestClient
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
+from fastapi.testclient import TestClient
 
 from services.analyzer.app.main import create_app
 
@@ -107,3 +109,23 @@ def test_auth_is_disabled_when_token_is_unset(monkeypatch) -> None:
         )
 
     assert response.status_code == 200
+
+
+def test_concurrent_japanese_analysis_requests_are_serialized(
+    analyzer,
+    monkeypatch,
+) -> None:
+    monkeypatch.delenv("ANALYZER_TOKEN", raising=False)
+    app = create_app(lambda: analyzer)
+    payload = {"lang": "ja", "sentences": ["明日は友達と映画を見に行きます。"]}
+
+    with TestClient(app) as test_client:
+        with ThreadPoolExecutor(max_workers=16) as executor:
+            statuses = list(
+                executor.map(
+                    lambda _: test_client.post("/analyze", json=payload).status_code,
+                    range(16),
+                )
+            )
+
+    assert statuses == [200] * 16

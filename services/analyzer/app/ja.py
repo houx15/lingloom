@@ -1,5 +1,6 @@
 import json
 import re
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from .tokens import AnalyzedToken
 _KANA = re.compile(r"[\u3040-\u309f\u30a0-\u30ffー]+")
 _KANJI = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff々〆ヵヶ]")
 _KATAKANA = re.compile(r"[\u30a1-\u30f6]")
+_SUDACHI_LOCK = threading.Lock()
 
 
 def make_tokenizer() -> Any:
@@ -102,9 +104,17 @@ def tokenize(
 ) -> tuple[list[AnalyzedToken], list[int]]:
     result: list[AnalyzedToken] = []
     ambiguous: list[int] = []
-    for morph in sudachi.tokenize(text, tokenizer.Tokenizer.SplitMode.C):
-        surface = morph.surface()
-        parts = tuple(morph.part_of_speech())
+    with _SUDACHI_LOCK:
+        morphs = [
+            (
+                morph.surface(),
+                tuple(morph.part_of_speech()),
+                morph.reading_form(),
+                morph.dictionary_form(),
+            )
+            for morph in sudachi.tokenize(text, tokenizer.Tokenizer.SplitMode.C)
+        ]
+    for surface, parts, reading_form, dictionary_form in morphs:
         pos = _pos(parts)
         override = overrides.get(surface)
         reading = (
@@ -113,7 +123,6 @@ def tokenize(
             else override
         )
         if reading is None:
-            reading_form = morph.reading_form()
             reading = to_hiragana(
                 reading_form if reading_form and reading_form != "*" else surface
             )
@@ -133,7 +142,7 @@ def tokenize(
         result.append(
             AnalyzedToken(
                 s=surface,
-                lemma=morph.dictionary_form() or surface,
+                lemma=dictionary_form or surface,
                 pos=pos,
                 morph={"SudachiPOS": "|".join(parts)},
                 conj=conjugation,
