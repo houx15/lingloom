@@ -18,7 +18,23 @@ def _is_vowel(char: str) -> bool:
 
 
 def _nuclei(word: str) -> list[tuple[int, int]]:
-    vowels = [i for i, char in enumerate(word) if _is_vowel(char)]
+    vowels = [
+        i
+        for i, char in enumerate(word)
+        if _is_vowel(char)
+        and not (
+            char.lower() == "u"
+            and i > 0
+            and (
+                word[i - 1].lower() == "q"
+                or (
+                    word[i - 1].lower() == "g"
+                    and i + 1 < len(word)
+                    and word[i + 1].lower() in {"e", "é", "i", "í"}
+                )
+            )
+        )
+    ]
     nuclei: list[tuple[int, int]] = []
     i = 0
     while i < len(vowels):

@@ -17,6 +17,8 @@ from services.analyzer.app.es import stress_span
         ("guitarra", (3, 5)),
         ("quiero", (0, 4)),
         ("pingüino", (3, 6)),
+        ("química", (0, 3)),
+        ("guía", (0, 3)),
         ("examen", (1, 3)),
         ("exámenes", (1, 3)),
         ("mucho", (0, 2)),
