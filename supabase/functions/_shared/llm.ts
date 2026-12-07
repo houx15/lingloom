@@ -1,5 +1,5 @@
 import { type AiTask, normalizeAiResult } from "./contracts.ts";
-import { resolveRoute } from "./routing.ts";
+import { resolveRoute, type AiTask as RouteTask } from "./routing.ts";
 
 export type LlmFormat = "anthropic" | "openai";
 export type LlmConfig = {
@@ -16,7 +16,7 @@ export type LlmResult = {
   failureReasons: string[];
 };
 export type LlmOptions = {
-  task: AiTask;
+  task: RouteTask;
   system: string;
   user: string;
   json: true;
@@ -338,8 +338,10 @@ export async function callLLM(
             [...failureReasons],
           );
         }
-        const normalizedData = normalizeAiResult(options.task, data);
-        if (!normalizedData) {
+        const normalizedData = isInteractiveTask(options.task)
+          ? normalizeAiResult(options.task, data)
+          : data;
+        if (normalizedData === null) {
           if (hitTokenLimit && tokenAttempt < tokenRetries) {
             failureReasons.push("max_tokens");
             continue;
@@ -387,4 +389,8 @@ export async function callLLM(
     "upstream_failed",
     [...failureReasons],
   );
+}
+
+function isInteractiveTask(task: RouteTask): task is AiTask {
+  return task === "ask" || task === "grade" || task === "converse";
 }

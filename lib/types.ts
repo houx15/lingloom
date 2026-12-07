@@ -77,6 +77,42 @@ export type SampleText = {
   focus: GrammarFocus;
 };
 
+export type GenerationGenre = "story" | "dialog" | "diary" | "intro" | "any";
+export type CheckItem = {
+  q: `Q${number}`;
+  pass: boolean;
+  mandatory: boolean;
+  skipped?: true;
+  detail: string;
+};
+export type PipelineViolation = { sentence?: number; code: string; detail: string };
+export type CandidateReport = {
+  round: number;
+  checks: CheckItem[];
+  naturalness: number;
+  violations: PipelineViolation[];
+};
+export type CheckReport = CandidateReport & {
+  rounds?: CandidateReport[];
+  failureCodes?: string[];
+};
+export type GeneratedText = {
+  id: string;
+  lang: LangCode;
+  themeNo: number;
+  topic: string;
+  genre: GenerationGenre;
+  title: string;
+  stage: 1 | 2;
+  fallback: boolean;
+  sentences: Sentence[];
+  words: Record<string, Word>;
+  exercises: Exercise[];
+  report: CheckReport;
+  saved?: boolean;
+};
+export type SessionText = SampleText | (GeneratedText & { focus: GrammarFocus });
+
 export type Theme = { no: number; title: L10n; points: string; goal: L10n; level: string; stage: 1 | 2 };
 
 export type IntroItem = { id: string; glyph: string; reading: string; mnemonic: L10n; group: L10n };
