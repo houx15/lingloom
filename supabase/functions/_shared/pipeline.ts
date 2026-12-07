@@ -579,7 +579,7 @@ function candidateWord(
     normalize(item.lemma) === normalize(token.lemma)
   );
   return {
-    id: token.lemma,
+    id: `${lang}:${token.lemma}`,
     lemma: token.lemma,
     ...(token.reading ? { reading: token.reading } : {}),
     pos: labels[token.pos] ?? { zh: "表达", en: "expression" },

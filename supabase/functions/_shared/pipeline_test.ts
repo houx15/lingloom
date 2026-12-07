@@ -175,6 +175,7 @@ Deno.test("pipeline returns an ok text, skips Q3, and filters invalid exercises"
   assertEquals(result.text.exercises.length, 3);
   assertEquals(result.text.sentences[0].tokens[0].w, "ja:コーヒー");
   assertEquals(result.text.words["ja:コーヒー"].status, "new");
+  assertEquals(result.text.words["ja:コーヒー"].id, "ja:コーヒー");
   assertEquals(result.report.checks.find((check) => check.q === "Q3")?.skipped, true);
   assertEquals(calls, ["safety", "generate", "review", "exercise"]);
   assert(events.some((event) => event.step === "safety" && event.state === "start"));

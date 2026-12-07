@@ -275,6 +275,28 @@ describe("generation helpers", () => {
     useApp.getState().reset();
   });
 
+  it("keeps the same generated lemma separately for each language", () => {
+    useApp.getState().reset();
+    const lemma = "generated-word";
+    useApp.getState().upsertGeneratedWord({
+      id: `ja:${lemma}`,
+      lang: "ja",
+      s: lemma,
+      lemma,
+    });
+    useApp.getState().upsertGeneratedWord({
+      id: `es:${lemma}`,
+      lang: "es",
+      s: lemma,
+      lemma,
+    });
+    const customWords = useApp.getState().customWords;
+    expect(customWords).toHaveLength(2);
+    expect(customWords.map((word) => word.lang).sort()).toEqual(["es", "ja"]);
+    expect(new Set(customWords.map((word) => word.id)).size).toBe(2);
+    useApp.getState().reset();
+  });
+
   it("prefers generated word records to the static dictionary", () => {
     const token = { s: "コーヒー", w: "ja:コーヒー" };
     const generated = generatedText("word").words["ja:コーヒー"];
