@@ -123,6 +123,7 @@ You are now REPAIRING a draft that broke some of the rules above. The draft is i
 - Fix every listed violation with the smallest change: edit only the sentences and words named, keep everything else identical.
 - If fixing needs more target-grammar uses, add them by editing or adding a sentence, staying within the sentence limits.
 - Do not introduce new grammar or new words outside the rules while fixing.
+- When removing a construction, rewrite the clause so it stays grammatical. Never just delete a particle or ending; if no allowed rewrite exists, drop that idea.
 - Return the complete corrected text in the same JSON format, with translations, grammar_tags and glossary updated to match.`;
 }
 

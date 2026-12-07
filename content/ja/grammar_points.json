@@ -210,10 +210,10 @@
     "id": "ja-03-time",
     "theme": 3,
     "name": {
-      "zh": "数字、时间、价格：〜時〜分",
-      "en": "Numbers, time, prices: Time"
+      "zh": "数字、时间、价格：〜時〜分、〜時に",
+      "en": "Numbers, time, prices: Time, 〜時に"
     },
-    "pattern": "〜時〜分",
+    "pattern": "〜時〜分 / 〜時に",
     "prerequisites": [],
     "detector": {
       "any": [
