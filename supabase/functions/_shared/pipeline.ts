@@ -622,7 +622,14 @@ function copyToken(
     const id = `${lang}:${source.lemma}`;
     token.w = id;
     const isKnownLemma = known.has(normalize(source.lemma));
-    if (!isKnownLemma || dictionaryPosMismatch(lang, source.lemma, posClass)) {
+    const hasGloss = glossary.some((item) =>
+      normalize(item.lemma) === normalize(source.lemma) &&
+      Boolean(item.gloss.zh.trim() || item.gloss.en.trim())
+    );
+    if (
+      !isKnownLemma ||
+      (hasGloss && dictionaryPosMismatch(lang, source.lemma, posClass))
+    ) {
       words[id] ??= candidateWord(source, lang, glossary);
     }
   }

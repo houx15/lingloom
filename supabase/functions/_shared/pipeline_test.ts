@@ -207,6 +207,29 @@ Deno.test("keeps a generated entry for a known dictionary lemma with a different
   assertEquals(result.text?.words["ja:コーヒー"]?.posClass, "adverb");
 });
 
+Deno.test("does not add a known POS mismatch without a glossary gloss", async () => {
+  const { deps } = testDeps({
+    llm: async (task) => {
+      if (task === "safety") return { ok: true, category: "none", topic_clean: "咖啡" };
+      if (task === "generate") return { ...draft(), glossary: [] };
+      if (task === "review") return goodReview;
+      if (task === "exercise") return { exercises: validExercises };
+      throw new Error(`unexpected task ${task}`);
+    },
+    analyze: async (_lang, sentences) => {
+      const analysis = await makeAnalysis(sentences);
+      for (const sentence of analysis.sentences) {
+        for (const token of sentence.tokens) token.pos = "ADV";
+      }
+      return analysis;
+    },
+  });
+  const result = await runPipeline(request({ knownLemmas: ["コーヒー"] }), deps);
+  assertEquals(result.status, "ok");
+  assertEquals(result.text?.sentences[0].tokens[0].w, "ja:コーヒー");
+  assertEquals(result.text?.words["ja:コーヒー"], undefined);
+});
+
 Deno.test("Q2 hard failure is repaired before the pipeline returns ok", async () => {
   let analysisCount = 0;
   let repairCount = 0;
