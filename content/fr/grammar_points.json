@@ -226,6 +226,10 @@
             "pos": "ADJ"
           },
           {
+            "pos": "ADJ",
+            "opt": true
+          },
+          {
             "pos": "NOUN"
           }
         ],
@@ -241,6 +245,10 @@
               "ADJ",
               "NOUN"
             ]
+          },
+          {
+            "pos": "ADJ",
+            "opt": true
           },
           {
             "pos": "NOUN"

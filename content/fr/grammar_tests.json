@@ -275,6 +275,10 @@
         "also": ["fr-01-article"]
       },
       {
+        "s": "Un bon vrai café est ouvert.",
+        "also": ["fr-01-article","fr-01-etre"]
+      },
+      {
         "s": "Une jolie rue existe.",
         "also": ["fr-01-article"]
       },
