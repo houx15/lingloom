@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+import pytest
 
 from services.analyzer.app.main import create_app
 
@@ -71,6 +72,11 @@ def test_optional_bearer_auth_uses_token_comparison(monkeypatch) -> None:
             headers={"Authorization": "Bearer not-the-token"},
             json={"lang": "fr", "sentences": ["Bonjour."]},
         )
+        wrong_scheme = test_client.post(
+            "/analyze",
+            headers={"Authorization": "Basic sensitive-token"},
+            json={"lang": "fr", "sentences": ["Bonjour."]},
+        )
         authorized = test_client.post(
             "/analyze",
             headers={"Authorization": "Bearer sensitive-token"},
@@ -79,7 +85,17 @@ def test_optional_bearer_auth_uses_token_comparison(monkeypatch) -> None:
 
     assert unauthorized.status_code == 401
     assert wrong.status_code == 401
+    assert wrong_scheme.status_code == 401
     assert authorized.status_code == 200
+
+
+@pytest.mark.parametrize("token", ["", " \t\n"])
+def test_blank_analyzer_token_fails_startup(monkeypatch, token: str) -> None:
+    monkeypatch.setenv("ANALYZER_TOKEN", token)
+
+    with pytest.raises(RuntimeError, match="ANALYZER_TOKEN must be non-blank"):
+        with client():
+            pass
 
 
 def test_auth_is_disabled_when_token_is_unset(monkeypatch) -> None:

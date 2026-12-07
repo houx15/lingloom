@@ -29,6 +29,9 @@ class AnalyzeRequest(BaseModel):
 def create_app(analyzer_factory=Analyzer) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        token = os.getenv("ANALYZER_TOKEN")
+        if token is not None and not token.strip():
+            raise RuntimeError("ANALYZER_TOKEN must be non-blank when set")
         app.state.analyzer = analyzer_factory()
         yield
         app.state.analyzer = None
@@ -47,11 +50,11 @@ def create_app(analyzer_factory=Analyzer) -> FastAPI:
     ) -> dict:
         expected = os.getenv("ANALYZER_TOKEN")
         if expected is not None:
-            prefix = "Bearer "
-            supplied = authorization[len(prefix) :] if authorization and authorization.startswith(prefix) else ""
+            supplied = authorization or ""
+            expected_header = f"Bearer {expected}"
             if not hmac.compare_digest(
                 supplied.encode("utf-8"),
-                expected.encode("utf-8"),
+                expected_header.encode("utf-8"),
             ):
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
