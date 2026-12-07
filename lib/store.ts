@@ -1,0 +1,148 @@
+"use client";
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import type { LangCode, Mode, UiLang, WordStatus } from "./types";
+import type { Anchor } from "./core/sizing";
+import { CURRENT_THEME } from "./content/themes";
+import type { Card } from "./core/fsrs";
+
+export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme: number; accent?: "latam" | "spain" };
+
+export type SessionStep = "generating" | "reading" | "grammar" | "words" | "output" | "done";
+export type ActiveSession = {
+  lang: LangCode;
+  textId: string;
+  topic: string;
+  genre: string;
+  step: SessionStep;
+  startedAt: number;
+  exerciseIdx: number;
+  correct: number;
+  output?: string;
+  saved?: boolean;
+  newCount?: number;
+};
+
+export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
+
+export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
+export type CustomWord = { id: string; lang: LangCode; s: string; gloss?: string; addedAt: number };
+
+type State = {
+  onboarded: boolean;
+  uiLang: UiLang;
+  displayName: string;
+  langs: LangState[];
+  activeLang: LangCode;
+  pinnedLang?: LangCode;
+  anchor: Anchor;
+  sessionsPerDay: number;
+  silent: boolean;
+  autoAdjust: boolean;
+  reminder: boolean;
+  reminderTime: string;
+  furigana: "all" | "new" | "none";
+  showStress: boolean;
+  showSilent: boolean;
+  showGender: boolean;
+  fontScale: number;
+  wordStatus: Record<string, WordStatus>;
+  library: LibraryEntry[];
+  recentTopics: string[];
+  session: ActiveSession | null;
+  doneByDate: Record<string, { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number }>;
+  feedback: Record<string, "up" | "down">;
+  flagged: string[];
+  cards: StoredCard[];
+  userMnemonics: Record<string, string>;
+  customWords: CustomWord[];
+  wordMemoryActive: boolean;
+  tipsSeen: Record<string, boolean>;
+  set: (p: Partial<State>) => void;
+  setSession: (p: Partial<ActiveSession> | null) => void;
+  markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
+  setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
+  addCustomWord: (word: Omit<CustomWord, "id" | "addedAt">) => void;
+  updateCustomWord: (id: string, gloss: string) => void;
+  removeCustomWord: (id: string) => void;
+  addLibrary: (e: LibraryEntry) => void;
+  addTopic: (t: string) => void;
+  rate: (key: string, v: "up" | "down") => void;
+  seeTip: (k: string) => void;
+  reset: () => void;
+};
+
+export const todayKey = () => new Date().toISOString().slice(0, 10);
+
+const initial = {
+  onboarded: false,
+  uiLang: "zh" as UiLang,
+  displayName: "",
+  langs: [] as LangState[],
+  activeLang: "ja" as LangCode,
+  pinnedLang: undefined,
+  anchor: 10 as Anchor,
+  sessionsPerDay: 2,
+  silent: false,
+  autoAdjust: true,
+  reminder: false,
+  reminderTime: "20:30",
+  furigana: "all" as const,
+  showStress: true,
+  showSilent: true,
+  showGender: true,
+  fontScale: 1,
+  wordStatus: {},
+  library: [] as LibraryEntry[],
+  recentTopics: [] as string[],
+  session: null,
+  doneByDate: {},
+  feedback: {},
+  flagged: [] as string[],
+  cards: [] as StoredCard[],
+  userMnemonics: {},
+  customWords: [] as CustomWord[],
+  wordMemoryActive: false,
+  tipsSeen: {},
+};
+
+export const useApp = create<State>()(
+  persist(
+    (set) => ({
+      ...initial,
+      set: (p) => set(p),
+      setSession: (p) =>
+        set((s) => ({ session: p === null ? null : ({ ...(s.session ?? {}), ...p } as ActiveSession) })),
+      markDone: (type, minutes, lang) =>
+        set((s) => {
+          const k = todayKey();
+          const cur = s.doneByDate[k] ?? {};
+          const langs = Array.isArray(cur[type]) ? cur[type]! : [];
+          return { doneByDate: { ...s.doneByDate, [k]: { ...cur, [type]: langs.includes(lang) ? langs : [...langs, lang], minutes: (cur.minutes ?? 0) + minutes } } };
+        }),
+      setWordStatus: (lang, id, st) => set((s) => ({ wordStatus: { ...s.wordStatus, [`${lang}:${id}`]: st } })),
+      addCustomWord: (word) => set((s) => ({
+        customWords: [
+          ...s.customWords,
+          { ...word, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, addedAt: Date.now() },
+        ],
+      })),
+      updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
+      removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),
+      addLibrary: (e) => set((s) => ({ library: [e, ...s.library] })),
+      addTopic: (t) => set((s) => ({ recentTopics: [t, ...s.recentTopics.filter((x) => x !== t)].slice(0, 20) })),
+      rate: (key, v) => set((s) => ({ feedback: { ...s.feedback, [key]: v } })),
+      seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),
+      reset: () => set({ ...initial }),
+    }),
+    { name: "lingloom-v1" },
+  ),
+);
+
+export const defaultLang = (code: LangCode, mode: Mode = "main"): LangState => ({
+  code,
+  mode,
+  dailyLimit: 10,
+  theme: CURRENT_THEME[code],
+  accent: code === "es" ? "latam" : undefined,
+});
