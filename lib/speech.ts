@@ -1,25 +1,258 @@
 "use client";
 import type { LangCode } from "./types";
+import { supabase } from "./supabase";
 
-const VOICE_LANG: Record<LangCode, string> = { ja: "ja-JP", es: "es-MX", fr: "fr-FR" };
+const VOICE_LANG: Record<LangCode, string> = {
+  ja: "ja-JP",
+  es: "es-MX",
+  fr: "fr-FR",
+};
+const LANGUAGE_CODE: Record<LangCode, string> = {
+  ja: "ja",
+  es: "es-MX",
+  fr: "fr",
+};
+const AUDIO_LIMIT = 1.5 * 1024 * 1024;
+const CACHE_MODEL = "doubao-seed-tts-3.0";
+const CACHE_VOICES: Record<LangCode, string> = {
+  ja: "multi_female_tuanzi_v3_uranus_bigtts",
+  es: "multi_female_tuanzi_v3_uranus_bigtts",
+  fr: "multi_female_tuanzi_v3_uranus_bigtts",
+};
 
-/** Prototype TTS via the browser's speech synthesis (the product will use cloud neural voices). */
-export function speak(text: string, lang: LangCode, rate = 1, onEnd?: () => void): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+let sharedAudio: HTMLAudioElement | null = null;
+let playbackId = 0;
+let activeFinish: (() => void) | null = null;
+const audioUrlCache = new Map<string, string>();
+
+function boundedRate(rate: number): number {
+  const clamped = Math.min(2, Math.max(0.5, rate));
+  return Number((Math.round(clamped / 0.05) * 0.05).toFixed(2));
+}
+
+async function cacheKey(lang: LangCode, text: string, speed: number): Promise<string> {
+  const value = [
+    "v1",
+    CACHE_MODEL,
+    CACHE_VOICES[lang],
+    LANGUAGE_CODE[lang],
+    speed,
+    text,
+  ].join("|");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function getSharedAudio(): HTMLAudioElement {
+  if (!sharedAudio) sharedAudio = new Audio();
+  return sharedAudio;
+}
+
+function stopCurrentAudio(): void {
+  if (!sharedAudio) return;
+  sharedAudio.onended = null;
+  sharedAudio.onerror = null;
+  sharedAudio.pause();
+  sharedAudio.removeAttribute("src");
+  sharedAudio.load();
+}
+
+export function stopSpeaking(): void {
+  playbackId++;
+  stopCurrentAudio();
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+  const finish = activeFinish;
+  activeFinish = null;
+  finish?.();
+}
+
+function speakInBrowser(
+  text: string,
+  lang: LangCode,
+  rate: number,
+  finish: () => void,
+): void {
+  if (
+    typeof window === "undefined" ||
+    !("speechSynthesis" in window) ||
+    typeof SpeechSynthesisUtterance === "undefined"
+  ) {
+    finish();
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = VOICE_LANG[lang];
+  utterance.rate = boundedRate(rate);
+  const voice = window.speechSynthesis.getVoices().find((item) =>
+    item.lang.startsWith(VOICE_LANG[lang].slice(0, 2))
+  );
+  if (voice) utterance.voice = voice;
+  utterance.onend = finish;
+  utterance.onerror = finish;
+  window.speechSynthesis.speak(utterance);
+}
+
+export function speak(
+  text: string,
+  lang: LangCode,
+  rate = 1,
+  onEnd?: () => void,
+): boolean {
+  stopSpeaking();
+  const id = playbackId;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    if (activeFinish === finish) activeFinish = null;
     onEnd?.();
+  };
+  activeFinish = finish;
+  const fallback = () => {
+    if (id !== playbackId || finished) return;
+    stopCurrentAudio();
+    try {
+      speakInBrowser(text, lang, rate, finish);
+    } catch {
+      finish();
+    }
+  };
+  if (typeof window === "undefined") {
+    finish();
     return false;
   }
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = VOICE_LANG[lang];
-  u.rate = rate;
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.startsWith(VOICE_LANG[lang].slice(0, 2)));
-  if (v) u.voice = v;
-  u.onend = () => onEnd?.();
-  u.onerror = () => onEnd?.();
-  window.speechSynthesis.speak(u);
+
+  void (async () => {
+    try {
+      if (!supabase) {
+        fallback();
+        return;
+      }
+      const { data, error } = await supabase.auth.getSession();
+      if (id !== playbackId || finished) return;
+      if (error || !data.session) {
+        fallback();
+        return;
+      }
+      const speed = boundedRate(rate);
+      const key = await cacheKey(lang, text, speed);
+      let url = audioUrlCache.get(key);
+      if (!url) {
+        const result = await supabase.functions.invoke<{ url?: unknown }>(
+          "speech",
+          { body: { op: "tts", lang, text, speed } },
+        );
+        if (id !== playbackId || finished) return;
+        if (result.error || typeof result.data?.url !== "string") {
+          fallback();
+          return;
+        }
+        url = result.data.url;
+        audioUrlCache.set(key, url);
+      }
+      if (id !== playbackId || finished) return;
+      const audio = getSharedAudio();
+      audio.onended = finish;
+      audio.onerror = fallback;
+      audio.src = url;
+      try {
+        await audio.play();
+      } catch {
+        fallback();
+      }
+    } catch {
+      fallback();
+    }
+  })();
   return true;
 }
 
-export function stopSpeaking() {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return btoa(binary);
+}
+
+export function encodeWav(samples: Float32Array, sampleRate: number): Uint8Array {
+  const bytes = new Uint8Array(44 + samples.length * 2);
+  const view = new DataView(bytes.buffer);
+  const write = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) {
+      view.setUint8(offset + i, value.charCodeAt(i));
+    }
+  };
+  write(0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  write(8, "WAVE");
+  write(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  write(36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const sample = Math.max(-1, Math.min(1, samples[i]!));
+    view.setInt16(
+      44 + i * 2,
+      sample < 0 ? sample * 32768 : sample * 32767,
+      true,
+    );
+  }
+  return bytes;
+}
+
+async function blobToWav(blob: Blob): Promise<Uint8Array> {
+  const context = new AudioContext();
+  try {
+    const decoded = await context.decodeAudioData(await blob.arrayBuffer());
+    const samples = new Float32Array(decoded.length);
+    for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+      const values = decoded.getChannelData(channel);
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] += values[i]! / decoded.numberOfChannels;
+      }
+    }
+    const sampleRate = 16_000;
+    const outputLength = Math.ceil(samples.length * sampleRate / decoded.sampleRate);
+    const offline = new OfflineAudioContext(1, outputLength, sampleRate);
+    const mono = offline.createBuffer(1, samples.length, decoded.sampleRate);
+    mono.copyToChannel(samples, 0);
+    const source = offline.createBufferSource();
+    source.buffer = mono;
+    source.connect(offline.destination);
+    source.start();
+    const resampled = await offline.startRendering();
+    return encodeWav(resampled.getChannelData(0), sampleRate);
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+}
+
+export async function transcribe(blob: Blob, lang: LangCode): Promise<string | null> {
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) return null;
+    const wav = await blobToWav(blob);
+    if (wav.length > AUDIO_LIMIT) return null;
+    const result = await supabase.functions.invoke<{ text?: unknown }>(
+      "speech",
+      { body: { op: "asr", lang, audio: toBase64(wav) } },
+    );
+    if (result.error || typeof result.data?.text !== "string") return null;
+    return result.data.text;
+  } catch {
+    return null;
+  }
 }
