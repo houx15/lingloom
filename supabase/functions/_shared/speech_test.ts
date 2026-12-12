@@ -150,6 +150,33 @@ Deno.test("ASR times out when the query remains pending", async () => {
   );
 });
 
+Deno.test("ASR aborts a pending fetch at its deadline", async () => {
+  let calls = 0;
+  const fetcher: typeof fetch = (_input, init) =>
+    new Promise((_resolve, reject) => {
+      calls++;
+      const signal = init?.signal;
+      assert(signal instanceof AbortSignal);
+      if (signal.aborted) {
+        reject(signal.reason);
+        return;
+      }
+      signal.addEventListener("abort", () => reject(signal.reason), {
+        once: true,
+      });
+    });
+  const started = Date.now();
+  await assertRejects(
+    () =>
+      transcribe(fetcher, "unused-test-key", "ja", wavBase64(), {
+        timeoutMs: 50,
+      }),
+    "asr_timeout",
+  );
+  assertEquals(calls, 1);
+  assert(Date.now() - started < 1_000);
+});
+
 Deno.test("ASR rejects non-200 submit and query responses", async () => {
   await assertRejects(
     () =>

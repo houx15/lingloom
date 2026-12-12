@@ -171,7 +171,7 @@ export function speak(
       if (!url) {
         const result = await supabase.functions.invoke<{ url?: unknown }>(
           "speech",
-          { body: { op: "tts", lang, text, speed } },
+          { body: { op: "tts", lang, text, speed }, timeout: 25_000 },
         );
         if (id !== playbackId || finished) return;
         if (result.error || typeof result.data?.url !== "string") {
@@ -275,7 +275,7 @@ export async function transcribe(blob: Blob, lang: LangCode): Promise<string | n
     if (wav.length > AUDIO_LIMIT) return null;
     const result = await supabase.functions.invoke<{ text?: unknown }>(
       "speech",
-      { body: { op: "asr", lang, audio: toBase64(wav) } },
+      { body: { op: "asr", lang, audio: toBase64(wav) }, timeout: 30_000 },
     );
     if (result.error || typeof result.data?.text !== "string") return null;
     return result.data.text;

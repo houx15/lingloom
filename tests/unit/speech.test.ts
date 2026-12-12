@@ -11,6 +11,13 @@ afterEach(() => {
 
 async function freshSpeech() {
   vi.resetModules();
+  vi.doMock("@/lib/supabase", () => ({ supabase: null }));
+  return await import("@/lib/speech");
+}
+
+async function freshSpeechWithSupabase(supabase: unknown) {
+  vi.resetModules();
+  vi.doMock("@/lib/supabase", () => ({ supabase }));
   return await import("@/lib/speech");
 }
 
@@ -72,6 +79,35 @@ function stubSpeechApis() {
       inSpeakCall = value;
     },
   };
+}
+
+function stubAudioDecoding() {
+  const samples = new Float32Array([0]);
+  class MockAudioContext {
+    async decodeAudioData() {
+      return {
+        length: samples.length,
+        numberOfChannels: 1,
+        sampleRate: 16_000,
+        getChannelData: () => samples,
+      };
+    }
+    async close() {}
+  }
+  class MockOfflineAudioContext {
+    destination = {};
+    createBuffer() {
+      return { copyToChannel() {} };
+    }
+    createBufferSource() {
+      return { buffer: null as unknown, connect() {}, start() {} };
+    }
+    async startRendering() {
+      return { getChannelData: () => samples };
+    }
+  }
+  vi.stubGlobal("AudioContext", MockAudioContext);
+  vi.stubGlobal("OfflineAudioContext", MockOfflineAudioContext);
 }
 
 describe("pronunciation alignment", () => {
@@ -167,6 +203,59 @@ describe("speech fallback", () => {
     expect(onEnd).not.toHaveBeenCalled();
     speak("コーヒー", "ja", 1);
     expect(api.playCalls).toHaveLength(1);
+  });
+
+  it("falls back once when the TTS function invocation times out", async () => {
+    const api = stubSpeechApis();
+    let invokedTimeout: number | undefined;
+    const invoke = vi.fn(
+      async (name: string, options: { timeout: number }) => {
+        expect(name).toBe("speech");
+        invokedTimeout = options.timeout;
+        return { data: null, error: new Error("Function request timeout") };
+      },
+    );
+    const { speak } = await freshSpeechWithSupabase({
+      auth: {
+        getSession: async () => ({
+          data: { session: { user: { id: "test-user" } } },
+          error: null,
+        }),
+      },
+      functions: { invoke },
+    });
+    const onEnd = vi.fn();
+    speak("喫茶店", "ja", 1, onEnd);
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(api.speakBrowser).toHaveBeenCalledOnce());
+    expect(invokedTimeout).toBe(25_000);
+    api.utterances[0]!.onend?.();
+    api.utterances[0]!.onerror?.();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("returns null when the ASR function invocation times out", async () => {
+    stubAudioDecoding();
+    let invokedTimeout: number | undefined;
+    const invoke = vi.fn(
+      async (name: string, options: { timeout: number }) => {
+        expect(name).toBe("speech");
+        invokedTimeout = options.timeout;
+        return { data: null, error: new Error("Function request timeout") };
+      },
+    );
+    const { transcribe } = await freshSpeechWithSupabase({
+      auth: {
+        getSession: async () => ({
+          data: { session: { user: { id: "test-user" } } },
+          error: null,
+        }),
+      },
+      functions: { invoke },
+    });
+    await expect(transcribe(new Blob(["audio"]), "ja")).resolves.toBeNull();
+    expect(invoke).toHaveBeenCalledOnce();
+    expect(invokedTimeout).toBe(30_000);
   });
 
   it("uses browser speech when signed out", async () => {

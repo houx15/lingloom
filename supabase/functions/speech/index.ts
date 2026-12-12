@@ -186,6 +186,7 @@ async function synthesize(
     {
       method: "POST",
       headers,
+      signal: AbortSignal.timeout(20_000),
       body: JSON.stringify({
         text,
         model_id: TTS_MODEL_ID,

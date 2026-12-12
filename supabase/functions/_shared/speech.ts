@@ -222,6 +222,8 @@ export async function transcribe(
     sleep?: (ms: number) => Promise<void>;
   } = {},
 ): Promise<string> {
+  const timeoutMs = options.timeoutMs ?? 15_000;
+  const deadline = Date.now() + timeoutMs;
   const language = lang === "ja" ? "ja-JP" : lang === "es" ? "es-MX" : "fr-FR";
   const requestId = crypto.randomUUID();
   const headers = requestHeaders(key, requestId);
@@ -230,7 +232,28 @@ export async function transcribe(
     audio: { data: wavBase64, language, format: "wav" },
     request: { model_name: "bigmodel" },
   };
-  const submit = await fetcher(AUC_SUBMIT, {
+  const fetchUntilDeadline = async (
+    input: RequestInfo | URL,
+    init: RequestInit,
+  ): Promise<Response> => {
+    try {
+      const response = await fetcher(input, {
+        ...init,
+        signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+      });
+      if (Date.now() >= deadline) throw new Error("asr_timeout");
+      return response;
+    } catch (error) {
+      if (
+        Date.now() >= deadline ||
+        (error instanceof Error &&
+          (error.name === "TimeoutError" || error.name === "AbortError" ||
+            error.message === "asr_timeout"))
+      ) throw new Error("asr_timeout");
+      throw error;
+    }
+  };
+  const submit = await fetchUntilDeadline(AUC_SUBMIT, {
     method: "POST",
     headers,
     body: JSON.stringify(body),
@@ -245,13 +268,12 @@ export async function transcribe(
   if (immediateText) return immediateText;
 
   const intervalMs = options.pollIntervalMs ?? 500;
-  const timeoutMs = options.timeoutMs ?? 15_000;
   const sleep = options.sleep ??
     ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
-  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    await sleep(intervalMs);
-    const query = await fetcher(AUC_QUERY, {
+    await sleep(Math.min(Math.max(0, intervalMs), deadline - Date.now()));
+    if (Date.now() >= deadline) break;
+    const query = await fetchUntilDeadline(AUC_QUERY, {
       method: "POST",
       headers,
       body: "{}",
