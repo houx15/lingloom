@@ -200,18 +200,18 @@ async function synthesize(
   const storage = service.storage.from("tts-cache");
   const mp3Buffer = new ArrayBuffer(mp3.byteLength);
   new Uint8Array(mp3Buffer).set(mp3);
-  const [mp3Upload, jsonUpload] = await Promise.all([
-    storage.upload(mp3Path, new Blob([mp3Buffer], { type: "audio/mpeg" }), {
-      contentType: "audio/mpeg",
-      upsert: true,
-    }),
-    storage.upload(
-      jsonPath,
-      new Blob([JSON.stringify({ words })], { type: "application/json" }),
-      { contentType: "application/json", upsert: true },
-    ),
-  ]);
-  if (mp3Upload.error || jsonUpload.error) throw new Error("tts_cache_write_failed");
+  const mp3Upload = await storage.upload(
+    mp3Path,
+    new Blob([mp3Buffer], { type: "audio/mpeg" }),
+    { contentType: "audio/mpeg", upsert: true },
+  );
+  if (mp3Upload.error) throw new Error("tts_cache_write_failed");
+  const jsonUpload = await storage.upload(
+    jsonPath,
+    new Blob([JSON.stringify({ words })], { type: "application/json" }),
+    { contentType: "application/json", upsert: true },
+  );
+  if (jsonUpload.error) throw new Error("tts_cache_write_failed");
   return { url: publicAudioUrl(supabaseUrl, mp3Path), words };
 }
 
