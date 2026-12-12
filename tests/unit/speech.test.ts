@@ -3,11 +3,76 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/supabase", () => ({ supabase: null }));
 
 import { alignPronunciation } from "@/lib/core/pronounce";
-import { encodeWav, speak } from "@/lib/speech";
+import { encodeWav } from "@/lib/speech";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+async function freshSpeech() {
+  vi.resetModules();
+  return await import("@/lib/speech");
+}
+
+function stubSpeechApis() {
+  const utterances: MockUtterance[] = [];
+  const playCalls: {
+    src: string;
+    synchronous: boolean;
+    onended: (() => void) | null;
+    onerror: (() => void) | null;
+  }[] = [];
+  let inSpeakCall = false;
+  class MockAudio {
+    src = "";
+    onended: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    pause() {}
+    load() {}
+    removeAttribute(name: string) {
+      if (name === "src") this.src = "";
+    }
+    play() {
+      playCalls.push({
+        src: this.src,
+        synchronous: inSpeakCall,
+        onended: this.onended,
+        onerror: this.onerror,
+      });
+      return Promise.resolve();
+    }
+  }
+  class MockUtterance {
+    lang = "";
+    rate = 1;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    voice: SpeechSynthesisVoice | null = null;
+    constructor(readonly text: string) {}
+  }
+  const speakBrowser = vi.fn((utterance: MockUtterance) => {
+    utterances.push(utterance);
+  });
+  const cancel = vi.fn(() => utterances.at(-1)?.onerror?.());
+  vi.stubGlobal("Audio", MockAudio);
+  vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+  vi.stubGlobal("window", {
+    speechSynthesis: {
+      getVoices: () => [],
+      speak: speakBrowser,
+      cancel,
+    },
+  });
+  return {
+    utterances,
+    playCalls,
+    speakBrowser,
+    cancel,
+    setInSpeakCall(value: boolean) {
+      inSpeakCall = value;
+    },
+  };
+}
 
 describe("pronunciation alignment", () => {
   it("scores an exact match as 100", () => {
@@ -57,34 +122,60 @@ describe("WAV encoding", () => {
 });
 
 describe("speech fallback", () => {
-  it("uses browser speech when signed out", () => {
-    const speakBrowser = vi.fn();
-    const utterance = { lang: "", rate: 1 };
-    class MockUtterance {
-      lang = "";
-      rate = 1;
-      onend: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      voice: SpeechSynthesisVoice | null = null;
-      constructor(readonly text: string) {}
-    }
-    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
-    vi.stubGlobal("window", {
-      speechSynthesis: {
-        getVoices: () => [],
-        speak: (value: MockUtterance) => {
-          Object.assign(utterance, value);
-          speakBrowser(value);
-        },
-        cancel: vi.fn(),
-      },
-    });
+  it("does not finish superseded speech and finishes the current speech once", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
+    const onEndA = vi.fn();
+    const onEndB = vi.fn();
+    speak("A", "ja", 1, onEndA);
+    const utteranceA = api.utterances[0]!;
+    speak("B", "ja", 1, onEndB);
+    expect(onEndA).not.toHaveBeenCalled();
+    utteranceA.onerror?.();
+    expect(onEndA).not.toHaveBeenCalled();
+    const utteranceB = api.utterances[1]!;
+    utteranceB.onend?.();
+    utteranceB.onerror?.();
+    expect(onEndB).toHaveBeenCalledOnce();
+  });
+
+  it("keeps stopSpeaking's explicit onEnd behavior", async () => {
+    const api = stubSpeechApis();
+    const { speak, stopSpeaking } = await freshSpeech();
+    const onEnd = vi.fn();
+    speak("喫茶店", "ja", 0.9, onEnd);
+    expect(api.speakBrowser).toHaveBeenCalledOnce();
+    expect(api.utterances[0]!.lang).toBe("ja-JP");
+    expect(api.utterances[0]!.rate).toBe(0.9);
+    stopSpeaking();
+    api.utterances[0]!.onend?.();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("unlocks the shared audio synchronously once with silent WAV", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
+    const onEnd = vi.fn();
+    api.setInSpeakCall(true);
+    speak("喫茶店", "ja", 1, onEnd);
+    api.setInSpeakCall(false);
+    expect(api.playCalls).toHaveLength(1);
+    expect(api.playCalls[0]!.synchronous).toBe(true);
+    expect(api.playCalls[0]!.src).toMatch(/^data:audio\/wav;base64,/);
+    expect(api.playCalls[0]!.onended).toBeNull();
+    expect(api.playCalls[0]!.onerror).toBeNull();
+    expect(onEnd).not.toHaveBeenCalled();
+    speak("コーヒー", "ja", 1);
+    expect(api.playCalls).toHaveLength(1);
+  });
+
+  it("uses browser speech when signed out", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
     const onEnd = vi.fn();
     expect(speak("喫茶店", "ja", 0.9, onEnd)).toBe(true);
-    expect(speakBrowser).toHaveBeenCalledOnce();
-    expect(utterance.lang).toBe("ja-JP");
-    expect(utterance.rate).toBe(0.9);
-    const called = speakBrowser.mock.calls[0]![0] as MockUtterance;
+    expect(api.speakBrowser).toHaveBeenCalledOnce();
+    const called = api.utterances[0]!;
     called.onend?.();
     called.onerror?.();
     expect(onEnd).toHaveBeenCalledOnce();

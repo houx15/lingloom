@@ -22,7 +22,8 @@ const CACHE_VOICES: Record<LangCode, string> = {
 
 let sharedAudio: HTMLAudioElement | null = null;
 let playbackId = 0;
-let activeFinish: (() => void) | null = null;
+let activeFinish: ((force?: boolean) => void) | null = null;
+let audioUnlocked = false;
 const audioUrlCache = new Map<string, string>();
 
 function boundedRate(rate: number): number {
@@ -59,15 +60,39 @@ function stopCurrentAudio(): void {
   sharedAudio.load();
 }
 
-export function stopSpeaking(): void {
+function stopPlayback(fireOnEnd: boolean): void {
   playbackId++;
   stopCurrentAudio();
+  const finish = activeFinish;
+  activeFinish = null;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
-  const finish = activeFinish;
-  activeFinish = null;
-  finish?.();
+  if (fireOnEnd) finish?.(true);
+}
+
+function unlockSharedAudio(): void {
+  if (audioUnlocked || typeof window === "undefined") return;
+  try {
+    const audio = getSharedAudio();
+    audio.onended = null;
+    audio.onerror = null;
+    audio.src = `data:audio/wav;base64,${
+      toBase64(encodeWav(new Float32Array([0]), 8_000))
+    }`;
+    audioUnlocked = true;
+    try {
+      void audio.play().catch(() => {});
+    } catch {
+      return;
+    }
+  } catch {
+    return;
+  }
+}
+
+export function stopSpeaking(): void {
+  stopPlayback(true);
 }
 
 function speakInBrowser(
@@ -102,11 +127,11 @@ export function speak(
   rate = 1,
   onEnd?: () => void,
 ): boolean {
-  stopSpeaking();
+  stopPlayback(false);
   const id = playbackId;
   let finished = false;
-  const finish = () => {
-    if (finished) return;
+  const finish = (force = false) => {
+    if (finished || (!force && id !== playbackId)) return;
     finished = true;
     if (activeFinish === finish) activeFinish = null;
     onEnd?.();
@@ -125,6 +150,8 @@ export function speak(
     finish();
     return false;
   }
+
+  unlockSharedAudio();
 
   void (async () => {
     try {
@@ -156,7 +183,7 @@ export function speak(
       }
       if (id !== playbackId || finished) return;
       const audio = getSharedAudio();
-      audio.onended = finish;
+      audio.onended = () => finish();
       audio.onerror = fallback;
       audio.src = url;
       try {
