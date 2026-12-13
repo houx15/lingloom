@@ -8,7 +8,7 @@ export const ES_WORDS: Record<string, Word> = {
   mucho: { id: "mucho", lemma: "mucho", pos: POS.adv, gloss: { zh: "很，很多", en: "a lot, much" }, status: "mastered" },
   cafe: { id: "cafe", lemma: "café", pos: POS.n, gender: "m", gloss: { zh: "咖啡；咖啡馆", en: "coffee; café" }, status: "mastered" },
   cada: { id: "cada", lemma: "cada", pos: POS.a, gloss: { zh: "每个", en: "each, every" }, status: "learning" },
-  manana: { id: "manana", lemma: "mañana", pos: POS.n, gender: "f", gloss: { zh: "早上；明天", en: "morning; tomorrow" }, status: "learning" },
+  manana: { id: "manana", lemma: "mañana", pos: POS.nAdv, gender: "f", gloss: { zh: "早上；明天", en: "morning; tomorrow" }, status: "learning" },
   tomar: { id: "tomar", lemma: "tomar", pos: POS.v, gloss: { zh: "喝；拿", en: "to drink; to take" }, status: "learning" },
   leche: { id: "leche", lemma: "leche", pos: POS.n, gender: "f", gloss: { zh: "牛奶", en: "milk" }, status: "new" },
   hay: { id: "hay", lemma: "hay", pos: POS.exp, gloss: { zh: "有（存在）", en: "there is / are" }, status: "mastered" },

@@ -1,5 +1,5 @@
 import { type AiTask, normalizeAiResult } from "./contracts.ts";
-import { resolveRoute } from "./routing.ts";
+import { resolveRoute, type AiTask as RouteTask } from "./routing.ts";
 
 export type LlmFormat = "anthropic" | "openai";
 export type LlmConfig = {
@@ -16,7 +16,7 @@ export type LlmResult = {
   failureReasons: string[];
 };
 export type LlmOptions = {
-  task: AiTask;
+  task: RouteTask;
   system: string;
   user: string;
   json: true;
@@ -81,18 +81,21 @@ export function resolveLlmConfig(
   if ((format !== "anthropic" && format !== "openai") || !baseUrl || !model) {
     throw new LlmConfigError();
   }
-  try {
-    const url = new URL(baseUrl);
-    const isSecure = url.protocol === "https:";
-    const isLocalHttp = url.protocol === "http:" &&
-      ["localhost", "127.0.0.1"].includes(url.hostname);
-    if (!isSecure && !isLocalHttp) {
-      throw new Error();
-    }
-  } catch {
+  if (!isAllowedUrl(baseUrl)) {
     throw new LlmConfigError();
   }
   return { format, baseUrl, model, apiKey };
+}
+
+export function isAllowedUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ||
+      (url.protocol === "http:" &&
+        ["localhost", "127.0.0.1"].includes(url.hostname));
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeEndpoint(format: LlmFormat, baseUrl: string): string {
@@ -338,8 +341,10 @@ export async function callLLM(
             [...failureReasons],
           );
         }
-        const normalizedData = normalizeAiResult(options.task, data);
-        if (!normalizedData) {
+        const normalizedData = isInteractiveTask(options.task)
+          ? normalizeAiResult(options.task, data)
+          : data;
+        if (normalizedData === null) {
           if (hitTokenLimit && tokenAttempt < tokenRetries) {
             failureReasons.push("max_tokens");
             continue;
@@ -387,4 +392,8 @@ export async function callLLM(
     "upstream_failed",
     [...failureReasons],
   );
+}
+
+function isInteractiveTask(task: RouteTask): task is AiTask {
+  return task === "ask" || task === "grade" || task === "converse";
 }

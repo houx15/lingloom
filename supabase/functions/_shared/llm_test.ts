@@ -94,6 +94,25 @@ Deno.test("parses LLM_CONFIG with whitespace or comma separators", () => {
   );
 });
 
+Deno.test("pipeline tasks return parsed JSON without interactive-task normalization", async () => {
+  const safety = {
+    ok: true,
+    category: "none",
+    topic_clean: "coffee",
+  };
+  const result = await callLLM({
+    task: "safety",
+    system: "system",
+    user: "user",
+    json: true,
+  }, {
+    env: envFor(),
+    fetcher: async () => anthropicResponse(safety),
+  });
+
+  assertEquals(result.data, safety);
+});
+
 Deno.test("resolves legacy LLM_CONFIG when split values are absent", () => {
   const env = envFor({
     LLM_FORMAT: "",

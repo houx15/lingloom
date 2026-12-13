@@ -8,8 +8,8 @@ import { Button, Card, Chip, SectionTitle } from "@/components/ui";
 import { TopBar } from "@/components/TopBar";
 import { Tip } from "@/components/Tip";
 import { useApp } from "@/lib/store";
+import { buildSeriesSummary } from "@/lib/generate";
 import { useActive } from "@/lib/hooks";
-import { pickText } from "@/lib/content";
 import { checkTopic } from "@/lib/safety";
 import { useL } from "@/lib/l10n";
 
@@ -29,7 +29,7 @@ export default function Learn() {
   const [blocked, setBlocked] = useState(false);
   const series = app.library.filter((e) => e.lang === code).slice(0, 2);
 
-  const go = (raw: string, seriesOf?: number) => {
+  const go = (raw: string, seriesEntry?: (typeof app.library)[number]) => {
     const tp = raw.trim();
     if (!tp) return;
     const chk = checkTopic(tp);
@@ -37,11 +37,20 @@ export default function Learn() {
       setBlocked(true);
       return;
     }
-    const text = pickText(code, tp);
     app.addTopic(tp);
     app.setSession(null);
-    app.setSession({ lang: code, textId: text.id, topic: tp, genre, step: "generating", startedAt: Date.now(), exerciseIdx: 0, correct: 0 });
-    void seriesOf;
+    app.setSession({
+      lang: code,
+      textId: "",
+      topic: tp,
+      themeNo: st.theme,
+      genre,
+      step: "generating",
+      startedAt: Date.now(),
+      exerciseIdx: 0,
+      correct: 0,
+      ...(seriesEntry ? { seriesSummary: buildSeriesSummary(seriesEntry) } : {}),
+    });
     router.push("/session");
   };
 
@@ -86,7 +95,7 @@ export default function Learn() {
             <SectionTitle>{t("series")}</SectionTitle>
             <div className="space-y-2">
               {series.map((s) => (
-                <Card key={s.id} className="flex items-center gap-3" onClick={() => go(s.topic, (s.series ?? 1) + 1)}>
+                <Card key={s.id} className="flex items-center gap-3" onClick={() => go(s.topic, s)}>
                   <Shuffle size={18} className="text-vocab-ink" />
                   <div className="flex-1">
                     <p className="font-medium">{s.topic}</p>

@@ -8,7 +8,7 @@ THEME_COUNTS = {"ja": 28, "es": 24, "fr": 24}
 
 
 @pytest.mark.parametrize("lang", ["ja", "es", "fr"])
-def test_catalog_covers_every_theme_and_declares_each_point(lang: str) -> None:
+def test_catalog_covers_every_theme_and_declares_each_point(lang: str, analyzer) -> None:
     points = json.loads(
         (ROOT / "content" / lang / "grammar_points.json").read_text(encoding="utf-8")
     )
@@ -31,6 +31,12 @@ def test_catalog_covers_every_theme_and_declares_each_point(lang: str) -> None:
         assert point["detector"]["any"]
         if "gate" in point:
             assert isinstance(point["gate"], bool)
+        if "includes" in point:
+            assert isinstance(point["includes"], list)
+            assert set(point["includes"]) <= {item["id"] for item in points}
+    catalog = {point["id"]: point for point in analyzer.catalog(lang)["points"]}
+    for point in points:
+        assert catalog[point["id"]].get("includes") == point.get("includes")
 
 
 @pytest.mark.parametrize("lang", ["ja", "es", "fr"])

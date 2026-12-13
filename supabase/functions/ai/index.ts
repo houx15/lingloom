@@ -1,4 +1,14 @@
-import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  authenticateUser,
+  corsHeaders,
+  isAllowedOrigin,
+  jsonResponse,
+  rejectEvent,
+  reserveEvent,
+  updateEvent,
+  type GatewayDatabase,
+} from "../_shared/gateway.ts";
 import {
   askSystem,
   type ConversationContext,
@@ -13,43 +23,6 @@ import { callLLM, LlmCallError } from "../_shared/llm.ts";
 import { type AiTask, isAiResult } from "../_shared/contracts.ts";
 
 type HistoryTurn = { role: "learner" | "assistant"; text: string };
-type Json = string | number | boolean | null | {
-  [key: string]: Json | undefined;
-} | Json[];
-type AiDatabase = {
-  public: {
-    Tables: {
-      events: {
-        Row: {
-          id: number;
-          user_id: string;
-          name: string;
-          props: Json;
-          at: string;
-        };
-        Insert: {
-          id?: number;
-          user_id: string;
-          name: string;
-          props: Json;
-          at?: string;
-        };
-        Update: {
-          id?: number;
-          user_id?: string;
-          name?: string;
-          props?: Json;
-          at?: string;
-        };
-        Relationships: [];
-      };
-    };
-    Views: Record<string, never>;
-    Functions: Record<string, never>;
-    Enums: Record<string, never>;
-    CompositeTypes: Record<string, never>;
-  };
-};
 type GrammarRequestContext = GrammarContext & {
   targetRequired?: boolean;
   task?: string;
@@ -63,7 +36,6 @@ type AiRequest = {
   history?: HistoryTurn[];
 };
 
-const PAGE_ORIGIN = Deno.env.get("PAGES_ORIGIN") ?? "https://houx15.github.io";
 const TASKS = ["ask", "grade", "converse"];
 const LANGS = ["ja", "es", "fr"];
 const UI_LANGS = ["zh", "en"];
@@ -178,77 +150,6 @@ function parseRequest(value: unknown): AiRequest | null {
   };
 }
 
-function isAllowedOrigin(origin: string): boolean {
-  if (origin === PAGE_ORIGIN) return true;
-  try {
-    const url = new URL(origin);
-    return (url.protocol === "http:" || url.protocol === "https:") &&
-      ["localhost", "127.0.0.1", "[::1]", "::1"].includes(url.hostname);
-  } catch {
-    return false;
-  }
-}
-
-function corsHeaders(origin: string | null) {
-  const headers = new Headers({
-    "access-control-allow-methods": "POST, OPTIONS",
-    "access-control-allow-headers":
-      "authorization, apikey, x-client-info, content-type",
-    "access-control-max-age": "86400",
-    "content-type": "application/json; charset=utf-8",
-    "vary": "Origin",
-  });
-  if (origin && isAllowedOrigin(origin)) {
-    headers.set("access-control-allow-origin", origin);
-  }
-  return headers;
-}
-
-function jsonResponse(body: unknown, status: number, headers: Headers) {
-  return new Response(JSON.stringify(body), { status, headers });
-}
-
-async function reserveAiCall(
-  service: SupabaseClient<AiDatabase>,
-  userId: string,
-  task: string,
-  lang: string,
-) {
-  const { data, error } = await service.from("events").insert({
-    user_id: userId,
-    name: "ai_call",
-    props: { task, lang, status: "pending" },
-  }).select("id").single();
-  if (error || !data) return null;
-  return data.id;
-}
-
-async function updateAiCall(
-  service: SupabaseClient<AiDatabase>,
-  id: number,
-  props: Json,
-  name = "ai_call",
-) {
-  const { error } = await service.from("events").update({ name, props }).eq(
-    "id",
-    id,
-  );
-  if (error) throw new Error("event_update_failed");
-}
-
-async function rejectAiCall(
-  service: SupabaseClient<AiDatabase>,
-  id: number,
-  props: Json,
-) {
-  try {
-    await updateAiCall(service, id, props, "ai_rejected");
-  } catch {
-    const { error } = await service.from("events").delete().eq("id", id);
-    if (error) throw new Error("event_reject_failed");
-  }
-}
-
 function buildSystem(request: AiRequest) {
   if (request.task === "ask") {
     return askSystem(
@@ -307,14 +208,8 @@ async function handleRequest(request: Request): Promise<Response> {
   }
 
   const authorization = request.headers.get("authorization") ?? "";
-  const bearer = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!bearer) return jsonResponse({ error: "unauthorized" }, 401, headers);
-
-  const anon = createClient<AiDatabase>(supabaseUrl, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await anon.auth.getUser(bearer);
-  if (authError || !authData.user) {
+  const user = await authenticateUser(supabaseUrl, anonKey, authorization);
+  if (!user) {
     return jsonResponse({ error: "unauthorized" }, 401, headers);
   }
 
@@ -327,14 +222,14 @@ async function handleRequest(request: Request): Promise<Response> {
   const body = parseRequest(rawBody);
   if (!body) return jsonResponse({ error: "invalid_request" }, 400, headers);
 
-  const service = createClient<AiDatabase>(supabaseUrl, serviceKey, {
+  const service = createClient<GatewayDatabase>(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const reservationId = await reserveAiCall(
+  const reservationId = await reserveEvent(
     service,
-    authData.user.id,
-    body.task,
-    body.lang,
+    user.id,
+    "ai_call",
+    { task: body.task, lang: body.lang, status: "pending" },
   );
   if (reservationId === null) {
     return jsonResponse({ error: "event_log_failed" }, 502, headers);
@@ -343,11 +238,11 @@ async function handleRequest(request: Request): Promise<Response> {
   const { count, error: countError } = await service
     .from("events")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", authData.user.id)
+    .eq("user_id", user.id)
     .eq("name", "ai_call")
     .gte("at", since);
   if (countError) {
-    await rejectAiCall(service, reservationId, {
+    await rejectEvent(service, reservationId, "ai_rejected", {
       task: body.task,
       lang: body.lang,
       status: "rejected",
@@ -357,7 +252,7 @@ async function handleRequest(request: Request): Promise<Response> {
   }
   if ((count ?? 0) > MAX_CALLS_PER_DAY) {
     try {
-      await rejectAiCall(service, reservationId, {
+      await rejectEvent(service, reservationId, "ai_rejected", {
         task: body.task,
         lang: body.lang,
         status: "rejected",
@@ -379,7 +274,7 @@ async function handleRequest(request: Request): Promise<Response> {
     if (!isAiResult(body.task, result.data)) {
       throw new Error("upstream_invalid_shape");
     }
-    await updateAiCall(service, reservationId, {
+    await updateEvent(service, reservationId, "ai_call", {
       task: body.task,
       lang: body.lang,
       status: "completed",
@@ -401,7 +296,7 @@ async function handleRequest(request: Request): Promise<Response> {
     );
   } catch (error) {
     const failure = error instanceof LlmCallError ? error : null;
-    await updateAiCall(service, reservationId, {
+    await updateEvent(service, reservationId, "ai_call", {
       task: body.task,
       lang: body.lang,
       status: "failed",

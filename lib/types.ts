@@ -3,12 +3,15 @@ export type UiLang = "zh" | "en";
 export type L10n = { zh: string; en: string };
 export type Mode = "main" | "light";
 export type WordStatus = "new" | "learning" | "mastered";
+export type WordPosClass = "noun" | "verb" | "adjective" | "adverb" | "other";
 
 export type Token = {
   /** surface text */
   s: string;
   /** dictionary word id */
   w?: string;
+  /** coarse part of speech from generated-text analysis */
+  posClass?: WordPosClass;
   /** furigana segments: [base, reading?] */
   ruby?: [string, string?][];
   /** grammar point tag inside the text */
@@ -29,6 +32,8 @@ export type Sentence = { tokens: Token[]; tr: L10n };
 
 export type Word = {
   id: string;
+  sourceWordId?: string;
+  posClass?: WordPosClass;
   lemma: string;
   reading?: string;
   pos: L10n;
@@ -76,6 +81,42 @@ export type SampleText = {
   sentences: Sentence[];
   focus: GrammarFocus;
 };
+
+export type GenerationGenre = "story" | "dialog" | "diary" | "intro" | "any";
+export type CheckItem = {
+  q: `Q${number}`;
+  pass: boolean;
+  mandatory: boolean;
+  skipped?: true;
+  detail: string;
+};
+export type PipelineViolation = { sentence?: number; code: string; detail: string };
+export type CandidateReport = {
+  round: number;
+  checks: CheckItem[];
+  naturalness: number;
+  violations: PipelineViolation[];
+};
+export type CheckReport = CandidateReport & {
+  rounds?: CandidateReport[];
+  failureCodes?: string[];
+};
+export type GeneratedText = {
+  id: string;
+  lang: LangCode;
+  themeNo: number;
+  topic: string;
+  genre: GenerationGenre;
+  title: string;
+  stage: 1 | 2;
+  fallback: boolean;
+  sentences: Sentence[];
+  words: Record<string, Word>;
+  exercises: Exercise[];
+  report: CheckReport;
+  saved?: boolean;
+};
+export type SessionText = SampleText | (GeneratedText & { focus: GrammarFocus });
 
 export type Theme = { no: number; title: L10n; points: string; goal: L10n; level: string; stage: 1 | 2 };
 

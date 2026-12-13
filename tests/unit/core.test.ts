@@ -8,6 +8,8 @@ import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
 import { placementStart } from "@/lib/content/placement";
 import { buildDeck } from "@/lib/deck";
+import { mockCorrect } from "@/lib/correct";
+import { buildGeneratedFocus } from "@/lib/generate";
 import { WORDS } from "@/lib/content";
 import type { StoredCard } from "@/lib/store";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
@@ -71,6 +73,118 @@ describe("review error cards", () => {
       wrong: "喫茶店で行きます。",
       right: "喫茶店へ行きます。",
       accept: ["喫茶店に行きます。"],
+    });
+  });
+
+  it("includes generated custom words and their source sentence", () => {
+    const custom = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a2f5",
+      sourceWordId: "手帳",
+      lang: "ja" as const,
+      s: "手帳",
+      lemma: "手帳",
+      reading: "てちょう",
+      gloss: "planner",
+      pos: { zh: "名词", en: "noun" },
+      sourceSentence: "手帳を買いました。",
+      addedAt: 1,
+    };
+    const deck = buildDeck(
+      "ja",
+      { "ja:手帳": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [custom],
+    );
+    const card = deck.find((item) => item.word.sourceWordId === custom.sourceWordId && item.type !== "E");
+    expect(card?.word).toMatchObject({
+      lemma: "手帳",
+      reading: "てちょう",
+      gloss: { zh: "planner", en: "planner" },
+    });
+    expect(card?.source?.s.tokens[0].s).toBe("手帳を買いました。");
+  });
+
+  it("deduplicates custom words only when their dictionary lemma and POS match", () => {
+    const samePos = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a201",
+      sourceWordId: "mañana",
+      lang: "es" as const,
+      s: "mañana",
+      lemma: "mañana",
+      gloss: "tomorrow",
+      pos: { zh: "副词", en: "adverb" },
+      addedAt: 1,
+    };
+    const homograph = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a202",
+      sourceWordId: "cerca",
+      lang: "es" as const,
+      s: "cerca",
+      lemma: "cerca (de)",
+      gloss: "fence",
+      pos: { zh: "名词", en: "noun" },
+      addedAt: 2,
+    };
+    const deck = buildDeck(
+      "es",
+      { "es:mañana": "learning", "es:cerca": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [samePos, homograph],
+    );
+    expect(deck.some((card) => card.word.id === samePos.id)).toBe(false);
+    expect(deck.some((card) => card.word.id === homograph.id)).toBe(true);
+  });
+
+  it("deduplicates manual custom words by lemma when POS is missing", () => {
+    const manual = {
+      id: "2cc0a4c4-80fb-4c2e-87c2-11e86843a203",
+      lang: "es" as const,
+      s: "cerca",
+      lemma: "cerca (de)",
+      gloss: "nearby",
+      addedAt: 3,
+    };
+    const newTwinDeck = buildDeck(
+      "es",
+      {},
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [manual],
+    );
+    const newTwinCards = newTwinDeck.filter((card) =>
+      card.word.lemma === "cerca (de)" && card.type !== "E"
+    );
+    expect(newTwinCards.map((card) => card.word.id)).toEqual([manual.id]);
+
+    const learningTwinDeck = buildDeck(
+      "es",
+      { "es:cerca": "learning" },
+      true,
+      100,
+      new Date("2026-12-06T12:00:00.000Z"),
+      [],
+      [manual],
+    );
+    const learningTwinCards = learningTwinDeck.filter((card) =>
+      card.word.lemma === "cerca (de)" && card.type !== "E"
+    );
+    expect(learningTwinCards.map((card) => card.word.id)).toEqual(["cerca"]);
+  });
+
+  it("does not require a target marker when the focus has none", () => {
+    const focus = { ...buildGeneratedFocus("ja", 2, [], []), outputMarker: [] };
+    expect(mockCorrect("ja", "今日はいい天気です。", focus)).toMatchObject({
+      is_correct: true,
+      corrected: "今日はいい天気です。",
+      errors: [],
     });
   });
 });

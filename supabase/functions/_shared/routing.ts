@@ -2,7 +2,7 @@
 // the gateway falls through to the next on 429/5xx/timeout/invalid JSON.
 // maxTokens includes the model's thinking tokens, so budgets are well above the visible JSON size.
 
-export type AiTask = "ask" | "grade" | "converse" | "safety" | "generate" | "review" | "repair";
+export type AiTask = "ask" | "grade" | "converse" | "safety" | "generate" | "review" | "repair" | "exercise";
 
 export type TaskRoute = { models: string[]; maxTokens: number; temperature: number; timeoutMs: number };
 
@@ -14,6 +14,7 @@ export const ANTHROPIC_ROUTES: Record<AiTask, TaskRoute> = {
   generate: { models: ["claude-sonnet-5-5", "claude-opus-5-5"], maxTokens: 4000, temperature: 0.8, timeoutMs: 60_000 },
   review: { models: ["claude-opus-5-5", "claude-sonnet-5-5"], maxTokens: 2000, temperature: 0, timeoutMs: 60_000 },
   repair: { models: ["claude-sonnet-5-5", "claude-opus-5-5"], maxTokens: 4000, temperature: 0.3, timeoutMs: 60_000 },
+  exercise: { models: ["claude-sonnet-5-5", "claude-opus-5-5"], maxTokens: 3000, temperature: 0.3, timeoutMs: 60_000 },
 };
 
 /**
