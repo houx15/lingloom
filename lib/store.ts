@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types";
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
+import { localDateKey } from "./core/stats";
 import type { Card } from "./core/fsrs";
 import type { L10n } from "./types";
 
@@ -110,7 +111,7 @@ export type AppState = {
   reset: () => void;
 };
 
-export const todayKey = () => new Date().toISOString().slice(0, 10);
+export const todayKey = () => localDateKey(new Date());
 
 const initial = {
   ownerId: null,

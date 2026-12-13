@@ -11,7 +11,7 @@ import { todayKey, useApp } from "@/lib/store";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
 import { canAdvanceTheme } from "@/lib/core/advance";
-import { themeProgress } from "@/lib/core/stats";
+import { streakFor, themeProgress } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import { Mascot } from "@/components/Mascot";
@@ -26,6 +26,7 @@ export default function Today() {
   const { code, theme, st } = useActive();
   const stats = useStats(code);
   const activity = useActivity();
+  const streak = useMemo(() => streakFor(app.doneByDate, "all", new Date()), [app.doneByDate]);
   const mains = app.langs.filter((l) => l.mode === "main").map((l) => l.code);
   const dayIndex = Math.floor(Date.now() / 86400000);
   const suggested = suggestLanguage(mains, dayIndex, app.pinnedLang);
@@ -145,7 +146,10 @@ export default function Today() {
 
       <SectionTitle>{t("week")}</SectionTitle>
       <Card>
-        <WeekStrip data={activity} lang="all" />
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1"><WeekStrip data={activity} lang="all" /></div>
+          {streak.current > 0 && <p className="shrink-0 whitespace-nowrap text-[11px] text-ink-3">{tc("streakDays", { n: streak.current })}</p>}
+        </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line text-center">
           <Num n={stats.mastered} label={t("numMastered")} />
           <Num n={stats.themesDone} label={t("numThemes")} />

@@ -10,8 +10,7 @@ import { Mascot } from "@/components/Mascot";
 import { todayKey, useApp } from "@/lib/store";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { CAN_DO, THEMES } from "@/lib/content/themes";
-import { computeStreaks } from "@/lib/core/streak";
-import { activityFromDone, weeklyMinutes, type DayActivity } from "@/lib/core/stats";
+import { milestones, streakFor, weeklyMinutes, type DayActivity } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
 import { LANG_VAR } from "@/lib/langStyle";
 import { useL } from "@/lib/l10n";
@@ -32,14 +31,6 @@ export default function Journey() {
   );
 }
 
-const MILESTONES: { at: number; key: string }[] = [
-  { at: 1, key: "m_firstText" },
-  { at: 4, key: "m_100" },
-  { at: 9, key: "m_firstChat" },
-  { at: 12, key: "m_300" },
-  { at: 17, key: "m_500" },
-];
-
 function RouteMap() {
   const t = useTranslations("journey");
   const L = useL();
@@ -47,6 +38,7 @@ function RouteMap() {
   const app = useApp();
   const themes = THEMES[code];
   const stage1 = themes.filter((x) => x.stage === 1).length;
+  const milestoneProgress = milestones(code, app, stage1);
   const [sel, setSel] = useState<Theme | null>(null);
   const cando = CAN_DO[code];
   const accent = LANG_VAR[code];
@@ -66,6 +58,24 @@ function RouteMap() {
   return (
     <div>
       <p className="mb-2 text-sm text-ink-2">{t("mapSub", { lang: LANG_META[code].name[app.uiLang] })}</p>
+      <SectionTitle>{t("milestonesTitle")}</SectionTitle>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {milestoneProgress.map((milestone) => (
+          <span
+            key={milestone.key}
+            className={clsx(
+              "inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] leading-snug",
+              milestone.reached ? "bg-grammar-soft text-grammar-ink" : "bg-surface-2 text-ink-3",
+            )}
+          >
+            {milestone.reached && <Award size={13} className="shrink-0" />}
+            <span className="break-words">{t(milestone.key)}</span>
+            {!milestone.reached && milestone.progress && (
+              <span className="shrink-0 tabular-nums">{milestone.progress[0]}/{milestone.progress[1]}</span>
+            )}
+          </span>
+        ))}
+      </div>
       <div className="relative rounded-card bg-surface shadow-card" style={{ height }}>
         <svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
           <path d={path} fill="none" stroke="var(--color-line)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" strokeDasharray="6 6" />
@@ -77,7 +87,6 @@ function RouteMap() {
           const cur = th.no === st.theme;
           const locked = th.no > st.theme;
           const cd = cando.find((c) => c.theme === th.no);
-          const ms = MILESTONES.find((m) => m.at === th.no);
           const left = p.x > 50;
           return (
             <div key={th.no}>
@@ -101,7 +110,6 @@ function RouteMap() {
                 {!cur && <p className="font-semibold">{L(th.title)}</p>}
                 {cur && <p className="font-semibold">{t("here")} · {L(th.title)}</p>}
                 {cd && <p className="mt-0.5 inline-flex items-center gap-1 text-output-ink"><MessageCircle size={11} />{L(cd.title)}</p>}
-                {ms && <p className="mt-0.5 inline-flex items-center gap-1 text-grammar-ink"><Award size={11} />{t(ms.key)}</p>}
               </div>
             </div>
           );
@@ -132,7 +140,7 @@ function Grid() {
   const data = useActivity();
   const [lang, setLang] = useState<LangCode | "all">("all");
   const [day, setDay] = useState<DayActivity | null>(data[data.length - 1]);
-  const streak = computeStreaks(data.map((d) => dayTotal(d, lang) > 0), (new Date(data[0].date).getDay()));
+  const streak = streakFor(app.doneByDate, lang, new Date());
   return (
     <div>
       <div className="mb-3 flex gap-2 overflow-x-auto">
@@ -151,7 +159,10 @@ function Grid() {
         <Card><p className="text-2xl font-bold">{streak.current}</p><p className="text-xs text-ink-3">{t("streak")}</p></Card>
         <Card><p className="text-2xl font-bold">{streak.longest}</p><p className="text-xs text-ink-3">{t("longest")}</p></Card>
       </div>
-      <p className="mt-2 rounded-xl bg-vocab-soft p-3 text-xs text-vocab-ink">{t("restDays")}</p>
+      <div className="mt-2 rounded-xl bg-vocab-soft p-3 text-xs text-vocab-ink">
+        <p className="font-semibold">{t("restUsedWeek", { n: streak.restUsed })}</p>
+        <p className="mt-1">{t("restDays")}</p>
+      </div>
       {day && (
         <Card className="mt-3">
           <p className="text-sm font-semibold">{day.date}</p>
@@ -185,26 +196,8 @@ function Data() {
     () => weeklyMinutes(doneByDate, code, 12, todayDate),
     [code, doneByDate, todayDate],
   );
-  const activity = useMemo(() => {
-    const firstDate = Object.keys(doneByDate).filter((date) => date <= today).sort()[0];
-    const days = firstDate
-      ? Math.floor((todayDate.getTime() - Date.parse(`${firstDate}T00:00:00.000Z`)) / 86_400_000) + 1
-      : 1;
-    return activityFromDone(doneByDate, days, todayDate);
-  }, [doneByDate, today, todayDate]);
-  const streakDays = activity.map((day) => {
-    const done = doneByDate[day.date];
-    const session = (["A", "B", "C"] as const).some((kind) => done?.[kind]?.includes(code));
-    return day.minutes[code] > 0 || session ||
-      (done?.reviewsByLang?.[code] ?? 0) > 0 ||
-      (done?.newWordsByLang?.[code] ?? 0) > 0;
-  });
-  const firstDate = activity[0]?.date ?? today;
-  const streak = computeStreaks(
-    streakDays,
-    new Date(`${firstDate}T00:00:00.000Z`).getUTCDay(),
-  );
-  const hasActivity = streakDays.some(Boolean) ||
+  const streak = streakFor(doneByDate, code, new Date());
+  const hasActivity = streak.longest > 0 ||
     stats.mastered > 0 ||
     stats.learning > 0 ||
     stats.reviews30 > 0 ||

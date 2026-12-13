@@ -11,6 +11,7 @@
     "main": "Main",
     "light": "Light",
     "weekdays": "M,T,W,T,F,S,S",
+    "streakDays": "{n}-day streak",
     "protoNote": "Interactive prototype · sample data",
     "dailyLimit": "Daily new-word limit {n}",
     "account": "Account",
@@ -439,6 +440,7 @@
   },
   "journey": {
     "where": "Journey",
+    "milestonesTitle": "Milestones",
     "tabMap": "Map",
     "tabGrid": "Activity",
     "tabData": "Data",
@@ -458,6 +460,8 @@
     "m_firstChat": "First AI chat",
     "m_300": "300 words",
     "m_500": "500 words",
+    "m_1000": "1,000 words",
+    "m_stage1": "Complete stage 1",
     "all": "All languages",
     "gridTitle": "Last 52 weeks of study",
     "gridHow": "One square per day; darker = more minutes. Tap a day for details.",
@@ -473,6 +477,7 @@
     "minutesTotal": "Minutes total",
     "textsRead": "Texts read",
     "activityEmpty": "No activity yet.",
+    "restUsedWeek": "This week: {n} of 2 rest days used",
     "restDays": "2 rest days per week: missed days use them automatically and don't break your streak.",
     "dayNone": "No study this day",
     "min": "{n} min",
@@ -492,7 +497,7 @@
   "me": {
     "where": "Me",
     "namePh": "Your name",
-    "since": "16 weeks in",
+    "sinceDate": "Studying since {date}",
     "library": "My library",
     "librarySub": "{n} texts · re-read or continue",
     "langs": "My languages",
@@ -537,6 +542,7 @@
     "compareLine": "First read: {a} new words. Now unknown: {b}",
     "coverage": "Known-word coverage {a}% → {b}%",
     "missing": "This generated text is no longer in the most recent 30 saved locally.",
+    "empty": "No texts yet. Generated texts appear here.",
     "continue": "Continue this topic"
   },
   "intro": {

@@ -50,6 +50,13 @@ describe("F12a streaks and heat buckets (AC-F12.2)", () => {
   it("today not yet studied does not break the streak", () => {
     expect(computeStreaks([true, true, true, false], 1).current).toBe(3);
   });
+  it("reports rest days used by the active run", () => {
+    expect(computeStreaks([true, false, true], 1)).toMatchObject({
+      current: 2,
+      restUsed: 1,
+    });
+    expect(computeStreaks([false], 1).restUsed).toBe(0);
+  });
 });
 
 describe("§5.3 theme advance (AC-5.4)", () => {
