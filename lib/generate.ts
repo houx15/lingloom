@@ -116,7 +116,7 @@ export async function parseNdjsonStream(
     }
     pending += decoder.decode();
     consume(pending);
-    return result ?? { error: "unavailable" };
+    return result ?? { error: "stream_incomplete" };
   } finally {
     reader.releaseLock();
   }
@@ -146,21 +146,26 @@ export async function generateText(
       body: JSON.stringify(request),
       ...(signal ? { signal } : {}),
     });
-    if (response.status === 503 || response.status === 401 || response.status >= 500) {
+    if (response.status === 503 || response.status === 401) {
       return { error: "unavailable" };
     }
+    if (response.status >= 500) return { error: "network" };
     if (!response.ok) {
       const body: unknown = await response.json().catch(() => null);
       return {
         error: isRecord(body) && typeof body.error === "string"
           ? body.error
-          : "unavailable",
+          : "network",
       };
     }
-    if (!response.body) return { error: "unavailable" };
+    if (!response.body) return { error: "network" };
     return await parseNdjsonStream(response.body, onProgress);
-  } catch {
-    return { error: "unavailable" };
+  } catch (error) {
+    if (
+      signal?.aborted ||
+      (error instanceof Error && error.name === "AbortError")
+    ) return { error: "unavailable" };
+    return { error: "network" };
   }
 }
 

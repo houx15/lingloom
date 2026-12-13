@@ -63,6 +63,8 @@ describe("generation helpers", () => {
   const failureCases: Array<[string, GenerateResult, string | null]> = [
     ["unavailable", { error: "unavailable" }, "unavailable"],
     ["rate limited", { error: "rate_limited" }, "rate_limited"],
+    ["network", { error: "network" }, "error"],
+    ["incomplete stream", { error: "stream_incomplete" }, "error"],
     ["other error", { error: "server_error" }, "error"],
     ["failed result", { status: "failed", report }, "failed"],
     ["ok result without text", { status: "ok", report }, "failed"],
@@ -102,10 +104,10 @@ describe("generation helpers", () => {
     });
   });
 
-  it("returns unavailable when an NDJSON stream has no final record", async () => {
+  it("returns stream_incomplete when an NDJSON stream has no final record", async () => {
     await expect(parseNdjsonStream(streamFromChunks([
       '{"type":"progress","step":"write","state":"start"}\n',
-    ]))).resolves.toEqual({ error: "unavailable" });
+    ]))).resolves.toEqual({ error: "stream_incomplete" });
   });
 
   it("keeps only the newest 30 generated texts in the persisted store map", () => {
