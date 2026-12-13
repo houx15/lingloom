@@ -33,12 +33,14 @@ export default function Today() {
   const today = todayKey();
   const prog = useMemo(() => themeProgress(code, {
     cards: app.cards,
+    customWords: app.customWords,
     doneByDate: app.doneByDate,
     langs: app.langs,
     library: app.library,
     wordStatus: app.wordStatus,
   }, new Date(`${today}T00:00:00.000Z`)), [
     app.cards,
+    app.customWords,
     app.doneByDate,
     app.langs,
     app.library,

@@ -13,11 +13,11 @@ export type DayActivity = {
 
 type ActivityStatsState = Pick<
   AppState,
-  "cards" | "doneByDate" | "langs" | "library" | "wordStatus"
+  "cards" | "customWords" | "doneByDate" | "langs" | "library" | "wordStatus"
 >;
 
 export type StatsState = ActivityStatsState &
-  Pick<AppState, "anchor" | "customWords" | "silent"> & {
+  Pick<AppState, "anchor" | "silent"> & {
     canDo: Record<LangCode, { theme: number }[]>;
   };
 
@@ -169,6 +169,11 @@ export function themeProgress(code: LangCode, state: ActivityStatsState, now = n
   const reviewedWordIds = new Set(
     state.cards.filter((card) => card.lang === code).map((card) => card.wordId),
   );
+  for (const word of state.customWords) {
+    if (word.lang === code && word.sourceWordId && reviewedWordIds.has(word.id)) {
+      reviewedWordIds.add(word.sourceWordId);
+    }
+  }
   const reviewedWords = [...nonNewWordIds].filter((id) => reviewedWordIds.has(id)).length;
   return {
     textsDone: state.library.filter((entry) => entry.lang === code && entry.theme === currentTheme).length,

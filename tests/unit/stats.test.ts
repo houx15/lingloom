@@ -177,6 +177,29 @@ describe("themeProgress", () => {
 
     expect(themeProgress("ja", state).reviewedNewWordRatio).toBe(0);
   });
+
+  it("maps generated-word review cards to their source word status", () => {
+    const state = statsState({
+      wordStatus: { "ja:src-1": "learning" },
+      customWords: [{
+        id: "uuid-1",
+        lang: "ja",
+        sourceWordId: "src-1",
+        s: "generated word",
+        addedAt: 0,
+      }],
+      cards: [{
+        id: "ja:R1:uuid-1",
+        lang: "ja",
+        wordId: "uuid-1",
+        type: "R1",
+        lapses: 0,
+        card: createEmptyCard(),
+      }],
+    });
+
+    expect(themeProgress("ja", state).reviewedNewWordRatio).toBe(1);
+  });
 });
 
 describe("weeklyMinutes", () => {
