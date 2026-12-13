@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -16,7 +16,9 @@ import { MINIMAL_PAIRS } from "@/lib/content/intro";
 import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { useL } from "@/lib/l10n";
-import { speak } from "@/lib/speech";
+import { speak, transcribe } from "@/lib/speech";
+import { alignPronunciation, PRON_SCORE_LANGS } from "@/lib/core/pronounce";
+import { supabase } from "@/lib/supabase";
 import { LANG_FONT } from "@/lib/langStyle";
 
 export default function PracticePage() {
@@ -117,9 +119,14 @@ function SoundPractice() {
   const [si, setSi] = useState(0);
   const [rec, setRec] = useState<"idle" | "recording" | "done" | "denied">("idle");
   const [url, setUrl] = useState<string | null>(null);
+  const [recognizing, setRecognizing] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [recognitionFailed, setRecognitionFailed] = useState(false);
+  const [pronunciation, setPronunciation] = useState<ReturnType<typeof alignPronunciation> | null>(null);
   const mr = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const release = () => {
+  const requestId = useRef(0);
+  const release = useCallback(() => {
     if (mr.current && mr.current.state !== "inactive") {
       mr.current.onstop = null;
       mr.current.stop();
@@ -127,31 +134,89 @@ function SoundPractice() {
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
     streamRef.current = null;
     mr.current = null;
-  };
-  useEffect(() => release, []);
+  }, []);
+  useEffect(() => release, [release]);
   const s = sentences[si];
   const text = sentenceText(s, code);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
+  const recognize = async (
+    blob: Blob,
+    language: typeof code,
+    target: string,
+    id: number,
+  ) => {
+    let session = null;
+    try {
+      const result = await supabase?.auth.getSession();
+      session = result?.data.session ?? null;
+    } catch {
+      if (id === requestId.current) setRecognitionFailed(true);
+      return;
+    }
+    if (id !== requestId.current || !session) return;
+    setRecognizing(true);
+    setHeard(null);
+    setRecognitionFailed(false);
+    setPronunciation(null);
+    const transcript = await transcribe(blob, language);
+    if (id !== requestId.current) return;
+    setRecognizing(false);
+    if (transcript === null) {
+      setRecognitionFailed(true);
+      return;
+    }
+    setHeard(transcript);
+    if (PRON_SCORE_LANGS.includes(language)) {
+      setPronunciation(alignPronunciation(target, transcript, language));
+    }
+  };
+
   const start = async () => {
+    requestId.current++;
+    const id = requestId.current;
+    const language = code;
+    const target = text;
+    setRecognizing(false);
+    setHeard(null);
+    setRecognitionFailed(false);
+    setPronunciation(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (id !== requestId.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
       const r = new MediaRecorder(stream);
       const chunks: BlobPart[] = [];
       r.ondataavailable = (e) => chunks.push(e.data);
       r.onstop = () => {
-        setUrl(URL.createObjectURL(new Blob(chunks, { type: r.mimeType })));
+        const blob = new Blob(chunks, { type: r.mimeType });
+        setUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach((tr) => tr.stop());
         streamRef.current = null;
         setRec("done");
+        void recognize(blob, language, target, id);
       };
       r.start();
       mr.current = r;
       setRec("recording");
     } catch {
-      setRec("denied");
+      if (id === requestId.current) setRec("denied");
     }
+  };
+
+  const changeSentence = (index: number) => {
+    requestId.current++;
+    setRecognizing(false);
+    setHeard(null);
+    setRecognitionFailed(false);
+    setPronunciation(null);
+    release();
+    setSi(index);
+    setUrl(null);
+    setRec("idle");
   };
 
   return (
@@ -161,7 +226,7 @@ function SoundPractice() {
       <Card tone="sound" className="mt-3">
         <p className={clsx("text-xl leading-relaxed", LANG_FONT[code])}>{text}</p>
         <p className="mt-1 text-sm text-ink-2">{L(s.tr)}</p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <button onClick={() => speak(text, code, 0.9)} className="flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 text-sm"><Volume2 size={16} />{t("original")}</button>
           {rec !== "recording" ? (
             <button onClick={start} className="flex min-h-11 items-center gap-2 rounded-2xl bg-sound-ink px-4 text-sm text-surface"><Mic size={16} />{t("record")}</button>
@@ -171,11 +236,26 @@ function SoundPractice() {
           {url && <button onClick={() => new Audio(url).play()} className="flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 text-sm"><Play size={16} />{t("mine")}</button>}
         </div>
         {rec === "denied" && <p className="mt-2 text-xs text-bad">{t("micDenied")}</p>}
+        {recognizing && <p className="mt-2 text-sm text-ink-2" aria-live="polite">{t("recognizing")}</p>}
+        {heard && <p className="mt-2 break-words text-sm text-ink-2" aria-live="polite">{t("heard", { text: heard })}</p>}
+        {recognitionFailed && <p className="mt-2 text-sm text-bad" role="status">{t("recognitionFailed")}</p>}
+        {heard && pronunciation && (
+          <div className="mt-2 rounded-xl bg-surface-2 p-2 text-sm">
+            <p className="flex flex-wrap gap-x-2">
+              {pronunciation.units.map((unit, index) => (
+                <span key={`${index}-${unit.text}`} className={unit.ok ? "text-ok" : "text-bad"}>
+                  {unit.text} {unit.ok ? "✓" : "×"}
+                </span>
+              ))}
+            </p>
+            <p className="mt-1 font-semibold">{t("pronunciationScore", { score: pronunciation.score })}</p>
+          </div>
+        )}
       </Card>
       <p className="mt-2 rounded-xl bg-surface-2 p-2 text-xs text-ink-2">{t("scoreGate")}</p>
       <div className="mt-2 flex gap-2">
-        <Button variant="soft" disabled={si === 0} onClick={() => { release(); setSi(si - 1); setUrl(null); setRec("idle"); }}>←</Button>
-        <Button variant="soft" className="flex-1" disabled={si >= sentences.length - 1} onClick={() => { release(); setSi(si + 1); setUrl(null); setRec("idle"); }}>{t("nextSentence")}</Button>
+        <Button variant="soft" disabled={si === 0} onClick={() => changeSentence(si - 1)}>←</Button>
+        <Button variant="soft" className="flex-1" disabled={si >= sentences.length - 1} onClick={() => changeSentence(si + 1)}>{t("nextSentence")}</Button>
       </div>
       <div className="mt-6"><PairsPractice /></div>
     </>
