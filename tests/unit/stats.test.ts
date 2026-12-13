@@ -78,7 +78,7 @@ describe("langStats", () => {
       ],
     });
 
-    expect(langStats("es", state, now)).toMatchObject({
+    expect(langStats("es", state, now, now)).toMatchObject({
       mastered: 1,
       learning: 1,
       due: 1,
@@ -86,6 +86,28 @@ describe("langStats", () => {
       dueMinutes: 1,
       themesDone: 2,
     });
+  });
+
+  it("uses the current clock to include cards due later today", () => {
+    const today = new Date("2025-01-15T00:00:00.000Z");
+    const dueAt = new Date("2025-01-15T15:00:00.000Z");
+    const word = Object.values(WORDS.ja)[0]!;
+    const wordId = word.sourceWordId ?? word.id;
+    const state = statsState({
+      langs: [{ code: "ja", mode: "main", dailyLimit: 10, theme: 1 }],
+      wordStatus: { [`ja:${wordId}`]: "learning" },
+      cards: [{
+        id: `ja:R1:${wordId}`,
+        lang: "ja",
+        wordId,
+        type: "R1",
+        lapses: 0,
+        card: { ...createEmptyCard(today), due: dueAt },
+      }],
+    });
+
+    expect(langStats("ja", state, today, new Date("2025-01-15T14:00:00.000Z")).due).toBe(0);
+    expect(langStats("ja", state, today, new Date("2025-01-15T16:00:00.000Z")).due).toBe(1);
   });
 });
 

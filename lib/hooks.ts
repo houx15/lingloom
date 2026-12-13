@@ -36,7 +36,7 @@ export function useStats(code: LangCode) {
   const today = todayKey();
   return useMemo(() => {
     const state = { anchor, cards, customWords, doneByDate, langs, library, silent, wordStatus, canDo: CAN_DO };
-    const stats = langStats(code, state, new Date(`${today}T00:00:00.000Z`));
+    const stats = langStats(code, state, new Date(`${today}T00:00:00.000Z`), new Date());
     const day = doneByDate[today];
     const has = (kind: "A" | "B" | "C") => Array.isArray(day?.[kind]) && day[kind]!.includes(code);
     return {

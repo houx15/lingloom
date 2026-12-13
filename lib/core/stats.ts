@@ -115,7 +115,12 @@ export function weeklyMinutes(
   return result;
 }
 
-export function langStats(code: LangCode, state: StatsState, now = new Date()) {
+export function langStats(
+  code: LangCode,
+  state: StatsState,
+  today = new Date(),
+  now = new Date(),
+) {
   const statusEntries = Object.entries(state.wordStatus).filter(([key]) => key.startsWith(`${code}:`));
   const mastered = statusEntries.filter(([, status]) => status === "mastered").length;
   const learning = statusEntries.filter(([, status]) => status === "learning").length;
@@ -129,9 +134,9 @@ export function langStats(code: LangCode, state: StatsState, now = new Date()) {
     state.customWords,
   ).length;
   const sessionCards = Math.min(due, reviewCardBudget(state.anchor));
-  const reviewStats = reviewTotals(state.doneByDate, code, 30, now);
+  const reviewStats = reviewTotals(state.doneByDate, code, 30, today);
   const currentTheme = languageState(code, state)?.theme ?? 1;
-  const minutesWeek = weeklyMinutes(state.doneByDate, code, 1, now)[0] ?? 0;
+  const minutesWeek = weeklyMinutes(state.doneByDate, code, 1, today)[0] ?? 0;
   const minutesTotal = Object.values(state.doneByDate).reduce(
     (sum, day) => sum + dayMinutes(day, code),
     0,
