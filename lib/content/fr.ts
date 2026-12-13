@@ -1,5 +1,5 @@
-import type { SampleText, Word } from "../types";
-import { POS } from "./pos";
+import type { SampleText, Word } from "../types.ts";
+import { POS } from "./pos.ts";
 
 export const FR_WORDS: Record<string, Word> = {
   etre: { id: "etre", lemma: "être", pos: POS.v, gloss: { zh: "是", en: "to be" }, status: "mastered" },
