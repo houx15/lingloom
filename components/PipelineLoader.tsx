@@ -30,21 +30,34 @@ export function PipelineLoader({
   lang,
   events,
   status,
+  failureKind,
   ready,
   onReady,
+  onRetry,
+  onReadSample,
   onRestart,
 }: {
   text?: SessionText;
   lang: LangCode;
   events: GenerateProgress[];
   status?: "ok" | "fallback" | "rejected" | "failed" | "unavailable";
+  failureKind?: "failed" | "error" | "rate_limited";
   ready: boolean;
   onReady: () => void;
+  onRetry: () => void;
+  onReadSample: () => void;
   onRestart: () => void;
 }) {
   const t = useTranslations("pipeline");
   const rows = progressRows(events);
   const rejected = status === "rejected";
+  const failureMessage = failureKind === "failed"
+    ? "fail_failed"
+    : failureKind === "error"
+    ? "fail_error"
+    : failureKind === "rate_limited"
+    ? "fail_rateLimited"
+    : null;
   return (
     <div className="flex flex-1 flex-col px-5 pt-4">
       <div className="flex items-center gap-3">
@@ -70,6 +83,18 @@ export function PipelineLoader({
           <button onClick={onRestart} className="mt-2 min-h-11 rounded-xl bg-surface px-3 font-semibold">{t("anotherTopic")}</button>
         </div>
       )}
+      {failureKind && failureMessage && (
+        <div className="mt-4 rounded-xl bg-bad-soft p-3 text-sm text-bad">
+          <p>{t(failureMessage)}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {failureKind !== "rate_limited" && (
+              <button onClick={onRetry} className="min-h-11 rounded-xl bg-surface px-3 font-semibold">{t("retry")}</button>
+            )}
+            <button onClick={onReadSample} className="min-h-11 rounded-xl bg-surface px-3 font-semibold">{t("readSample")}</button>
+            <button onClick={onRestart} className="min-h-11 rounded-xl bg-surface px-3 font-semibold">{t("anotherTopic")}</button>
+          </div>
+        </div>
+      )}
       <div className="mt-6 space-y-2">
         {text?.sentences.map((s, i) => (
           <p key={i} className={clsx("animate-rise rounded-2xl bg-surface p-3 text-lg", LANG_FONT[lang])}>
@@ -79,7 +104,7 @@ export function PipelineLoader({
       </div>
       <div className="flex-1" />
       <button
-        disabled={!ready || rejected}
+        disabled={!ready || rejected || Boolean(failureKind)}
         onClick={onReady}
         className="mb-6 mt-6 min-h-13 rounded-2xl bg-vocab-ink text-[15px] font-semibold text-surface shadow-card disabled:opacity-40"
       >

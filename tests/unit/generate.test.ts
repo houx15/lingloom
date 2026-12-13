@@ -6,6 +6,7 @@ import {
   buildKnownLemmas,
   buildSeriesSummary,
   claimGenerationStart,
+  generationFailureKind,
   generatedWordToCustomWord,
   rebuildGeneratedText,
   parseNdjsonStream,
@@ -15,6 +16,7 @@ import {
 } from "../../lib/generate";
 import { TEXTS, WORDS } from "../../lib/content";
 import { THEMES } from "../../lib/content/themes";
+import type { GenerateResult } from "../../lib/generate";
 import type { GeneratedText, Sentence } from "../../lib/types";
 
 function generatedText(id: string): GeneratedText {
@@ -57,6 +59,25 @@ function streamFromChunks(chunks: string[]): ReadableStream<Uint8Array> {
 }
 
 describe("generation helpers", () => {
+  const report = generatedText("report").report;
+  const failureCases: Array<[string, GenerateResult, string | null]> = [
+    ["unavailable", { error: "unavailable" }, "unavailable"],
+    ["rate limited", { error: "rate_limited" }, "rate_limited"],
+    ["other error", { error: "server_error" }, "error"],
+    ["failed result", { status: "failed", report }, "failed"],
+    ["ok result without text", { status: "ok", report }, "failed"],
+    ["fallback result without text", { status: "fallback", report }, "failed"],
+    ["ok result with text", { status: "ok", text: generatedText("ok"), report }, null],
+    ["fallback result with text", { status: "fallback", text: generatedText("fallback"), report }, null],
+    ["rejected result", { status: "rejected", report }, null],
+  ];
+  it.each(failureCases)(
+    "classifies %s",
+    (_name, result, expected) => {
+      expect(generationFailureKind(result)).toBe(expected);
+    },
+  );
+
   it("allows generation to restart after the start guard is reset", () => {
     const guard = { current: null as string | null };
     expect(claimGenerationStart(guard, "session")).toBe(true);

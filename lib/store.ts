@@ -11,6 +11,7 @@ export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme:
 
 export type SessionStep = "generating" | "reading" | "grammar" | "words" | "output" | "done";
 export type GenerationStatus = "ok" | "fallback" | "rejected" | "failed" | "unavailable";
+export type GenerationFailureKind = "unavailable" | "rate_limited" | "failed" | "error";
 export type ActiveSession = {
   lang: LangCode;
   textId: string;
@@ -19,6 +20,7 @@ export type ActiveSession = {
   genre: string;
   step: SessionStep;
   startedAt: number;
+  genAttempt?: number;
   exerciseIdx: number;
   correct: number;
   output?: string;
@@ -26,6 +28,7 @@ export type ActiveSession = {
   newCount?: number;
   seriesSummary?: string;
   generationStatus?: GenerationStatus;
+  failureKind?: Exclude<GenerationFailureKind, "unavailable">;
   fallbackReason?: string;
 };
 

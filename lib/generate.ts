@@ -2,7 +2,7 @@ import { findText, TEXTS, WORDS } from "./content";
 import { dictionaryPosMatches, posLabelClasses } from "./content/pos";
 import { THEMES } from "./content/themes";
 import { supabase } from "./supabase";
-import { useApp, type CustomWord, type LibraryEntry } from "./store";
+import { useApp, type CustomWord, type GenerationFailureKind, type LibraryEntry } from "./store";
 import type {
   CheckReport,
   Exercise,
@@ -27,6 +27,20 @@ export type GenerateProgress = {
 export type GenerateResult =
   | { status: "ok" | "fallback" | "rejected" | "failed"; text?: GeneratedText; report: CheckReport }
   | { error: string };
+
+export function generationFailureKind(
+  result: GenerateResult,
+): GenerationFailureKind | null {
+  if ("error" in result) {
+    if (result.error === "unavailable" || result.error === "rate_limited") {
+      return result.error;
+    }
+    return "error";
+  }
+  if (result.status === "failed") return "failed";
+  if (result.status === "rejected") return null;
+  return result.text ? null : "failed";
+}
 
 export type GenerateRequest = {
   lang: LangCode;

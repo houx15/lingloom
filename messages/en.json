@@ -166,7 +166,12 @@
     "reason_failed": "Text generation failed.",
     "reason_error": "The request could not be completed.",
     "rejected": "That topic can't be used. Please try another.",
-    "anotherTopic": "Choose another topic"
+    "anotherTopic": "Choose another topic",
+    "fail_failed": "This time we couldn't write a text that fits your level.",
+    "fail_error": "The generation request didn't finish. It may be a network problem.",
+    "fail_rateLimited": "You've used today's 20 generations. Come back tomorrow.",
+    "retry": "Try again",
+    "readSample": "Read a sample text"
   },
   "session": {
     "autosaved": "Auto-saved",
