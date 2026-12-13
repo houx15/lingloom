@@ -14,6 +14,9 @@ const LANGUAGE_CODE: Record<LangCode, string> = {
 };
 const AUDIO_LIMIT = 1.5 * 1024 * 1024;
 const CACHE_MODEL = "doubao-seed-tts-3.0";
+export type SpeechWord = { word: string; startTime: number; endTime: number };
+export type SpeechWordRange = { start: number; end: number; time: number };
+
 const CACHE_VOICES: Record<LangCode, string> = {
   ja: "multi_female_tuanzi_v3_uranus_bigtts",
   es: "multi_female_tuanzi_v3_uranus_bigtts",
@@ -22,9 +25,80 @@ const CACHE_VOICES: Record<LangCode, string> = {
 
 let sharedAudio: HTMLAudioElement | null = null;
 let playbackId = 0;
-let activeFinish: ((force?: boolean) => void) | null = null;
+let activeFinish: ((force?: boolean, callOnEnd?: boolean) => void) | null = null;
 let audioUnlocked = false;
-const audioUrlCache = new Map<string, string>();
+const audioUrlCache = new Map<string, { url: string; words: SpeechWord[] }>();
+
+function normalizeSpeechText(value: string): string {
+  return value.replace(/’/g, "'").normalize("NFC").toLowerCase();
+}
+
+function normalizeSpeechTextWithStarts(value: string): {
+  text: string;
+  starts: number[];
+  ends: number[];
+} {
+  const text: string[] = [];
+  const starts: number[] = [];
+  const ends: number[] = [];
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    for (const { segment, index } of segmenter.segment(value)) {
+      const normalized = normalizeSpeechText(segment);
+      text.push(normalized);
+      for (let i = 0; i < normalized.length; i++) {
+        starts.push(index);
+        ends.push(index + segment.length);
+      }
+    }
+  } else {
+    let index = 0;
+    for (const ch of value) {
+      const normalized = normalizeSpeechText(ch);
+      text.push(normalized);
+      for (let i = 0; i < normalized.length; i++) {
+        starts.push(index);
+        ends.push(index + ch.length);
+      }
+      index += ch.length;
+    }
+  }
+  return { text: text.join(""), starts, ends };
+}
+
+export function wordCharStarts(
+  text: string,
+  words: SpeechWord[],
+): SpeechWordRange[] {
+  const normalizedText = normalizeSpeechTextWithStarts(text);
+  const result: SpeechWordRange[] = [];
+  let cursor = 0;
+  for (const word of words) {
+    const normalizedWord = normalizeSpeechText(word.word);
+    if (!normalizedWord || /^[\p{P}\s]+$/u.test(normalizedWord)) continue;
+    const index = normalizedText.text.indexOf(normalizedWord, cursor);
+    if (index < 0) continue;
+    const lastIndex = index + normalizedWord.length - 1;
+    result.push({
+      start: normalizedText.starts[index] ?? index,
+      end: normalizedText.ends[lastIndex] ?? index + normalizedWord.length,
+      time: word.startTime,
+    });
+    cursor = index + normalizedWord.length;
+  }
+  return result;
+}
+
+function isSpeechWord(value: unknown): value is SpeechWord {
+  return typeof value === "object" && value !== null &&
+    typeof (value as SpeechWord).word === "string" &&
+    typeof (value as SpeechWord).startTime === "number" &&
+    typeof (value as SpeechWord).endTime === "number";
+}
+
+function parseSpeechWords(value: unknown): SpeechWord[] {
+  return Array.isArray(value) ? value.filter(isSpeechWord) : [];
+}
 
 function boundedRate(rate: number): number {
   const clamped = Math.min(2, Math.max(0.5, rate));
@@ -69,6 +143,7 @@ function stopPlayback(fireOnEnd: boolean): void {
     window.speechSynthesis.cancel();
   }
   if (fireOnEnd) finish?.(true);
+  else finish?.(true, false);
 }
 
 function unlockSharedAudio(): void {
@@ -100,6 +175,7 @@ function speakInBrowser(
   lang: LangCode,
   rate: number,
   finish: () => void,
+  onChar?: (range: [number, number] | null) => void,
 ): void {
   if (
     typeof window === "undefined" ||
@@ -118,6 +194,11 @@ function speakInBrowser(
   if (voice) utterance.voice = voice;
   utterance.onend = finish;
   utterance.onerror = finish;
+  utterance.onboundary = (event) => {
+    if (!event.name || event.name === "word") {
+      onChar?.([event.charIndex, event.charIndex + (event.charLength || 1)]);
+    }
+  };
   window.speechSynthesis.speak(utterance);
 }
 
@@ -126,22 +207,34 @@ export function speak(
   lang: LangCode,
   rate = 1,
   onEnd?: () => void,
+  onChar?: (range: [number, number] | null) => void,
 ): boolean {
   stopPlayback(false);
   const id = playbackId;
   let finished = false;
-  const finish = (force = false) => {
+  let animationFrameId: number | null = null;
+  const stopWordTracking = () => {
+    if (animationFrameId === null) return;
+    if (typeof window !== "undefined") {
+      window.cancelAnimationFrame(animationFrameId);
+    }
+    animationFrameId = null;
+  };
+  const finish = (force = false, callOnEnd = true) => {
     if (finished || (!force && id !== playbackId)) return;
     finished = true;
+    stopWordTracking();
     if (activeFinish === finish) activeFinish = null;
-    onEnd?.();
+    onChar?.(null);
+    if (callOnEnd) onEnd?.();
   };
   activeFinish = finish;
   const fallback = () => {
     if (id !== playbackId || finished) return;
+    stopWordTracking();
     stopCurrentAudio();
     try {
-      speakInBrowser(text, lang, rate, finish);
+      speakInBrowser(text, lang, rate, finish, onChar);
     } catch {
       finish();
     }
@@ -167,9 +260,12 @@ export function speak(
       }
       const speed = boundedRate(rate);
       const key = await cacheKey(lang, text, speed);
-      let url = audioUrlCache.get(key);
-      if (!url) {
-        const result = await supabase.functions.invoke<{ url?: unknown }>(
+      let cached = audioUrlCache.get(key);
+      if (!cached) {
+        const result = await supabase.functions.invoke<{
+          url?: unknown;
+          words?: unknown;
+        }>(
           "speech",
           { body: { op: "tts", lang, text, speed }, timeout: 25_000 },
         );
@@ -178,11 +274,16 @@ export function speak(
           fallback();
           return;
         }
-        url = result.data.url;
-        audioUrlCache.set(key, url);
+        cached = {
+          url: result.data.url,
+          words: parseSpeechWords(result.data.words),
+        };
+        audioUrlCache.set(key, cached);
       }
       if (id !== playbackId || finished) return;
       const audio = getSharedAudio();
+      const { url, words } = cached;
+      const wordRanges = onChar ? wordCharStarts(text, words) : [];
       audio.onended = () => finish();
       audio.onerror = fallback;
       audio.src = url;
@@ -190,6 +291,31 @@ export function speak(
         await audio.play();
       } catch {
         fallback();
+        return;
+      }
+      if (id !== playbackId || finished) return;
+      if (onChar && wordRanges.length > 0) {
+        let lastRange: [number, number] | null = null;
+        const updateChar = () => {
+          if (id !== playbackId || finished) {
+            stopWordTracking();
+            return;
+          }
+          let active: SpeechWordRange | undefined;
+          for (const item of wordRanges) {
+            if (item.time > audio.currentTime) break;
+            active = item;
+          }
+          if (
+            active &&
+            (active.start !== lastRange?.[0] || active.end !== lastRange?.[1])
+          ) {
+            lastRange = [active.start, active.end];
+            onChar(lastRange);
+          }
+          animationFrameId = window.requestAnimationFrame(updateChar);
+        };
+        animationFrameId = window.requestAnimationFrame(updateChar);
       }
     } catch {
       fallback();

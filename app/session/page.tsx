@@ -241,25 +241,29 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
     : undefined;
   const [unknown, setUnknown] = useState<string | null>(null);
   const [playing, setPlaying] = useState<number | null>(null);
+  const [activeRange, setActiveRange] = useState<[number, number] | null>(null);
   const [rate, setRate] = useState(1);
   const stopRef = useRef(false);
 
   const playFrom = (i: number, chain: boolean) => {
     if (i >= text.sentences.length) {
       setPlaying(null);
+      setActiveRange(null);
       return;
     }
     setPlaying(i);
+    setActiveRange(null);
     speak(sentenceText(text.sentences[i], lang), lang, rate * 0.95, () => {
       if (stopRef.current) return;
       if (chain) playFrom(i + 1, true);
       else setPlaying(null);
-    });
+    }, (range) => setActiveRange(range));
   };
   const stop = () => {
     stopRef.current = true;
     stopSpeaking();
     setPlaying(null);
+    setActiveRange(null);
   };
   useEffect(() => () => {
     stopRef.current = true;
@@ -330,6 +334,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
         onWord={setWord}
         onUnknown={setUnknown}
         playing={playing}
+        activeRange={activeRange}
         onPlay={(i) => ((stopRef.current = false), playFrom(i, false))}
         textKey={text.id}
       />

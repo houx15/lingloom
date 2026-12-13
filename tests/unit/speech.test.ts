@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/supabase", () => ({ supabase: null }));
 
 import { alignPronunciation } from "@/lib/core/pronounce";
-import { encodeWav } from "@/lib/speech";
+import { encodeWav, type SpeechWord, wordCharStarts } from "@/lib/speech";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -23,6 +23,13 @@ async function freshSpeechWithSupabase(supabase: unknown) {
 
 function stubSpeechApis() {
   const utterances: MockUtterance[] = [];
+  const audios: MockAudio[] = [];
+  const frameCallbacks: FrameRequestCallback[] = [];
+  const requestAnimationFrame = vi.fn((callback: FrameRequestCallback) => {
+    frameCallbacks.push(callback);
+    return frameCallbacks.length;
+  });
+  const cancelAnimationFrame = vi.fn();
   const playCalls: {
     src: string;
     synchronous: boolean;
@@ -32,8 +39,12 @@ function stubSpeechApis() {
   let inSpeakCall = false;
   class MockAudio {
     src = "";
+    currentTime = 0;
     onended: (() => void) | null = null;
     onerror: (() => void) | null = null;
+    constructor() {
+      audios.push(this);
+    }
     pause() {}
     load() {}
     removeAttribute(name: string) {
@@ -54,6 +65,7 @@ function stubSpeechApis() {
     rate = 1;
     onend: (() => void) | null = null;
     onerror: (() => void) | null = null;
+    onboundary: ((event: { name?: string; charIndex: number; charLength?: number }) => void) | null = null;
     voice: SpeechSynthesisVoice | null = null;
     constructor(readonly text: string) {}
   }
@@ -69,9 +81,15 @@ function stubSpeechApis() {
       speak: speakBrowser,
       cancel,
     },
+    requestAnimationFrame,
+    cancelAnimationFrame,
   });
   return {
     utterances,
+    audios,
+    frameCallbacks,
+    requestAnimationFrame,
+    cancelAnimationFrame,
     playCalls,
     speakBrowser,
     cancel,
@@ -157,35 +175,209 @@ describe("WAV encoding", () => {
   });
 });
 
+describe("TTS word offsets", () => {
+  it("maps Japanese per-character timing", () => {
+    const text = "喫茶店でコーヒーを飲みます。";
+    const chars = [...text];
+    const words: SpeechWord[] = chars.map((word, i) => ({
+      word,
+      startTime: i === 0 ? 0.16 : 0.16 + i * 0.1,
+      endTime: 0.16 + (i + 1) * 0.1,
+    }));
+    expect(wordCharStarts(text, words)).toEqual(
+      chars.slice(0, -1).map((_, start) => ({
+        start,
+        end: start + 1,
+        time: words[start]!.startTime,
+      })),
+    );
+  });
+
+  it("maps Spanish word timing and skips punctuation", () => {
+    const text = "Hoy estudio una palabra nueva.";
+    const words: SpeechWord[] = [
+      { word: "Hoy", startTime: 0, endTime: 0.24 },
+      { word: "estudio", startTime: 0.28, endTime: 0.76 },
+      { word: "una", startTime: 0.8, endTime: 0.92 },
+      { word: "palabra", startTime: 0.96, endTime: 1.24 },
+      { word: "nueva", startTime: 1.28, endTime: 1.44 },
+      { word: ".", startTime: 1.48, endTime: 1.52 },
+    ];
+    expect(wordCharStarts(text, words)).toEqual([
+      { start: 0, end: 3, time: 0 },
+      { start: 4, end: 11, time: 0.28 },
+      { start: 12, end: 15, time: 0.8 },
+      { start: 16, end: 23, time: 0.96 },
+      { start: 24, end: 29, time: 1.28 },
+    ]);
+  });
+
+  it("matches French apostrophes after normalizing punctuation entries", () => {
+    const text = "Aujourd’hui, j’apprends un nouveau mot.";
+    const words: SpeechWord[] = [
+      { word: "Aujourd'hui", startTime: 0, endTime: 0.28 },
+      { word: ",", startTime: 0.28, endTime: 0.32 },
+      { word: "j'apprends", startTime: 0.36, endTime: 0.68 },
+      { word: "un", startTime: 0.72, endTime: 0.8 },
+      { word: "nouveau", startTime: 0.84, endTime: 1.12 },
+      { word: "mot", startTime: 1.16, endTime: 1.32 },
+      { word: ".", startTime: 1.36, endTime: 1.4 },
+    ];
+    expect(wordCharStarts(text, words)).toEqual([
+      { start: 0, end: 11, time: 0 },
+      { start: 13, end: 23, time: 0.36 },
+      { start: 24, end: 26, time: 0.72 },
+      { start: 27, end: 34, time: 0.84 },
+      { start: 35, end: 38, time: 1.16 },
+    ]);
+    expect(wordCharStarts("J’aime le café.", [
+      { word: "J'aime", startTime: 0, endTime: 0.32 },
+    ])).toEqual([{ start: 0, end: 6, time: 0 }]);
+  });
+
+  it("skips missing words without blocking later matches", () => {
+    const words: SpeechWord[] = [
+      { word: "Hola", startTime: 0, endTime: 0.2 },
+      { word: "inexistente", startTime: 0.24, endTime: 0.5 },
+      { word: "mundo", startTime: 0.56, endTime: 0.84 },
+    ];
+    expect(wordCharStarts("Hola mundo.", words)).toEqual([
+      { start: 0, end: 4, time: 0 },
+      { start: 5, end: 10, time: 0.56 },
+    ]);
+  });
+
+  it("keeps original offsets when NFC combines source characters", () => {
+    expect(wordCharStarts("cafe\u0301 nuevo", [
+      { word: "café", startTime: 0, endTime: 0.2 },
+      { word: "nuevo", startTime: 0.24, endTime: 0.5 },
+    ])).toEqual([
+      { start: 0, end: 5, time: 0 },
+      { start: 6, end: 11, time: 0.24 },
+    ]);
+  });
+
+  it("maps Spanish and French offsets without Intl.Segmenter", () => {
+    vi.stubGlobal("Intl", { Segmenter: undefined });
+    expect(wordCharStarts("Hoy estudio una palabra nueva.", [
+      { word: "Hoy", startTime: 0, endTime: 0.24 },
+      { word: "estudio", startTime: 0.28, endTime: 0.76 },
+      { word: "una", startTime: 0.8, endTime: 0.92 },
+      { word: "palabra", startTime: 0.96, endTime: 1.24 },
+      { word: "nueva", startTime: 1.28, endTime: 1.44 },
+    ])).toEqual([
+      { start: 0, end: 3, time: 0 },
+      { start: 4, end: 11, time: 0.28 },
+      { start: 12, end: 15, time: 0.8 },
+      { start: 16, end: 23, time: 0.96 },
+      { start: 24, end: 29, time: 1.28 },
+    ]);
+    expect(wordCharStarts("Aujourd’hui, j’apprends un nouveau mot.", [
+      { word: "Aujourd'hui", startTime: 0, endTime: 0.28 },
+      { word: ",", startTime: 0.28, endTime: 0.32 },
+      { word: "j'apprends", startTime: 0.36, endTime: 0.68 },
+      { word: "un", startTime: 0.72, endTime: 0.8 },
+      { word: "nouveau", startTime: 0.84, endTime: 1.12 },
+      { word: "mot", startTime: 1.16, endTime: 1.32 },
+      { word: ".", startTime: 1.36, endTime: 1.4 },
+    ])).toEqual([
+      { start: 0, end: 11, time: 0 },
+      { start: 13, end: 23, time: 0.36 },
+      { start: 24, end: 26, time: 0.72 },
+      { start: 27, end: 34, time: 0.84 },
+      { start: 35, end: 38, time: 1.16 },
+    ]);
+  });
+});
+
 describe("speech fallback", () => {
   it("does not finish superseded speech and finishes the current speech once", async () => {
     const api = stubSpeechApis();
     const { speak } = await freshSpeech();
     const onEndA = vi.fn();
     const onEndB = vi.fn();
-    speak("A", "ja", 1, onEndA);
+    const onCharA = vi.fn();
+    const onCharB = vi.fn();
+    speak("A", "ja", 1, onEndA, onCharA);
     const utteranceA = api.utterances[0]!;
-    speak("B", "ja", 1, onEndB);
+    speak("B", "ja", 1, onEndB, onCharB);
     expect(onEndA).not.toHaveBeenCalled();
+    expect(onCharA).toHaveBeenCalledOnce();
+    expect(onCharA).toHaveBeenCalledWith(null);
     utteranceA.onerror?.();
     expect(onEndA).not.toHaveBeenCalled();
     const utteranceB = api.utterances[1]!;
     utteranceB.onend?.();
     utteranceB.onerror?.();
     expect(onEndB).toHaveBeenCalledOnce();
+    expect(onCharB.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
   });
 
   it("keeps stopSpeaking's explicit onEnd behavior", async () => {
     const api = stubSpeechApis();
     const { speak, stopSpeaking } = await freshSpeech();
     const onEnd = vi.fn();
-    speak("喫茶店", "ja", 0.9, onEnd);
+    const onChar = vi.fn();
+    speak("喫茶店", "ja", 0.9, onEnd, onChar);
     expect(api.speakBrowser).toHaveBeenCalledOnce();
     expect(api.utterances[0]!.lang).toBe("ja-JP");
     expect(api.utterances[0]!.rate).toBe(0.9);
     stopSpeaking();
     api.utterances[0]!.onend?.();
     expect(onEnd).toHaveBeenCalledOnce();
+    expect(onChar.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
+  });
+
+  it("reports browser word boundaries and clears the character on finish", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
+    const onChar = vi.fn();
+    speak("喫茶店", "ja", 1, undefined, onChar);
+    const utterance = api.utterances[0]!;
+    utterance.onboundary?.({ name: "sentence", charIndex: 0 });
+    utterance.onboundary?.({ name: "word", charIndex: 2, charLength: 2 });
+    utterance.onboundary?.({ charIndex: 4, charLength: 0 });
+    expect(onChar.mock.calls).toEqual([[[2, 4]], [[4, 5]]]);
+    utterance.onend?.();
+    utterance.onerror?.();
+    expect(onChar.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
+  });
+
+  it("tracks cloud TTS word starts against audio time", async () => {
+    const api = stubSpeechApis();
+    const words: SpeechWord[] = [
+      { word: "Hoy", startTime: 0, endTime: 0.24 },
+      { word: "estudio", startTime: 0.28, endTime: 0.76 },
+      { word: "una", startTime: 0.8, endTime: 0.92 },
+      { word: "palabra", startTime: 0.96, endTime: 1.24 },
+      { word: "nueva", startTime: 1.28, endTime: 1.44 },
+    ];
+    const invoke = vi.fn(async () => ({
+      data: { url: "https://speech.example/audio.mp3", words },
+      error: null,
+    }));
+    const { speak } = await freshSpeechWithSupabase({
+      auth: {
+        getSession: async () => ({
+          data: { session: { user: { id: "test-user" } } },
+          error: null,
+        }),
+      },
+      functions: { invoke },
+    });
+    const onChar = vi.fn();
+    speak("Hoy estudio una palabra nueva.", "es", 1, undefined, onChar);
+    await vi.waitFor(() => expect(api.requestAnimationFrame).toHaveBeenCalledOnce());
+    const audio = api.audios[0]!;
+    audio.currentTime = 0.4;
+    api.frameCallbacks.shift()?.(16);
+    expect(onChar).toHaveBeenCalledWith([4, 11]);
+    audio.currentTime = 1;
+    api.frameCallbacks.shift()?.(32);
+    expect(onChar).toHaveBeenLastCalledWith([16, 23]);
+    audio.onended?.();
+    expect(onChar.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
+    expect(api.cancelAnimationFrame).toHaveBeenCalledOnce();
   });
 
   it("unlocks the shared audio synchronously once with silent WAV", async () => {

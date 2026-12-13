@@ -8,10 +8,9 @@ import { useApp } from "@/lib/store";
 import { useL } from "@/lib/l10n";
 import { LANG_FONT } from "@/lib/langStyle";
 import { resolveTokenWord } from "@/lib/generate";
+import { activeTokenIndexes, sentenceText, tokenCharRanges } from "@/components/readerText";
 
-export function sentenceText(s: Sentence, lang: LangCode) {
-  return s.tokens.map((t, i) => (lang === "ja" || t.p || i === 0 || s.tokens[i - 1].join ? t.s : ` ${t.s}`)).join("");
-}
+export { activeTokenIndexes, sentenceText, tokenCharRanges };
 
 function Surface({ tok, lang, word }: { tok: Token; lang: LangCode; word?: Word }) {
   const { furigana, showStress, showSilent, wordStatus } = useApp();
@@ -67,6 +66,7 @@ export function Reader({
   highlightGrammar,
   words = {},
   playing,
+  activeRange,
   onPlay,
   textKey,
 }: {
@@ -77,6 +77,7 @@ export function Reader({
   highlightGrammar?: boolean;
   words?: Record<string, Word>;
   playing?: number | null;
+  activeRange?: [number, number] | null;
   onPlay?: (i: number) => void;
   textKey: string;
 }) {
@@ -88,6 +89,9 @@ export function Reader({
     <div className="space-y-2">
       {sentences.map((s, si) => {
         const fkey = `${textKey}:${si}`;
+        const activeTokens = playing === si && activeRange
+          ? activeTokenIndexes(s, lang, activeRange)
+          : [];
         return (
           <div key={si} className={clsx("rounded-2xl p-3 transition", playing === si ? "bg-sound-soft" : "bg-surface")}>
             <p className={clsx("text-[20px] leading-[2.3]", LANG_FONT[lang])}>
@@ -99,6 +103,7 @@ export function Reader({
                 const space = lang !== "ja" && ti > 0 && !tok.p && !s.tokens[ti - 1].join;
                 const prev = ti > 0 ? s.tokens[ti - 1] : undefined;
                 const unknown = !w && !tok.p && !!onUnknown;
+                const activeToken = activeTokens.includes(ti);
                 return (
                   <Fragment key={ti}>
                     {space && (prev?.li && showSilent && lang === "fr" ? <span className="text-sound-ink">‿</span> : " ")}
@@ -108,9 +113,10 @@ export function Reader({
                         "rounded-md",
                         w && onWord && "cursor-pointer",
                         unknown && "cursor-pointer underline decoration-dotted underline-offset-4",
-                        status === "new" && "bg-vocab-soft px-0.5",
+                        status === "new" && !activeToken && "bg-vocab-soft px-0.5",
+                        activeToken && "bg-surface text-sound-ink shadow-card",
                         highlightGrammar && tok.g && "bg-grammar-soft px-0.5 font-semibold text-grammar-ink underline decoration-grammar decoration-2 underline-offset-4",
-                        showGender && w?.gender && !highlightGrammar && (w.gender === "m" ? "gender-m" : "gender-f"),
+                        showGender && w?.gender && !highlightGrammar && !activeToken && (w.gender === "m" ? "gender-m" : "gender-f"),
                       )}
                     >
                       <Surface tok={tok} lang={lang} word={w} />
