@@ -25,7 +25,7 @@ import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { buildKnownLemmas, claimGenerationStart, dictionaryMatch, fetchGeneratedText, generatedWordToCustomWord, generateText, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
+import { buildKnownLemmas, claimGenerationStart, dictionaryMatch, fetchGeneratedText, generatedWordToCustomWord, generateText, generationFailureKind, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
 import type { Word } from "@/lib/types";
 
@@ -40,13 +40,13 @@ export default function Session() {
   const app = useApp();
   const s = app.session;
   const text = s?.textId ? resolveText(s.textId) : undefined;
-  const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}` : "";
+  const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}:${s.genAttempt ?? 0}` : "";
   const [progressBySession, setProgressBySession] = useState<Record<string, GenerateProgress[]>>({});
   const [textLookup, setTextLookup] = useState<{ id: string; status: "loading" | "missing" | "ready" }>({ id: "", status: "loading" });
   const events = progressBySession[sessionKey] ?? [];
   const generationStarted = useRef<string | null>(null);
   const generationKey = s?.step === "generating" && !s.textId
-    ? `${s.startedAt}:${s.lang}:${s.topic}`
+    ? `${s.startedAt}:${s.lang}:${s.topic}:${s.genAttempt ?? 0}`
     : null;
 
   useEffect(() => {
@@ -69,7 +69,7 @@ export default function Session() {
   }, [s, Boolean(text), textLookup, router]);
 
   useEffect(() => {
-    if (!s || !generationKey || s.generationStatus === "rejected") return;
+    if (!s || !generationKey || s.generationStatus === "rejected" || s.failureKind) return;
     if (activeGenerationRequests.has(generationKey)) return;
     if (!claimGenerationStart(generationStarted, generationKey)) return;
     const controller = new AbortController();
@@ -92,15 +92,25 @@ export default function Session() {
         !current ||
         current.startedAt !== s.startedAt ||
         current.lang !== s.lang ||
-        current.topic !== s.topic
+        current.topic !== s.topic ||
+        current.genAttempt !== s.genAttempt
       ) return;
-      if ("error" in result) {
+      const failureKind = generationFailureKind(result);
+      if (failureKind === "unavailable") {
         const sample = pickText(s.lang, s.topic);
         app.setSession({
           textId: sample.id,
-          generationStatus: result.error === "unavailable" ? "unavailable" : "failed",
-          fallbackReason: result.error === "unavailable" ? "unavailable" : "error",
+          generationStatus: "unavailable",
+          fallbackReason: "unavailable",
+          failureKind: undefined,
         });
+        return;
+      }
+      if (failureKind) {
+        app.setSession({ generationStatus: "failed", failureKind });
+        return;
+      }
+      if ("error" in result) {
         return;
       }
       if (result.status === "rejected") {
@@ -115,12 +125,7 @@ export default function Session() {
         });
         return;
       }
-      const sample = pickText(s.lang, s.topic);
-      app.setSession({
-        textId: sample.id,
-        generationStatus: "failed",
-        fallbackReason: "failed",
-      });
+      app.setSession({ generationStatus: "failed", failureKind: "failed" });
     }).finally(() => {
       if (activeGenerationRequests.get(generationKey) === controller) {
         activeGenerationRequests.delete(generationKey);
@@ -183,8 +188,24 @@ export default function Session() {
           lang={s.lang}
           events={events}
           status={s.generationStatus}
+          failureKind={s.failureKind}
           ready={Boolean(text) && s.generationStatus !== "rejected"}
           onReady={() => go("reading")}
+          onRetry={() => app.setSession({
+            genAttempt: (s.genAttempt ?? 0) + 1,
+            generationStatus: undefined,
+            failureKind: undefined,
+          })}
+          onReadSample={() => {
+            const failureKind = s.failureKind;
+            if (!failureKind) return;
+            const sample = pickText(s.lang, s.topic);
+            app.setSession({
+              textId: sample.id,
+              fallbackReason: failureKind === "rate_limited" ? "error" : failureKind,
+              failureKind: undefined,
+            });
+          }}
           onRestart={() => {
             app.setSession(null);
             router.push("/learn");

@@ -166,7 +166,12 @@
     "reason_failed": "文本生成失败。",
     "reason_error": "请求未能完成。",
     "rejected": "这个话题不适合生成，请换一个话题。",
-    "anotherTopic": "换个话题"
+    "anotherTopic": "换个话题",
+    "fail_failed": "这次没能写出符合你水平的文本。",
+    "fail_error": "生成请求没能完成，可能是网络问题。",
+    "fail_rateLimited": "今天的生成次数已用完（每天 20 次），明天再来。",
+    "retry": "再试一次",
+    "readSample": "先读示例文本"
   },
   "session": {
     "autosaved": "已自动保存",
