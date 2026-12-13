@@ -1,0 +1,1664 @@
+[
+  {
+    "id": "fr-01-etre",
+    "theme": 1,
+    "name": {
+      "zh": "être 与自我介绍：être",
+      "en": "être & introductions: Etre"
+    },
+    "pattern": "être",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+          "lemma": [
+            "être"
+          ],
+          "pos": [
+            "AUX",
+            "VERB"
+          ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-01-gender",
+    "theme": 1,
+    "name": {
+      "zh": "être 与自我介绍：阴阳性",
+      "en": "être & introductions: Gender"
+    },
+    "pattern": "阴阳性",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "morph": {
+              "Gender": [
+                "Masc",
+                "Fem"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "s": [
+              "jolie",
+              "nouveau",
+              "fatiguée",
+              "petit",
+              "propre"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-01-article",
+    "theme": 1,
+    "name": {
+      "zh": "être 与自我介绍：le/la/un/une",
+      "en": "être & introductions: Article"
+    },
+    "pattern": "le/la/un/une",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "le",
+              "la",
+              "un",
+              "une",
+              "les",
+              "des"
+            ],
+            "pos": "DET"
+          },
+          {
+            "pos": "NOUN",
+            "gap": 2
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-02-avoir",
+    "theme": 2,
+    "name": {
+      "zh": "avoir 与否定：avoir",
+      "en": "avoir & negation: Avoir"
+    },
+    "pattern": "avoir",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "avoir"
+            ],
+            "pos": [
+              "AUX",
+              "VERB"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-02-negation",
+    "theme": 2,
+    "name": {
+      "zh": "avoir 与否定：ne … pas",
+      "en": "avoir & negation: Negation"
+    },
+    "pattern": "ne … pas",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "ne",
+              "n'"
+            ]
+          },
+          {
+            "s": "pas",
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-03-agreement",
+    "theme": 3,
+    "name": {
+      "zh": "形容词：性数一致",
+      "en": "Adjectives: Agreement"
+    },
+    "pattern": "性数一致",
+    "gate": false,
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "morph": {
+              "Gender": [
+                "Masc",
+                "Fem"
+              ],
+              "Number": [
+                "Sing",
+                "Plur"
+              ]
+            },
+            "dep": [
+              "amod",
+              "xcomp",
+              "attr",
+              "acomp",
+              "ROOT",
+              "ccomp"
+            ]
+          }
+        ],
+        [
+          {
+            "s": [
+              "grandes",
+              "fatiguées",
+              "petit",
+              "intéressants",
+              "calme"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-03-adjective-position",
+    "theme": 3,
+    "name": {
+      "zh": "形容词：位置",
+      "en": "Adjectives: Adjective Position"
+    },
+    "pattern": "位置",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "beau",
+              "bon",
+              "grand",
+              "petit",
+              "vieux",
+              "jeune",
+              "nouveau",
+              "joli",
+              "mauvais",
+              "gros",
+              "long",
+              "haut",
+              "premier",
+              "dernier",
+              "autre",
+              "même"
+            ],
+            "pos": "ADJ"
+          },
+          {
+            "pos": "ADJ",
+            "opt": true
+          },
+          {
+            "pos": "NOUN"
+          }
+        ],
+        [
+          {
+            "s": [
+              "joli",
+              "jolie",
+              "jolis",
+              "jolies"
+            ],
+            "pos": [
+              "ADJ",
+              "NOUN"
+            ]
+          },
+          {
+            "pos": "ADJ",
+            "opt": true
+          },
+          {
+            "pos": "NOUN"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-04-er-present",
+    "theme": 4,
+    "name": {
+      "zh": "-er 动词：规则 -er 动词现在时",
+      "en": "-er verbs: Er Present"
+    },
+    "pattern": "规则 -er 动词现在时",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "morph": {
+              "Mood": "Ind",
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:erai|irai|eras|iras|era|ira|erons|irons|erez|irez|eront|iront)$"
+          }
+        ],
+        [
+          {
+            "lemma": "aller"
+          }
+        ],
+        [
+          {
+            "lemma": [
+              "envoyer",
+              "renvoyer"
+            ],
+            "s_re": ".*rrons$"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-05-question-forms",
+    "theme": 5,
+    "name": {
+      "zh": "疑问句：三种疑问形式",
+      "en": "Questions: Question Forms"
+    },
+    "pattern": "三种疑问形式",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "qui",
+              "où"
+            ],
+            "pos": [
+              "PRON",
+              "ADV"
+            ],
+            "morph": {
+              "PronType": "Int"
+            }
+          }
+        ],
+        [
+          {
+            "s": "quand",
+            "pos": "SCONJ"
+          },
+          {
+            "s": "?",
+            "pos": "PUNCT",
+            "gap": 20
+          }
+        ],
+        [
+          {
+            "s": "est"
+          },
+          {
+            "s": "-ce",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-05-question-words",
+    "theme": 5,
+    "name": {
+      "zh": "疑问句：qui、où、quand",
+      "en": "Questions: Question Words"
+    },
+    "pattern": "qui、où、quand",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "qui",
+              "où",
+              "que"
+            ],
+            "pos": [
+              "PRON",
+              "ADV"
+            ],
+            "morph": {
+              "PronType": "Int"
+            }
+          }
+        ],
+        [
+          {
+            "s": "quand",
+            "pos": "SCONJ"
+          },
+          {
+            "s": "?",
+            "pos": "PUNCT",
+            "gap": 20
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-06-il-y-a",
+    "theme": 6,
+    "name": {
+      "zh": "il y a、数字与价格：il y a",
+      "en": "il y a, numbers, prices: Il Y A"
+    },
+    "pattern": "il y a",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "il",
+            "pos": "PRON"
+          },
+          {
+            "s": "y",
+            "gap": 1
+          },
+          {
+            "lemma": "avoir",
+            "pos": [
+              "AUX",
+              "VERB"
+            ],
+            "morph": {
+              "Tense": "Pres"
+            },
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-06-number",
+    "theme": 6,
+    "name": {
+      "zh": "il y a、数字与价格：0–100",
+      "en": "il y a, numbers, prices: Number"
+    },
+    "pattern": "0–100",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "NUM"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-06-price",
+    "theme": 6,
+    "name": {
+      "zh": "il y a、数字与价格：ça coûte combien",
+      "en": "il y a, numbers, prices: Price"
+    },
+    "pattern": "ça coûte combien",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "coûter"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-07-aimer",
+    "theme": 7,
+    "name": {
+      "zh": "喜好与部分冠词：aimer / adorer",
+      "en": "Likes & partitive: Aimer"
+    },
+    "pattern": "aimer / adorer",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "aimer",
+              "adorer",
+              "préférer"
+            ],
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-07-partitive",
+    "theme": 7,
+    "name": {
+      "zh": "喜好与部分冠词：du、de la、des",
+      "en": "Likes & partitive: Partitive"
+    },
+    "pattern": "du、de la、des",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "du",
+              "des"
+            ],
+            "pos": [
+              "DET",
+              "ADP"
+            ],
+            "morph": {
+              "PronType": "Art"
+            }
+          }
+        ],
+        [
+          {
+            "s": "de",
+            "pos": "ADP"
+          },
+          {
+            "s": "la",
+            "pos": "DET",
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "s": "de",
+            "pos": "ADP"
+          },
+          {
+            "s": "l'",
+            "pos": "DET",
+            "gap": 1
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "The spaCy model does not distinguish indefinite des from partitive des reliably."
+  },
+  {
+    "id": "fr-08-aller",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：aller",
+      "en": "Common irregular verbs: Aller"
+    },
+    "pattern": "aller",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "aller"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-08-faire",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：faire",
+      "en": "Common irregular verbs: Faire"
+    },
+    "pattern": "faire",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "faire"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-08-venir",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：venir",
+      "en": "Common irregular verbs: Venir"
+    },
+    "pattern": "venir",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "venir"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-08-prendre",
+    "theme": 8,
+    "name": {
+      "zh": "常用不规则动词：prendre",
+      "en": "Common irregular verbs: Prendre"
+    },
+    "pattern": "prendre",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": [
+              "prendre"
+            ],
+            "pos": [
+              "VERB",
+              "AUX"
+            ]
+          }
+        ],
+        [
+          {
+            "s": [
+              "prends",
+              "prend",
+              "prenons",
+              "prenez",
+              "prennent"
+            ]
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-09-preposition-a",
+    "theme": 9,
+    "name": {
+      "zh": "地点介词：à",
+      "en": "Place prepositions: Preposition A"
+    },
+    "pattern": "à",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "à"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-09-preposition-en",
+    "theme": 9,
+    "name": {
+      "zh": "地点介词：en",
+      "en": "Place prepositions: Preposition En"
+    },
+    "pattern": "en",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "en"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-09-preposition-au",
+    "theme": 9,
+    "name": {
+      "zh": "地点介词：au",
+      "en": "Place prepositions: Preposition Au"
+    },
+    "pattern": "au",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "au"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-09-preposition-chez",
+    "theme": 9,
+    "name": {
+      "zh": "地点介词：chez",
+      "en": "Place prepositions: Preposition Chez"
+    },
+    "pattern": "chez",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "chez"
+            ],
+            "pos": "ADP"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-10-near-future",
+    "theme": 10,
+    "name": {
+      "zh": "近将来与时间：aller + 不定式",
+      "en": "Near future & time: Near Future"
+    },
+    "pattern": "aller + 不定式",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "aller",
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Pres"
+            }
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Inf"
+            },
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-11-reflexive",
+    "theme": 11,
+    "name": {
+      "zh": "代词式动词：se lever",
+      "en": "Pronominal verbs: Reflexive"
+    },
+    "pattern": "se lever",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "me",
+              "te",
+              "se",
+              "m'",
+              "t'",
+              "s'"
+            ]
+          },
+          {
+            "s": [
+              "lève",
+              "lèves",
+              "levons",
+              "levez",
+              "lèvent",
+              "douche",
+              "douches",
+              "douchons",
+              "douchez",
+              "douchent",
+              "appelle",
+              "appelles",
+              "appelons",
+              "appelez",
+              "appellent",
+              "lave",
+              "laves",
+              "lavons",
+              "lavez",
+              "lavent",
+              "réveille",
+              "réveilles",
+              "réveillons",
+              "réveillez",
+              "réveillent",
+              "couche",
+              "couches",
+              "couchons",
+              "couchez",
+              "couchent"
+            ],
+            "gap": 1
+          }
+        ],
+        [
+          {
+            "s": [
+              "nous",
+              "vous"
+            ]
+          },
+          {
+            "s": [
+              "nous",
+              "vous"
+            ]
+          },
+          {
+            "s": [
+              "appelle",
+              "appelles",
+              "appelons",
+              "appelez",
+              "appellent",
+              "lève",
+              "lèves",
+              "levons",
+              "levez",
+              "lèvent",
+              "douche",
+              "douches",
+              "douchons",
+              "douchez",
+              "douchent"
+            ],
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-11-reflexive-2",
+    "theme": 11,
+    "name": {
+      "zh": "代词式动词：s'appeler",
+      "en": "Pronominal verbs: Reflexive"
+    },
+    "pattern": "s'appeler",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "me",
+              "te",
+              "se",
+              "m'",
+              "t'",
+              "s'"
+            ]
+          },
+          {
+            "lemma": "appeler",
+            "pos": "VERB",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-12-possessive",
+    "theme": 12,
+    "name": {
+      "zh": "主有与指示形容词：mon/ma/mes",
+      "en": "Possessives & demonstratives: Possessive"
+    },
+    "pattern": "mon/ma/mes",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "mon",
+              "ma",
+              "mes"
+            ],
+            "pos": "DET"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-12-demonstrative",
+    "theme": 12,
+    "name": {
+      "zh": "主有与指示形容词：ce/cette/ces",
+      "en": "Possessives & demonstratives: Demonstrative"
+    },
+    "pattern": "ce/cette/ces",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "ce",
+              "cette",
+              "ces"
+            ],
+            "pos": "DET"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-13-perfect-avoir",
+    "theme": 13,
+    "name": {
+      "zh": "复合过去时（avoir）：passé composé + avoir",
+      "en": "Passé composé (avoir): Perfect Avoir"
+    },
+    "pattern": "passé composé + avoir",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "avoir",
+            "pos": "AUX",
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-14-etre-aux",
+    "theme": 14,
+    "name": {
+      "zh": "复合过去时（être）：être 动词",
+      "en": "Passé composé (être): Etre Aux"
+    },
+    "pattern": "être 动词",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "être",
+            "pos": "AUX",
+            "dep": [
+              "aux",
+              "aux:pass",
+              "aux:tense"
+            ],
+            "morph": {
+              "Tense": "Pres",
+              "VerbForm": "Fin"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 3
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "lemma": "être",
+            "pos": "AUX",
+            "dep": [
+              "aux",
+              "aux:pass",
+              "aux:tense"
+            ]
+          },
+          {
+            "s": [
+              "fatigué",
+              "fatiguée",
+              "fatigués",
+              "fatiguées"
+            ],
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-14-agreement",
+    "theme": 14,
+    "name": {
+      "zh": "复合过去时（être）：过去分词配合",
+      "en": "Passé composé (être): Agreement"
+    },
+    "pattern": "过去分词配合",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "ADJ",
+            "morph": {
+              "Number": [
+                "Sing",
+                "Plur"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "s": [
+              "grandes",
+              "fatiguées",
+              "petit",
+              "intéressants",
+              "calme"
+            ]
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "Past-participle agreement depends on object position and discourse context."
+  },
+  {
+    "id": "fr-15-direct-object",
+    "theme": 15,
+    "name": {
+      "zh": "直接宾语代词：le、la、les",
+      "en": "Direct object pronouns: Direct Object"
+    },
+    "pattern": "le、la、les",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "le",
+              "la",
+              "les"
+            ],
+            "pos": "PRON"
+          },
+          {
+            "pos": "VERB",
+            "morph": {
+              "VerbForm": "Fin"
+            },
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-16-imperfect",
+    "theme": 16,
+    "name": {
+      "zh": "未完成过去时：imparfait",
+      "en": "Imperfect: Imperfect"
+    },
+    "pattern": "imparfait",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "morph": {
+              "Tense": "Imp",
+              "VerbForm": "Fin"
+            }
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "s_re": ".*(?:erais|irais|erait|irait|erions|irions|eriez|iriez|eraient|iraient)$"
+          }
+        ],
+        [
+          {
+            "s": "viennent"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-17-mixed-past",
+    "theme": 17,
+    "name": {
+      "zh": "两种过去时的对比：passé composé + imparfait",
+      "en": "PC vs imparfait: Mixed Past"
+    },
+    "pattern": "passé composé + imparfait",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            },
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "morph": {
+              "VerbForm": "Part"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            },
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Tense": "Imp"
+            }
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ"
+            ],
+            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues)$",
+            "gap": 50
+          }
+        ],
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "s_re": ".*(?:ais|ait|ions|iez|aient)$"
+          },
+          {
+            "pos": [
+              "VERB",
+              "ADJ",
+              "NOUN"
+            ],
+            "s_re": ".*(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues)$",
+            "gap": 50
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "spaCy misses imperfect tense or participle morphology on some common past forms."
+  },
+  {
+    "id": "fr-18-indirect-lui",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词与 y、en：lui",
+      "en": "lui, leur, y, en: Indirect Lui"
+    },
+    "pattern": "lui",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "lui"
+            ],
+            "pos": "PRON"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-18-indirect-leur",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词与 y、en：leur",
+      "en": "lui, leur, y, en: Indirect Leur"
+    },
+    "pattern": "leur",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "leur"
+          },
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "VerbForm": "Fin"
+            },
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-18-y-pronoun",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词与 y、en：y",
+      "en": "lui, leur, y, en: Y Pronoun"
+    },
+    "pattern": "y",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "y"
+            ],
+            "pos": "PRON"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-18-en-pronoun",
+    "theme": 18,
+    "name": {
+      "zh": "间接宾语代词与 y、en：en",
+      "en": "lui, leur, y, en: En Pronoun"
+    },
+    "pattern": "en",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "en"
+            ],
+            "pos": "PRON"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-19-comparison",
+    "theme": 19,
+    "name": {
+      "zh": "比较：plus",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "plus",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "plus",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 4
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-19-comparison-2",
+    "theme": 19,
+    "name": {
+      "zh": "比较：moins",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "moins",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "moins",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 4
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-19-comparison-3",
+    "theme": 19,
+    "name": {
+      "zh": "比较：aussi … que",
+      "en": "Comparison: Comparison"
+    },
+    "pattern": "aussi … que",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": "aussi",
+            "pos": "ADV"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 3
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-20-imperative",
+    "theme": 20,
+    "name": {
+      "zh": "命令式：肯定和否定命令",
+      "en": "Imperative: Imperative"
+    },
+    "pattern": "肯定和否定命令",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": "VERB",
+            "morph": {
+              "Mood": "Imp",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:e|ez|ons|s|is)$"
+          }
+        ]
+      ]
+    },
+    "approx": true,
+    "note": "The spaCy model often tags imperative forms as indicative, so the mood feature is not reliable."
+  },
+  {
+    "id": "fr-21-future",
+    "theme": 21,
+    "name": {
+      "zh": "简单将来时：futur simple",
+      "en": "Simple future: Future"
+    },
+    "pattern": "futur simple",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "s_re": ".*(?:erai|irai|rai|eras|iras|ras|era|ira|ra|erons|irons|rons|erez|irez|rez|eront|iront|ront)$"
+          }
+        ]
+      ],
+      "not": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "morph": {
+              "Number": "Plur",
+              "Person": "1"
+            },
+            "lemma_re": "(?!(?:aller|envoyer|renvoyer)$).+er",
+            "s_re": ".*[^e]rons$"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-22-conditional",
+    "theme": 22,
+    "name": {
+      "zh": "条件式：conditionnel présent",
+      "en": "Conditional: Conditional"
+    },
+    "pattern": "conditionnel présent",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "VERB",
+              "AUX"
+            ],
+            "s_re": ".*(?:erais|irais|rais|erait|irait|rait|erions|irions|rions|eriez|iriez|riez|eraient|iraient|raient)$"
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-23-relative",
+    "theme": 23,
+    "name": {
+      "zh": "关系代词：qui、que、où",
+      "en": "Relative pronouns: Relative"
+    },
+    "pattern": "qui、que、où",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
+          },
+          {
+            "s": "qui",
+            "pos": "PRON",
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
+          }
+        ],
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
+          },
+          {
+            "s": "que",
+            "pos": "PRON",
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
+          }
+        ],
+        [
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
+          },
+          {
+            "s": "où",
+            "pos": [
+              "ADV",
+              "PRON"
+            ],
+            "morph": {
+              "PronType": "Rel"
+            },
+            "gap": 10
+          },
+          {
+            "dep": "acl:relcl",
+            "pos": [
+              "VERB",
+              "AUX",
+              "NOUN",
+              "ADJ"
+            ],
+            "gap": 5
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-24-subjunctive",
+    "theme": 24,
+    "name": {
+      "zh": "虚拟式入门：il faut que",
+      "en": "Intro to subjunctive: Subjunctive"
+    },
+    "pattern": "il faut que",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "lemma": "falloir",
+            "pos": "VERB"
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  },
+  {
+    "id": "fr-24-subjunctive-2",
+    "theme": 24,
+    "name": {
+      "zh": "虚拟式入门：je veux que",
+      "en": "Intro to subjunctive: Subjunctive"
+    },
+    "pattern": "je veux que",
+    "prerequisites": [],
+    "detector": {
+      "any": [
+        [
+          {
+            "s": [
+              "veux",
+              "veut",
+              "voulons",
+              "voulez",
+              "veulent"
+            ]
+          },
+          {
+            "s": "que",
+            "pos": "SCONJ",
+            "gap": 1
+          }
+        ]
+      ]
+    }
+  }
+]

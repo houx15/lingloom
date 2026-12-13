@@ -1,0 +1,11 @@
+.git
+.next
+.venv
+coverage
+node_modules
+out
+supabase/.temp
+services/analyzer/.venv
+__pycache__
+*.pyc
+.env*

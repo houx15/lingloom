@@ -1,0 +1,166 @@
+{
+  "es-01-ser": {
+    "pos": [{"s": "Soy diseñadora gráfica.","also": []},{"s": "Tú eres de Valencia.","also": []},{"s": "Mi hermana es veterinaria.","also": []},{"s": "Somos vecinos desde hace años.","also": ["es-06-er-ir-present","es-08-hacer"]},{"s": "Ellos son muy amables.","also": []}],
+    "neg": [{"s": "Estoy en la oficina.", "near": true}, {"s": "Hay una farmacia cerca.", "near": true}, {"s": "Tengo dos hermanos.", "near": true}, {"s": "Vamos en metro.", "near": true}, {"s": "El tren llega tarde.", "near": true}]
+  },
+  "es-01-gender": {
+    "pos": [{"s": "La sopa está deliciosa.","also": ["es-01-article","es-03-estar"]},{"s": "Un vestido nuevo llegó hoy.","also": ["es-01-article","es-14-preterite"]},{"s": "Mi prima es muy simpática.","also": ["es-01-ser"]},{"s": "El camino es estrecho.","also": ["es-01-article","es-01-ser"]},{"s": "La ventana quedó abierta.","also": ["es-01-article","es-14-preterite"]}],
+    "neg": [{"s": "Corro rápidamente por la playa.", "near": true}, {"s": "Viajamos mañana.", "near": true}, {"s": "El tren llega a las ocho.", "near": true}, {"s": "Ana canta en el coro.", "near": true}, {"s": "Aquí se come bien.", "near": true}]
+  },
+  "es-01-article": {
+    "pos": [{"s": "El gato duerme junto a la puerta.","also": ["es-06-er-ir-present"]},{"s": "Una persona compró pan.","also": ["es-14-preterite"]},{"s": "Los cuadernos están en la mochila.","also": ["es-03-estar"]},{"s": "Unos niños juegan en la plaza.","also": []},{"s": "La lluvia empezó al amanecer.","also": ["es-14-preterite"]}],
+    "neg": [{"s": "Mi gato duerme junto a esa puerta.", "near": true}, {"s": "Ana trajo pan.", "near": true}, {"s": "Estos cuadernos son de Marta.", "near": true}, {"s": "Varios niños juegan en ese parque.", "near": true}, {"s": "Nuestra clase termina pronto.", "near": true}]
+  },
+  "es-02-plural": {
+    "pos": [{"s": "Los vecinos riegan las plantas.","also": ["es-01-article"]},{"s": "Encontré varias llaves en el cajón.","also": ["es-01-article","es-14-preterite"]},"Mis amigos llegan en tren.",{"s": "Las ventanas dan al jardín.","also": ["es-01-article"]},{"s": "Compramos tomates maduros.","also": []}],
+    "neg": [{"s": "El vecino riega la planta.", "near": true}, {"s": "Encontré una llave en el cajón.", "near": true}, {"s": "Mi amiga llega en tren.", "near": true}, {"s": "La ventana da al jardín.", "near": true}, {"s": "Compré un tomate maduro.", "near": true}]
+  },
+  "es-02-agreement": {
+    "pos": [{"s": "Las calles estrechas llevan al río.","also": ["es-01-article"]},{"s": "Mis primas están cansadas después del viaje.","also": ["es-03-estar"]},{"s": "Compramos unas flores amarillas.","also": ["es-01-article"]},{"s": "Los zapatos negros son cómodos.","also": ["es-01-article","es-01-ser"]},{"s": "Unas niñas pequeñas cantaron juntas.","also": ["es-01-article","es-14-preterite"]}],
+    "neg": [{"s": "La calle estrecha lleva al río.", "near": true}, {"s": "Mi prima está cansada.", "near": true}, {"s": "Compré una flor amarilla.", "near": true}, {"s": "El zapato negro es cómodo.", "near": true}, {"s": "Una niña pequeña cantó sola.", "near": true}]
+  },
+  "es-03-estar": {
+    "pos": [{"s": "Estoy en casa hasta las seis.","also": ["es-01-article","es-04-number"]},{"s": "¿Dónde está tu abrigo?","also": ["es-06-question-words"]},{"s": "Estamos contentos con el resultado.","also": ["es-01-article"]},{"s": "Las llaves están sobre la mesa.","also": ["es-01-article"]},{"s": "El café está demasiado caliente.","also": ["es-01-article"]}],
+    "neg": [{"s": "Soy de Perú.", "near": true}, {"s": "Mi hermano es médico.", "near": true}, {"s": "Hay una tienda en la esquina.", "near": true}, {"s": "Tengo frío esta mañana.", "near": true}, {"s": "Vamos al museo después de comer.", "near": true}]
+  },
+  "es-03-ser-vs-estar": {
+    "pos": [{"s": "Soy de Perú, pero ahora estoy en México.","also": ["es-01-ser","es-03-estar"]},{"s": "El museo es antiguo y está cerrado hoy.","also": ["es-01-article","es-01-ser","es-03-estar"]},{"s": "Somos compañeros de trabajo.","also": ["es-01-ser"]},{"s": "La sopa está fría.","also": ["es-01-article","es-03-estar"]},{"s": "Tú eres estudiante y hoy estás de vacaciones.","also": ["es-01-ser","es-03-estar"]}],
+    "neg": [{"s": "Tengo una bicicleta nueva.", "near": true}, {"s": "Hay muchas personas en la estación.", "near": true}, {"s": "Mi padre trabaja de noche.", "near": true}, {"s": "Vamos a pie al centro.", "near": true}, {"s": "Quiero aprender italiano.", "near": true}]
+  },
+  "es-04-hay": {
+    "pos": [{"s": "Hay una panadería nueva en mi calle.","also": ["es-01-article"]},{"s": "¿Hay sitio para una persona más?","also": ["es-01-article"]},{"s": "No hay leche en la nevera.","also": ["es-01-article"]},{"s": "Hay dos mesas junto a la ventana.","also": ["es-01-article","es-04-number"]},{"s": "Hay una reunión breve mañana.","also": ["es-01-article"]}],
+    "neg": [{"s": "La panadería está al lado del banco.", "near": true}, {"s": "Tengo sitio para una persona más.", "near": true}, {"s": "La leche se acabó ayer.", "near": true}, {"s": "Las dos mesas están junto a la ventana.", "near": true}, {"s": "La reunión empieza mañana.", "near": true}]
+  },
+  "es-04-number": {
+    "pos": [{"s": "Dos trenes salen a las nueve.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "La entrada cuesta treinta euros.","also": ["es-01-article","es-04-price"]},{"s": "Tengo tres mensajes nuevos.","also": ["es-06-er-ir-present","es-08-tener"]},{"s": "Vivo en el número catorce.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "Compraron ciento veinte naranjas.","also": ["es-14-preterite"]}],
+    "neg": [{"s": "Muchos trenes salen temprano.", "near": true}, {"s": "La entrada cuesta bastante.", "near": true}, {"s": "Tengo varios mensajes nuevos.", "near": true}, {"s": "Vivo cerca del centro.", "near": true}, {"s": "Compraron pocas naranjas.", "near": true}]
+  },
+  "es-04-price": {
+    "pos": ["¿Cuánto cuesta esta mochila?",{"s": "La reparación cuesta doscientos euros.","also": ["es-01-article","es-04-number"]},{"s": "¿Cuánto cuestan las entradas?","also": ["es-01-article"]},{"s": "El café cuesta menos de tres euros.","also": ["es-01-article","es-04-number"]},{"s": "¿Cuánto cuesta el billete de ida?","also": ["es-01-article"]}],
+    "neg": [{"s": "¿Cuánto vale esta mochila?", "near": true}, {"s": "La reparación fue muy cara.", "near": true}, {"s": "¿Qué precio tienen las entradas?", "near": true}, {"s": "El café está a menos de tres euros.", "near": true}, {"s": "¿Dónde compro el billete de ida?", "near": true}]
+  },
+  "es-05-ar-present": {
+    "pos": ["Trabajo cerca del mercado.",{"s": "Mis padres cenan a las ocho.","also": ["es-01-article"]},{"s": "La profesora explica la lección.","also": ["es-01-article"]},{"s": "Mi vecina prepara una sopa excelente.","also": ["es-01-article"]},{"s": "Los sábados caminamos por la costa.","also": ["es-01-article"]}],
+    "neg": [{"s": "Ayer trabajé hasta tarde.", "near": true}, {"s": "Mis padres comieron a las ocho.", "near": true}, {"s": "¿Estudiaste en la biblioteca?", "near": true}, {"s": "Mi vecina sirve la sopa mientras yo leo.", "near": true}, {"s": "Los sábados vivimos en el campo.", "near": true}]
+  },
+  "es-06-er-ir-present": {
+    "pos": ["Nosotros bebemos agua después de correr.",{"s": "Tú vives cerca de la universidad.","also": ["es-01-article"]},{"s": "Mi abuelo lee el periódico cada mañana.","also": ["es-01-article"]},{"s": "Ellas reciben muchas cartas.","also": []},{"s": "La estudiante comprende la pregunta.","also": ["es-01-article"]}],
+    "neg": [{"s": "Hablo con mi abuelo cada mañana.", "near": true}, {"s": "Mis hermanas cocinan en el hospital.", "near": true}, {"s": "La profesora explica la lección.", "near": true}, {"s": "Ayer recibieron muchas cartas.", "near": true}, {"s": "Ayer viví cerca del mar.", "near": true}]
+  },
+  "es-06-question-words": {
+    "pos": [{"s": "¿Qué preparas para la cena?","also": ["es-01-article"]},{"s": "¿Dónde guardaste las llaves?","also": ["es-01-article"]},{"s": "¿Cuándo empieza el concierto?","also": ["es-01-article"]},{"s": "No sé qué quiere Ana.","also": ["es-06-er-ir-present","es-08-querer"]},{"s": "Dime dónde está la estación.","also": ["es-01-article","es-03-estar"]}],
+    "neg": [{"s": "Me contó que prepara la cena.", "near": true}, {"s": "Ana guarda las llaves en el cajón.", "near": true}, {"s": "El concierto empieza después de las ocho.", "near": true}, {"s": "Quiero saber si Ana viene.", "near": true}, {"s": "La estación está detrás del hotel.", "near": true}]
+  },
+  "es-07-gustar": {
+    "pos": [{"s": "Me gusta el café por la mañana.","also": ["es-01-article","es-18-indirect-object"]},{"s": "A mis hijos les gustan los cuentos de misterio.","also": ["es-01-article","es-18-indirect-object"]},{"s": "¿Te gusta el té sin azúcar?","also": ["es-01-article","es-18-indirect-object"]},{"s": "A Laura no le gustan las aceitunas.","also": ["es-01-article","es-18-indirect-object"]},{"s": "Nos gusta ese restaurante pequeño.","also": ["es-18-indirect-object"]}],
+    "neg": [{"s": "Me encanta caminar junto al río.", "near": true}, {"s": "Mis hijos leen cuentos de misterio.", "near": true}, {"s": "¿Prefieres el té sin azúcar?", "near": true}, {"s": "Laura compra aceitunas en el mercado.", "near": true}, {"s": "Visitábamos ese restaurante pequeño.", "near": true}]
+  },
+  "es-07-encantar": {
+    "pos": [{"s": "Me encanta el olor del pan recién hecho.","also": ["es-01-article","es-18-indirect-object"]},{"s": "A los niños les encantan los animales.","also": ["es-01-article","es-18-indirect-object"]},{"s": "¿Te encantó la exposición?","also": ["es-01-article","es-14-preterite","es-18-indirect-object"]},{"s": "Nos encanta cocinar juntos los domingos.","also": ["es-01-article","es-18-indirect-object"]},{"s": "A Paula le encantan las novelas históricas.","also": ["es-01-article","es-18-indirect-object"]}],
+    "neg": [{"s": "Me gusta el olor del pan recién hecho.", "near": true}, {"s": "Los niños dibujan animales.", "near": true}, {"s": "¿Viste la exposición?", "near": true}, {"s": "Preferimos cocinar juntos.", "near": true}, {"s": "Paula lee novelas históricas.", "near": true}]
+  },
+  "es-08-tener": {
+    "pos": [{"s": "Tengo una cita con el dentista.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "¿Tienes suficiente tiempo?","also": ["es-06-er-ir-present"]},{"s": "El hotel tiene una terraza tranquila.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "Tenemos que comprar pan.","also": ["es-06-er-ir-present"]},{"s": "Mis vecinos tienen un perro pequeño.","also": ["es-01-article","es-06-er-ir-present"]}],
+    "neg": [{"s": "Ayer tuve una cita con el dentista.", "near": true}, {"s": "¿Podías venir esta tarde?", "near": true}, {"s": "El hotel estaba junto al río.", "near": true}, {"s": "Fuimos a comprar pan.", "near": true}, {"s": "Mis vecinos adoptaron un perro.", "near": true}]
+  },
+  "es-08-ir": {
+    "pos": ["Voy al trabajo en bicicleta.",{"s": "Tú vas al médico esta tarde.","also": ["es-06-er-ir-present"]},{"s": "Mis padres van al teatro los viernes.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "Vamos en tren hasta Sevilla.","also": ["es-06-er-ir-present"]},{"s": "Los niños van a la piscina los viernes.","also": ["es-01-article","es-06-er-ir-present"]}],
+    "neg": [{"s": "Tengo que trabajar esta tarde.", "near": true}, {"s": "¿Puedes visitar al médico?", "near": true}, {"s": "Mis padres vieron una obra anoche.", "near": true}, {"s": "Viajaremos en tren hasta Sevilla.", "near": true}, {"s": "Los niños nadan los viernes.", "near": true}]
+  },
+  "es-08-hacer": {
+    "pos": [{"s": "Yo hago ejercicio antes del desayuno.","also": ["es-06-er-ir-present"]},{"s": "¿Qué haces con las cajas vacías?","also": ["es-01-article","es-06-er-ir-present","es-06-question-words"]},{"s": "Mi madre hace pan los domingos.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "Hacemos una pausa cada hora.","also": ["es-01-article","es-06-er-ir-present"]},{"s": "La lluvia hace mucho ruido en el tejado.","also": ["es-01-article","es-06-er-ir-present"]}],
+    "neg": [{"s": "Ayer hice ejercicio antes del desayuno.", "near": true}, {"s": "¿Qué compraste para la mudanza?", "near": true}, {"s": "Mi madre preparó pan el domingo.", "near": true}, {"s": "Hicimos una pausa al mediodía.", "near": true}, {"s": "La lluvia caía sobre el tejado.", "near": true}]
+  },
+  "es-08-querer": {
+    "pos": [{"s": "Quiero reservar una mesa para dos.","also": ["es-01-article","es-04-number","es-06-er-ir-present"]},{"s": "Tú quieres probar este postre.","also": ["es-06-er-ir-present"]},{"s": "Mi hermana quiere estudiar arquitectura.","also": ["es-06-er-ir-present"]},{"s": "Queremos pasar el verano en Asturias.","also": ["es-01-article"]},{"s": "Ellos quieren cambiar de apartamento.","also": ["es-06-er-ir-present"]}],
+    "neg": [{"s": "Tengo que reservar una mesa.", "near": true}, {"s": "¿Puedes probar esta salsa?", "near": true}, {"s": "Mi hermana estudia arquitectura.", "near": true}, {"s": "Pasaremos el verano en Asturias.", "near": true}, {"s": "Ellos cambiaron de apartamento.", "near": true}]
+  },
+  "es-08-poder": {
+    "pos": [{"s": "Puedo ayudarte con las maletas.","also": ["es-01-article"]},{"s": "¿Puede abrir la ventana, por favor?","also": ["es-01-article"]},{"s": "Podemos tomar el autobús aquí.","also": ["es-01-article"]},{"s": "Mis sobrinos pueden leer en español.","also": []},"No puedo dormir con tanto ruido."],
+    "neg": [{"s": "Quiero ayudarte con las maletas.", "near": true}, {"s": "¿Abre la ventana, por favor?", "near": true}, {"s": "Tomamos el autobús aquí.", "near": true}, {"s": "Mis sobrinos saben leer en español.", "near": true}, {"s": "No duermo bien con tanto ruido.", "near": true}]
+  },
+  "es-09-ir-a": {
+    "pos": [{"s": "Voy a llamar a mi hermana después.","also": ["es-08-ir"]},{"s": "Mi hermana va a cocinar algo especial.","also": ["es-08-ir"]},{"s": "El sábado vamos a visitar a los abuelos.","also": ["es-01-article","es-08-ir"]},{"s": "Van a salir cuando termine la película.","also": ["es-01-article","es-08-ir"]},{"s": "Esta noche voy a leer en el balcón.","also": ["es-01-article","es-08-ir"]}],
+    "neg": [{"s": "Llamo a mi hermana después.", "near": true}, {"s": "¿Cocinas algo especial?", "near": true}, {"s": "El sábado visitamos a los abuelos.", "near": true}, {"s": "Saldrán cuando termine la película.", "near": true}, {"s": "Esta noche leo en el balcón.", "near": true}]
+  },
+  "es-10-reflexive": {
+    "pos": [{"s": "Me levanto antes de que salga el sol.","also": ["es-01-article"]},{"s": "Los domingos nos levantamos sin prisa.","also": ["es-01-article","es-18-indirect-object"]},{"s": "¿A qué hora te levantas normalmente?","also": ["es-06-question-words"]},"Clara se levanta y prepara café.","Cuando viajan, se levantan muy temprano."],
+    "neg": [{"s": "Me ducho después de correr.", "near": true}, {"s": "Los domingos nos acostamos tarde.", "near": true}, {"s": "¿A qué hora te lavas el pelo?", "near": true}, {"s": "Clara se viste antes del desayuno.", "near": true}, {"s": "Cuando viajan, se duchan por la noche.", "near": true}]
+  },
+  "es-10-reflexive-2": {
+    "pos": ["Me ducho después de correr.","Clara se ducha con agua fría.",{"s": "La paciente se ducha antes de la consulta.","also": ["es-01-article"]},{"s": "Nos duchamos en el vestuario.","also": ["es-01-article"]},{"s": "Mis hijos se duchan antes de cenar.","also": []}],
+    "neg": [{"s": "Me levanto antes de que salga el sol.", "near": true}, {"s": "Clara se lava el pelo cada dos días.", "near": true}, {"s": "¿Te vistes antes del desayuno?", "near": true}, {"s": "Nos acostamos después de medianoche.", "near": true}, {"s": "Mis hijos se peinan frente al espejo.", "near": true}]
+  },
+  "es-11-direct-object": {
+    "pos": [{"s": "Lo guardé en el armario.","also": ["es-01-article","es-14-preterite"]},{"s": "Ella la compró el lunes.","also": ["es-01-article","es-14-preterite"]},"Los vi salir del cine.",{"s": "Marta las compró en el mercado.","also": ["es-01-article","es-14-preterite"]},{"s": "No lo entiendo todavía.","also": ["es-06-er-ir-present"]}],
+    "neg": [{"s": "Guardé el abrigo en el armario.", "near": true}, {"s": "¿Le escribiste a Marta?", "near": true}, {"s": "Vi a mis vecinos salir del cine.", "near": true}, {"s": "Marta compró manzanas en el mercado.", "near": true}, {"s": "No entiendo la pregunta todavía.", "near": true}]
+  },
+  "es-12-gerund": {
+    "pos": [{"s": "Estoy preparando la cena ahora.","also": ["es-01-article","es-03-estar"]},{"s": "Los niños están jugando en el patio.","also": ["es-01-article","es-03-estar"]},{"s": "¿Qué estás leyendo últimamente?","also": ["es-03-estar","es-06-question-words"]},{"s": "Estamos esperando el autobús.","also": ["es-01-article","es-03-estar"]},{"s": "Mi padre está arreglando la bicicleta.","also": ["es-01-article","es-03-estar"]}],
+    "neg": [{"s": "Preparo la cena después del trabajo.", "near": true}, {"s": "Los niños juegan en el patio.", "near": true}, {"s": "¿Qué lees antes de dormir?", "near": true}, {"s": "Seguimos esperando el autobús.", "near": true}, {"s": "Mi padre arregló la bicicleta ayer.", "near": true}]
+  },
+  "es-13-comparison": {
+    "pos": [{"s": "Este camino es más corto que el otro.","also": ["es-01-article","es-01-ser"]},{"s": "Hoy hay menos tráfico que ayer.","also": ["es-04-hay"]},"Mi hermana baila mejor que yo.",{"s": "El tren tarda más que el autobús.","also": ["es-01-article"]},{"s": "Esta habitación es menos luminosa que la de arriba.","also": ["es-01-article","es-01-ser"]}],
+    "neg": [{"s": "Este camino es tan corto como el otro.", "near": true}, {"s": "Hoy hay tanto tráfico como ayer.", "near": true}, {"s": "Mi hermana cocina tan bien como yo.", "near": true}, {"s": "El tren que tomamos ayer iba lleno.", "near": true}, {"s": "La habitación es luminosa como la de arriba.", "near": true}]
+  },
+  "es-13-comparison-2": {
+    "pos": [{"s": "La terraza es tan amplia como el salón.","also": ["es-01-article","es-01-ser"]},{"s": "No corro tan rápido como mi hermano.","also": ["es-06-er-ir-present"]},{"s": "El café está tan caliente como me gusta.","also": ["es-01-article","es-03-estar","es-07-gustar","es-18-indirect-object"]},{"s": "Hoy hace tanto frío como ayer.","also": ["es-06-er-ir-present","es-08-hacer"]},{"s": "El examen fue tan difícil como esperábamos.","also": ["es-01-article","es-01-ser","es-15-ser-ir-past"]}],
+    "neg": [{"s": "La terraza es más amplia que el salón.", "near": true}, {"s": "Corro más rápido que mi hermano.", "near": true}, {"s": "El café está más caliente que antes.", "near": true}, {"s": "Hoy hace menos frío que ayer.", "near": true}, {"s": "El examen fue difícil, pero no más que el anterior.", "near": true}]
+  },
+  "es-14-preterite": {
+    "pos": [{"s": "Ayer compré fruta en el mercado.","also": ["es-01-article"]},{"s": "El tren salió con diez minutos de retraso.","also": ["es-01-article","es-04-number"]},{"s": "Mis amigos bebieron chocolate caliente.","also": []},{"s": "La semana pasada visité Toledo.","also": ["es-01-article"]},{"s": "Anoche escribí una carta a mi abuela.","also": ["es-01-article"]}],
+    "neg": [{"s": "Hoy compro fruta en el mercado.", "near": true}, {"s": "El tren sale a las seis.", "near": true}, {"s": "Mis amigos beben chocolate caliente.", "near": true}, {"s": "Cada verano visitamos Toledo.", "near": true}, {"s": "Ahora escribo una carta a mi abuela.", "near": true}]
+  },
+  "es-15-ser-ir-past": {
+    "pos": [{"s": "Ayer fui al dentista.","also": ["es-08-ir"]},{"s": "La película fue muy divertida.","also": ["es-01-article","es-01-ser"]},{"s": "Fuimos a Lisboa en primavera.","also": ["es-08-ir"]},{"s": "El verano pasado fuimos a Cádiz con mis padres.","also": ["es-01-article","es-08-ir"]},{"s": "Ellas fueron las primeras en llegar.","also": ["es-01-article","es-01-ser"]}],
+    "neg": [{"s": "Hoy voy al dentista.", "near": true}, {"s": "La película es muy divertida.", "near": true}, {"s": "Vamos a Lisboa en primavera.", "near": true}, {"s": "Ahora vivo junto al mar.", "near": true}, {"s": "Ellas llegan temprano.", "near": true}]
+  },
+  "es-15-tener": {
+    "pos": [{"s": "Ayer tuve una entrevista de trabajo.","also": ["es-01-article"]},{"s": "Mi abuela tuvo cuatro hijos.","also": ["es-04-number"]},{"s": "El equipo tuvo que cambiar los planes.","also": ["es-01-article"]},"Mi hermana tuvo tiempo de llamar.","Ellos tuvieron mucha suerte."],
+    "neg": [{"s": "Hoy tengo una entrevista de trabajo.", "near": true}, {"s": "Mi abuela tiene cuatro hijos.", "near": true}, {"s": "Cambiamos los planes esta mañana.", "near": true}, {"s": "¿Tienes tiempo de llamar?", "near": true}, {"s": "Ellos encontraron un buen hotel.", "near": true}]
+  },
+  "es-15-hacer": {
+    "pos": [{"s": "Hice una tarta para el cumpleaños.","also": ["es-01-article"]},{"s": "El equipo hizo un gran esfuerzo.","also": ["es-01-article"]},{"s": "Hicimos la compra antes de volver.","also": ["es-01-article"]},{"s": "¿Qué hicieron durante las vacaciones?","also": ["es-01-article","es-06-question-words"]},{"s": "La tormenta hizo caer varias ramas.","also": ["es-01-article"]}],
+    "neg": [{"s": "Hago una tarta para el cumpleaños.", "near": true}, {"s": "El equipo trabaja con mucho esfuerzo.", "near": true}, {"s": "Hacemos la compra los viernes.", "near": true}, {"s": "¿Qué visitaron durante las vacaciones?", "near": true}, {"s": "La tormenta derribó varias ramas.", "near": true}]
+  },
+  "es-16-imperfect": {
+    "pos": [{"s": "De pequeño, jugaba en el patio de mis abuelos.","also": ["es-01-article"]},{"s": "Antes yo vivía cerca de la estación.","also": ["es-01-article"]},"A esa hora siempre llovía.",{"s": "Mi madre trabajaba en una librería.","also": ["es-01-article"]},{"s": "Tenían una casa muy sencilla.","also": ["es-01-article"]}],
+    "neg": [{"s": "Ayer jugué en el patio.", "near": true}, {"s": "Ahora vivimos cerca de la estación.", "near": true}, {"s": "Hoy llueve desde temprano.", "near": true}, {"s": "Mi madre trabajó en la librería el sábado.", "near": true}, {"s": "Tuvieron una casa junto al río.", "near": true}]
+  },
+  "es-17-mixed-past": {
+    "pos": [{"s": "Ayer llovía cuando llegué a casa.","also": ["es-14-preterite","es-16-imperfect"]},{"s": "Yo preparaba la cena cuando llegó Ana.","also": ["es-01-article","es-14-preterite","es-16-imperfect"]},{"s": "De niño, viajaba con mi familia y visité México.","also": ["es-14-preterite","es-16-imperfect"]},{"s": "Vivía en Granada cuando nació mi hermana.","also": ["es-14-preterite","es-16-imperfect"]},{"s": "Mi padre dormía cuando sonó el teléfono.","also": ["es-01-article","es-14-preterite","es-16-imperfect"]}],
+    "neg": [{"s": "Ayer salimos del museo y compramos helado.", "near": true}, {"s": "Yo preparo la cena mientras Ana pone la mesa.", "near": true}, {"s": "Cuando era niño, vivía en un pueblo.", "near": true}, {"s": "Nació mi hermana en Granada.", "near": true}, {"s": "El sol brilló toda la tarde.", "near": true}]
+  },
+  "es-18-indirect-object": {
+    "pos": [{"s": "Le envié una postal a mi tía.","also": ["es-01-article","es-14-preterite"]},{"s": "¿Les explicaste las reglas?","also": ["es-01-article"]},{"s": "A Marcos le interesa la fotografía.","also": ["es-01-article"]},{"s": "Nos dieron una mesa junto a la ventana.","also": ["es-01-article"]},{"s": "Marta me prestó su paraguas.","also": ["es-14-preterite"]}],
+    "neg": [{"s": "Envié una postal desde Cádiz.", "near": true}, {"s": "¿Explicaste las reglas con claridad?", "near": true}, {"s": "Marcos estudia fotografía.", "near": true}, {"s": "Dieron una mesa junto a la ventana.", "near": true}, {"s": "Marta compró un paraguas azul.", "near": true}]
+  },
+  "es-18-double-object": {
+    "pos": [{"s": "Se lo expliqué después de clase.","also": ["es-11-direct-object","es-14-preterite","es-18-indirect-object"]},"¿Se la compraste a tu madre?",{"s": "Mis amigos se los enviaron ayer.","also": ["es-11-direct-object","es-14-preterite","es-18-indirect-object"]},{"s": "La profesora se las mostró a los estudiantes.","also": ["es-01-article","es-11-direct-object","es-14-preterite","es-18-indirect-object"]},{"s": "Se lo hemos contado todo.","also": ["es-18-indirect-object","es-19-perfect"]}],
+    "neg": [{"s": "Lo expliqué después de clase.", "near": true}, {"s": "La compraste para tu madre.", "near": true}, {"s": "Mis amigos los enviaron ayer.", "near": true}, {"s": "La profesora mostró las fotos.", "near": true}, {"s": "Hemos contado toda la historia.", "near": true}]
+  },
+  "es-19-perfect": {
+    "pos": [{"s": "He terminado el informe.","also": ["es-01-article"]},{"s": "¿Has probado la sopa?","also": ["es-01-article"]},"Este año hemos viajado poco.",{"s": "Clara ha escrito tres novelas.","also": ["es-04-number"]},{"s": "Mis padres han llegado hace un momento.","also": ["es-01-article","es-06-er-ir-present","es-08-hacer"]}],
+    "neg": [{"s": "Terminé el informe ayer.", "near": true}, {"s": "¿Probaste la sopa anoche?", "near": true}, {"s": "El año pasado viajamos poco.", "near": true}, {"s": "Clara escribía novelas cuando era joven.", "near": true}, {"s": "Mis padres llegaron por la mañana.", "near": true}]
+  },
+  "es-20-imperative": {
+    "pos": [{"s": "Habla con calma, por favor.","also": []},{"s": "Come la fruta antes de salir.","also": ["es-01-article"]},{"s": "Dime el precio exacto.","also": ["es-01-article"]},"Ven a casa después de clase.",{"s": "Dime la verdad.","also": ["es-01-article"]}],
+    "neg": [{"s": "Hablas muy despacio.", "near": true}, {"s": "Comes fruta cada mañana.", "near": true}, {"s": "Escribes tu dirección en el formulario.", "near": true}, {"s": "Vienes a casa después de clase.", "near": true}, {"s": "Me dices la verdad siempre.", "near": true}]
+  },
+  "es-21-future": {
+    "pos": ["Mañana viajaré con mi familia.",{"s": "El próximo año tendremos más vacaciones.","also": ["es-01-article"]},"Comeremos en casa después del paseo.",{"s": "Esta tarde lloverá en la sierra.","also": ["es-01-article"]},{"s": "Mis amigas vendrán en tren.","also": []}],
+    "neg": [{"s": "Ayer visité a mis primos.", "near": true}, {"s": "Este año tenemos pocas vacaciones.", "near": true}, {"s": "Comemos en casa los domingos.", "near": true}, {"s": "Ahora llueve en la sierra.", "near": true}, {"s": "Mis amigas vienen en tren." , "near": true}]
+  },
+  "es-22-conditional": {
+    "pos": [{"s": "Me gustaría reservar una mesa para cuatro.","also": ["es-01-article","es-04-number","es-18-indirect-object"]},"Yo viajaría más si tuviera tiempo.",{"s": "Comeríamos fuera con buen tiempo.","also": []},{"s": "Si tuviera más tiempo, viajaría por España.","also": []},"Tendrían más espacio en otro piso."],
+    "neg": [{"s": "Me gusta reservar con antelación.", "near": true}, {"s": "Yo viajo cada verano.", "near": true}, {"s": "Comemos fuera los viernes.", "near": true}, {"s": "¿Puedes cerrar la ventana?", "near": true}, {"s": "Tienen un piso muy amplio.", "near": true}]
+  },
+  "es-23-subjunctive": {
+    "pos": [{"s": "Quiero que vengas a la fiesta.","also": ["es-01-article","es-06-er-ir-present","es-08-querer"]},{"s": "Ojalá llegue pronto el tren.","also": ["es-01-article"]},"Espero que estés mejor mañana.",{"s": "Es posible que el tren llegue tarde.","also": ["es-01-article","es-01-ser"]},{"s": "Prefiero que no fumes dentro.","also": []}],
+    "neg": [{"s": "Vienes a la fiesta esta noche.", "near": true}, {"s": "Llueve un poco cada invierno.", "near": true}, {"s": "Estás mejor hoy.", "near": true}, {"s": "El tren llega tarde con frecuencia.", "near": true}, {"s": "No fumas dentro del edificio.", "near": true}]
+  },
+  "es-24-por-para": {
+    "pos": [{"s": "Este paquete es para mi hermana.","also": ["es-01-ser"]},{"s": "Cruzamos por el puente viejo.","also": ["es-01-article"]},{"s": "Salgo para Granada el viernes.","also": ["es-01-article"]},{"s": "Lo hice por curiosidad.","also": ["es-11-direct-object","es-15-hacer"]},{"s": "Estudia para el examen de junio.","also": ["es-01-article"]}],
+    "neg": [{"s": "Este paquete es de mi hermana.", "near": true}, {"s": "Cruzamos sobre el puente viejo.", "near": true}, {"s": "Vivo cerca de Granada.", "near": true}, {"s": "Lo hice con mucha paciencia.", "near": true}, {"s": "Estudia durante una hora.", "near": true}]
+  }
+}

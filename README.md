@@ -44,3 +44,5 @@ messages/       界面翻译（zh.json / en.json）
 app/globals.css 设计 tokens（唯一允许出现色值的地方）
 tests/unit/     Vitest
 ```
+
+`services/analyzer/` contains the Python 3.12 FastAPI analysis service and grammar-point detector library for Japanese, Spanish, and French; see its README for local setup and test instructions.

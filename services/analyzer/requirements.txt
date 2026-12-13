@@ -1,0 +1,9 @@
+fastapi==0.165.2
+uvicorn==0.55.0
+sudachipy==0.7.0
+sudachidict_core==20261015
+spacy==3.8.18
+https://github.com/explosion/spacy-models/releases/download/es_core_news_sm-3.8.0/es_core_news_sm-3.8.0-py3-none-any.whl
+https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl
+pytest==9.2.0
+httpx==0.29.0
