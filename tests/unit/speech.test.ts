@@ -65,7 +65,7 @@ function stubSpeechApis() {
     rate = 1;
     onend: (() => void) | null = null;
     onerror: (() => void) | null = null;
-    onboundary: ((event: { name?: string; charIndex: number }) => void) | null = null;
+    onboundary: ((event: { name?: string; charIndex: number; charLength?: number }) => void) | null = null;
     voice: SpeechSynthesisVoice | null = null;
     constructor(readonly text: string) {}
   }
@@ -187,6 +187,7 @@ describe("TTS word offsets", () => {
     expect(wordCharStarts(text, words)).toEqual(
       chars.slice(0, -1).map((_, start) => ({
         start,
+        end: start + 1,
         time: words[start]!.startTime,
       })),
     );
@@ -203,11 +204,11 @@ describe("TTS word offsets", () => {
       { word: ".", startTime: 1.48, endTime: 1.52 },
     ];
     expect(wordCharStarts(text, words)).toEqual([
-      { start: 0, time: 0 },
-      { start: 4, time: 0.28 },
-      { start: 12, time: 0.8 },
-      { start: 16, time: 0.96 },
-      { start: 24, time: 1.28 },
+      { start: 0, end: 3, time: 0 },
+      { start: 4, end: 11, time: 0.28 },
+      { start: 12, end: 15, time: 0.8 },
+      { start: 16, end: 23, time: 0.96 },
+      { start: 24, end: 29, time: 1.28 },
     ]);
   });
 
@@ -223,12 +224,15 @@ describe("TTS word offsets", () => {
       { word: ".", startTime: 1.36, endTime: 1.4 },
     ];
     expect(wordCharStarts(text, words)).toEqual([
-      { start: 0, time: 0 },
-      { start: 13, time: 0.36 },
-      { start: 24, time: 0.72 },
-      { start: 27, time: 0.84 },
-      { start: 35, time: 1.16 },
+      { start: 0, end: 11, time: 0 },
+      { start: 13, end: 23, time: 0.36 },
+      { start: 24, end: 26, time: 0.72 },
+      { start: 27, end: 34, time: 0.84 },
+      { start: 35, end: 38, time: 1.16 },
     ]);
+    expect(wordCharStarts("J’aime le café.", [
+      { word: "J'aime", startTime: 0, endTime: 0.32 },
+    ])).toEqual([{ start: 0, end: 6, time: 0 }]);
   });
 
   it("skips missing words without blocking later matches", () => {
@@ -238,8 +242,8 @@ describe("TTS word offsets", () => {
       { word: "mundo", startTime: 0.56, endTime: 0.84 },
     ];
     expect(wordCharStarts("Hola mundo.", words)).toEqual([
-      { start: 0, time: 0 },
-      { start: 5, time: 0.56 },
+      { start: 0, end: 4, time: 0 },
+      { start: 5, end: 10, time: 0.56 },
     ]);
   });
 
@@ -248,8 +252,8 @@ describe("TTS word offsets", () => {
       { word: "café", startTime: 0, endTime: 0.2 },
       { word: "nuevo", startTime: 0.24, endTime: 0.5 },
     ])).toEqual([
-      { start: 0, time: 0 },
-      { start: 6, time: 0.24 },
+      { start: 0, end: 5, time: 0 },
+      { start: 6, end: 11, time: 0.24 },
     ]);
   });
 
@@ -262,11 +266,11 @@ describe("TTS word offsets", () => {
       { word: "palabra", startTime: 0.96, endTime: 1.24 },
       { word: "nueva", startTime: 1.28, endTime: 1.44 },
     ])).toEqual([
-      { start: 0, time: 0 },
-      { start: 4, time: 0.28 },
-      { start: 12, time: 0.8 },
-      { start: 16, time: 0.96 },
-      { start: 24, time: 1.28 },
+      { start: 0, end: 3, time: 0 },
+      { start: 4, end: 11, time: 0.28 },
+      { start: 12, end: 15, time: 0.8 },
+      { start: 16, end: 23, time: 0.96 },
+      { start: 24, end: 29, time: 1.28 },
     ]);
     expect(wordCharStarts("Aujourd’hui, j’apprends un nouveau mot.", [
       { word: "Aujourd'hui", startTime: 0, endTime: 0.28 },
@@ -277,11 +281,11 @@ describe("TTS word offsets", () => {
       { word: "mot", startTime: 1.16, endTime: 1.32 },
       { word: ".", startTime: 1.36, endTime: 1.4 },
     ])).toEqual([
-      { start: 0, time: 0 },
-      { start: 13, time: 0.36 },
-      { start: 24, time: 0.72 },
-      { start: 27, time: 0.84 },
-      { start: 35, time: 1.16 },
+      { start: 0, end: 11, time: 0 },
+      { start: 13, end: 23, time: 0.36 },
+      { start: 24, end: 26, time: 0.72 },
+      { start: 27, end: 34, time: 0.84 },
+      { start: 35, end: 38, time: 1.16 },
     ]);
   });
 });
@@ -331,9 +335,9 @@ describe("speech fallback", () => {
     speak("喫茶店", "ja", 1, undefined, onChar);
     const utterance = api.utterances[0]!;
     utterance.onboundary?.({ name: "sentence", charIndex: 0 });
-    utterance.onboundary?.({ name: "word", charIndex: 2 });
-    utterance.onboundary?.({ charIndex: 4 });
-    expect(onChar.mock.calls).toEqual([[2], [4]]);
+    utterance.onboundary?.({ name: "word", charIndex: 2, charLength: 2 });
+    utterance.onboundary?.({ charIndex: 4, charLength: 0 });
+    expect(onChar.mock.calls).toEqual([[[2, 4]], [[4, 5]]]);
     utterance.onend?.();
     utterance.onerror?.();
     expect(onChar.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
@@ -367,10 +371,10 @@ describe("speech fallback", () => {
     const audio = api.audios[0]!;
     audio.currentTime = 0.4;
     api.frameCallbacks.shift()?.(16);
-    expect(onChar).toHaveBeenCalledWith(4);
+    expect(onChar).toHaveBeenCalledWith([4, 11]);
     audio.currentTime = 1;
     api.frameCallbacks.shift()?.(32);
-    expect(onChar).toHaveBeenLastCalledWith(16);
+    expect(onChar).toHaveBeenLastCalledWith([16, 23]);
     audio.onended?.();
     expect(onChar.mock.calls.filter(([char]) => char === null)).toHaveLength(1);
     expect(api.cancelAnimationFrame).toHaveBeenCalledOnce();

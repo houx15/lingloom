@@ -8,9 +8,9 @@ import { useApp } from "@/lib/store";
 import { useL } from "@/lib/l10n";
 import { LANG_FONT } from "@/lib/langStyle";
 import { resolveTokenWord } from "@/lib/generate";
-import { sentenceText, tokenCharRanges } from "@/components/readerText";
+import { activeTokenIndexes, sentenceText, tokenCharRanges } from "@/components/readerText";
 
-export { sentenceText, tokenCharRanges };
+export { activeTokenIndexes, sentenceText, tokenCharRanges };
 
 function Surface({ tok, lang, word }: { tok: Token; lang: LangCode; word?: Word }) {
   const { furigana, showStress, showSilent, wordStatus } = useApp();
@@ -66,7 +66,7 @@ export function Reader({
   highlightGrammar,
   words = {},
   playing,
-  activeChar,
+  activeRange,
   onPlay,
   textKey,
 }: {
@@ -77,7 +77,7 @@ export function Reader({
   highlightGrammar?: boolean;
   words?: Record<string, Word>;
   playing?: number | null;
-  activeChar?: number | null;
+  activeRange?: [number, number] | null;
   onPlay?: (i: number) => void;
   textKey: string;
 }) {
@@ -89,13 +89,9 @@ export function Reader({
     <div className="space-y-2">
       {sentences.map((s, si) => {
         const fkey = `${textKey}:${si}`;
-        const ranges = tokenCharRanges(s, lang);
-        const activeTokenIndex = playing === si && activeChar != null
-          ? s.tokens.reduce(
-            (active, tok, ti) => !tok.p && ranges[ti]![0] <= activeChar ? ti : active,
-            -1,
-          )
-          : -1;
+        const activeTokens = playing === si && activeRange
+          ? activeTokenIndexes(s, lang, activeRange)
+          : [];
         return (
           <div key={si} className={clsx("rounded-2xl p-3 transition", playing === si ? "bg-sound-soft" : "bg-surface")}>
             <p className={clsx("text-[20px] leading-[2.3]", LANG_FONT[lang])}>
@@ -107,7 +103,7 @@ export function Reader({
                 const space = lang !== "ja" && ti > 0 && !tok.p && !s.tokens[ti - 1].join;
                 const prev = ti > 0 ? s.tokens[ti - 1] : undefined;
                 const unknown = !w && !tok.p && !!onUnknown;
-                const activeToken = ti === activeTokenIndex;
+                const activeToken = activeTokens.includes(ti);
                 return (
                   <Fragment key={ti}>
                     {space && (prev?.li && showSilent && lang === "fr" ? <span className="text-sound-ink">‿</span> : " ")}

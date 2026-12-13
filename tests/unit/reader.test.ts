@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sentenceText, tokenCharRanges } from "@/components/readerText";
+import { activeTokenIndexes, sentenceText, tokenCharRanges } from "@/components/readerText";
 import { TEXTS } from "@/lib/content";
 
 describe("Reader token character ranges", () => {
@@ -18,4 +18,19 @@ describe("Reader token character ranges", () => {
       }
     },
   );
+
+  it("selects both tokens covered by a French contraction range", () => {
+    const sentence = {
+      tokens: [
+        { s: "J’", join: true },
+        { s: "aime" },
+        { s: "le" },
+        { s: "café" },
+        { s: ".", p: true },
+      ],
+      tr: { zh: "", en: "" },
+    };
+    expect(sentenceText(sentence, "fr")).toBe("J’aime le café.");
+    expect(activeTokenIndexes(sentence, "fr", [0, 6])).toEqual([0, 1]);
+  });
 });

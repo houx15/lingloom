@@ -15,6 +15,7 @@ const LANGUAGE_CODE: Record<LangCode, string> = {
 const AUDIO_LIMIT = 1.5 * 1024 * 1024;
 const CACHE_MODEL = "doubao-seed-tts-3.0";
 export type SpeechWord = { word: string; startTime: number; endTime: number };
+export type SpeechWordRange = { start: number; end: number; time: number };
 
 const CACHE_VOICES: Record<LangCode, string> = {
   ja: "multi_female_tuanzi_v3_uranus_bigtts",
@@ -35,41 +36,54 @@ function normalizeSpeechText(value: string): string {
 function normalizeSpeechTextWithStarts(value: string): {
   text: string;
   starts: number[];
+  ends: number[];
 } {
   const text: string[] = [];
   const starts: number[] = [];
+  const ends: number[] = [];
   if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
     const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
     for (const { segment, index } of segmenter.segment(value)) {
       const normalized = normalizeSpeechText(segment);
       text.push(normalized);
-      for (let i = 0; i < normalized.length; i++) starts.push(index);
+      for (let i = 0; i < normalized.length; i++) {
+        starts.push(index);
+        ends.push(index + segment.length);
+      }
     }
   } else {
     let index = 0;
     for (const ch of value) {
       const normalized = normalizeSpeechText(ch);
       text.push(normalized);
-      for (let i = 0; i < normalized.length; i++) starts.push(index);
+      for (let i = 0; i < normalized.length; i++) {
+        starts.push(index);
+        ends.push(index + ch.length);
+      }
       index += ch.length;
     }
   }
-  return { text: text.join(""), starts };
+  return { text: text.join(""), starts, ends };
 }
 
 export function wordCharStarts(
   text: string,
   words: SpeechWord[],
-): { start: number; time: number }[] {
+): SpeechWordRange[] {
   const normalizedText = normalizeSpeechTextWithStarts(text);
-  const result: { start: number; time: number }[] = [];
+  const result: SpeechWordRange[] = [];
   let cursor = 0;
   for (const word of words) {
     const normalizedWord = normalizeSpeechText(word.word);
     if (!normalizedWord || /^[\p{P}\s]+$/u.test(normalizedWord)) continue;
     const index = normalizedText.text.indexOf(normalizedWord, cursor);
     if (index < 0) continue;
-    result.push({ start: normalizedText.starts[index] ?? index, time: word.startTime });
+    const lastIndex = index + normalizedWord.length - 1;
+    result.push({
+      start: normalizedText.starts[index] ?? index,
+      end: normalizedText.ends[lastIndex] ?? index + normalizedWord.length,
+      time: word.startTime,
+    });
     cursor = index + normalizedWord.length;
   }
   return result;
@@ -161,7 +175,7 @@ function speakInBrowser(
   lang: LangCode,
   rate: number,
   finish: () => void,
-  onChar?: (charIndex: number | null) => void,
+  onChar?: (range: [number, number] | null) => void,
 ): void {
   if (
     typeof window === "undefined" ||
@@ -181,7 +195,9 @@ function speakInBrowser(
   utterance.onend = finish;
   utterance.onerror = finish;
   utterance.onboundary = (event) => {
-    if (!event.name || event.name === "word") onChar?.(event.charIndex);
+    if (!event.name || event.name === "word") {
+      onChar?.([event.charIndex, event.charIndex + (event.charLength || 1)]);
+    }
   };
   window.speechSynthesis.speak(utterance);
 }
@@ -191,7 +207,7 @@ export function speak(
   lang: LangCode,
   rate = 1,
   onEnd?: () => void,
-  onChar?: (charIndex: number | null) => void,
+  onChar?: (range: [number, number] | null) => void,
 ): boolean {
   stopPlayback(false);
   const id = playbackId;
@@ -267,7 +283,7 @@ export function speak(
       if (id !== playbackId || finished) return;
       const audio = getSharedAudio();
       const { url, words } = cached;
-      const charStarts = onChar ? wordCharStarts(text, words) : [];
+      const wordRanges = onChar ? wordCharStarts(text, words) : [];
       audio.onended = () => finish();
       audio.onerror = fallback;
       audio.src = url;
@@ -278,21 +294,24 @@ export function speak(
         return;
       }
       if (id !== playbackId || finished) return;
-      if (onChar && charStarts.length > 0) {
-        let lastStart: number | null = null;
+      if (onChar && wordRanges.length > 0) {
+        let lastRange: [number, number] | null = null;
         const updateChar = () => {
           if (id !== playbackId || finished) {
             stopWordTracking();
             return;
           }
-          let active: { start: number; time: number } | undefined;
-          for (const item of charStarts) {
+          let active: SpeechWordRange | undefined;
+          for (const item of wordRanges) {
             if (item.time > audio.currentTime) break;
             active = item;
           }
-          if (active && active.start !== lastStart) {
-            lastStart = active.start;
-            onChar(active.start);
+          if (
+            active &&
+            (active.start !== lastRange?.[0] || active.end !== lastRange?.[1])
+          ) {
+            lastRange = [active.start, active.end];
+            onChar(lastRange);
           }
           animationFrameId = window.requestAnimationFrame(updateChar);
         };
