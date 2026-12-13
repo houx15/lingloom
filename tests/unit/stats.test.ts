@@ -92,18 +92,33 @@ describe("langStats", () => {
     const today = new Date("2025-01-15T00:00:00.000Z");
     const dueAt = new Date("2025-01-15T15:00:00.000Z");
     const word = Object.values(WORDS.ja)[0]!;
-    const wordId = word.sourceWordId ?? word.id;
+    const errorWord = WORDS.ja.kissaten!;
+    const statusId = word.sourceWordId ?? word.id;
+    const wordStatus: Record<string, WordStatus> = Object.fromEntries(
+      Object.values(WORDS.ja).map((item) => [`ja:${item.sourceWordId ?? item.id}`, "new" as const]),
+    );
+    wordStatus[`ja:${statusId}`] = "learning";
     const state = statsState({
       langs: [{ code: "ja", mode: "main", dailyLimit: 10, theme: 1 }],
-      wordStatus: { [`ja:${wordId}`]: "learning" },
-      cards: [{
-        id: `ja:R1:${wordId}`,
-        lang: "ja",
-        wordId,
-        type: "R1",
-        lapses: 0,
-        card: { ...createEmptyCard(today), due: dueAt },
-      }],
+      wordStatus,
+      cards: [
+        {
+          id: `ja:R1:${word.id}`,
+          lang: "ja",
+          wordId: word.id,
+          type: "R1",
+          lapses: 0,
+          card: { ...createEmptyCard(today), due: dueAt },
+        },
+        {
+          id: `ja:E:${errorWord.id}`,
+          lang: "ja",
+          wordId: errorWord.id,
+          type: "E",
+          lapses: 0,
+          card: { ...createEmptyCard(today), due: new Date("2025-01-15T20:00:00.000Z") },
+        },
+      ],
     });
 
     expect(langStats("ja", state, today, new Date("2025-01-15T14:00:00.000Z")).due).toBe(0);
