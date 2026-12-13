@@ -109,7 +109,10 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
     stopSpeaking();
     setPlaying(null);
   };
-  useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => () => {
+    stopRef.current = true;
+    stopSpeaking();
+  }, []);
   const fb = app.feedback[`text:${text.id}`];
 
   return (
