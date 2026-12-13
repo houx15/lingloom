@@ -252,6 +252,38 @@ describe("TTS word offsets", () => {
       { start: 6, time: 0.24 },
     ]);
   });
+
+  it("maps Spanish and French offsets without Intl.Segmenter", () => {
+    vi.stubGlobal("Intl", { Segmenter: undefined });
+    expect(wordCharStarts("Hoy estudio una palabra nueva.", [
+      { word: "Hoy", startTime: 0, endTime: 0.24 },
+      { word: "estudio", startTime: 0.28, endTime: 0.76 },
+      { word: "una", startTime: 0.8, endTime: 0.92 },
+      { word: "palabra", startTime: 0.96, endTime: 1.24 },
+      { word: "nueva", startTime: 1.28, endTime: 1.44 },
+    ])).toEqual([
+      { start: 0, time: 0 },
+      { start: 4, time: 0.28 },
+      { start: 12, time: 0.8 },
+      { start: 16, time: 0.96 },
+      { start: 24, time: 1.28 },
+    ]);
+    expect(wordCharStarts("Aujourd’hui, j’apprends un nouveau mot.", [
+      { word: "Aujourd'hui", startTime: 0, endTime: 0.28 },
+      { word: ",", startTime: 0.28, endTime: 0.32 },
+      { word: "j'apprends", startTime: 0.36, endTime: 0.68 },
+      { word: "un", startTime: 0.72, endTime: 0.8 },
+      { word: "nouveau", startTime: 0.84, endTime: 1.12 },
+      { word: "mot", startTime: 1.16, endTime: 1.32 },
+      { word: ".", startTime: 1.36, endTime: 1.4 },
+    ])).toEqual([
+      { start: 0, time: 0 },
+      { start: 13, time: 0.36 },
+      { start: 24, time: 0.72 },
+      { start: 27, time: 0.84 },
+      { start: 35, time: 1.16 },
+    ]);
+  });
 });
 
 describe("speech fallback", () => {

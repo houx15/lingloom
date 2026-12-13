@@ -38,11 +38,21 @@ function normalizeSpeechTextWithStarts(value: string): {
 } {
   const text: string[] = [];
   const starts: number[] = [];
-  const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  for (const { segment, index } of segmenter.segment(value)) {
-    const normalized = normalizeSpeechText(segment);
-    text.push(normalized);
-    for (let i = 0; i < normalized.length; i++) starts.push(index);
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+    for (const { segment, index } of segmenter.segment(value)) {
+      const normalized = normalizeSpeechText(segment);
+      text.push(normalized);
+      for (let i = 0; i < normalized.length; i++) starts.push(index);
+    }
+  } else {
+    let index = 0;
+    for (const ch of value) {
+      const normalized = normalizeSpeechText(ch);
+      text.push(normalized);
+      for (let i = 0; i < normalized.length; i++) starts.push(index);
+      index += ch.length;
+    }
   }
   return { text: text.join(""), starts };
 }
@@ -257,7 +267,7 @@ export function speak(
       if (id !== playbackId || finished) return;
       const audio = getSharedAudio();
       const { url, words } = cached;
-      const charStarts = wordCharStarts(text, words);
+      const charStarts = onChar ? wordCharStarts(text, words) : [];
       audio.onended = () => finish();
       audio.onerror = fallback;
       audio.src = url;
