@@ -14,7 +14,7 @@ import { sentenceText } from "@/components/Reader";
 import { useApp } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
 import { buildDeck } from "@/lib/deck";
-import { formatInterval, preview, review, type Grade } from "@/lib/core/fsrs";
+import { formatInterval, preview, review, Rating, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
@@ -89,6 +89,7 @@ export default function ReviewRun() {
     useApp.getState().set({
       cards: [...currentCards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
     });
+    useApp.getState().recordReview(code, g !== Rating.Again);
     if (supabase) {
       const elapsedMs = Math.max(0, Date.now() - shownAt.current);
       void supabase.auth.getSession().then(({ data, error }) => {

@@ -7,15 +7,14 @@ import { TopBar } from "@/components/TopBar";
 import { Card, Chip, Segmented, SectionTitle, Sheet } from "@/components/ui";
 import { Heatmap, HeatLegend, dayTotal } from "@/components/Heatmap";
 import { Mascot } from "@/components/Mascot";
-import { useApp } from "@/lib/store";
-import { useActive, useActivity } from "@/lib/hooks";
+import { todayKey, useApp } from "@/lib/store";
+import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { CAN_DO, THEMES } from "@/lib/content/themes";
-import { BASE_STATS } from "@/lib/mockStats";
 import { computeStreaks } from "@/lib/core/streak";
+import { activityFromDone, weeklyMinutes, type DayActivity } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
 import { LANG_VAR } from "@/lib/langStyle";
 import { useL } from "@/lib/l10n";
-import type { DayActivity } from "@/lib/mockStats";
 import type { LangCode, Theme } from "@/lib/types";
 
 export default function Journey() {
@@ -178,37 +177,81 @@ function Data() {
   const t = useTranslations("journey");
   const L = useL();
   const { code } = useActive();
-  const app = useApp();
-  const weekly = BASE_STATS[code].weekly;
-  const max = Math.max(200, ...weekly);
+  const stats = useStats(code);
+  const doneByDate = useApp((s) => s.doneByDate);
+  const today = todayKey();
+  const todayDate = useMemo(() => new Date(`${today}T00:00:00.000Z`), [today]);
+  const weekly = useMemo(
+    () => weeklyMinutes(doneByDate, code, 12, todayDate),
+    [code, doneByDate, todayDate],
+  );
+  const activity = useMemo(() => {
+    const firstDate = Object.keys(doneByDate).filter((date) => date <= today).sort()[0];
+    const days = firstDate
+      ? Math.floor((todayDate.getTime() - Date.parse(`${firstDate}T00:00:00.000Z`)) / 86_400_000) + 1
+      : 1;
+    return activityFromDone(doneByDate, days, todayDate);
+  }, [doneByDate, today, todayDate]);
+  const streakDays = activity.map((day) => {
+    const done = doneByDate[day.date];
+    const session = (["A", "B", "C"] as const).some((kind) => done?.[kind]?.includes(code));
+    return day.minutes[code] > 0 || session ||
+      (done?.reviewsByLang?.[code] ?? 0) > 0 ||
+      (done?.newWordsByLang?.[code] ?? 0) > 0;
+  });
+  const firstDate = activity[0]?.date ?? today;
+  const streak = computeStreaks(
+    streakDays,
+    new Date(`${firstDate}T00:00:00.000Z`).getUTCDay(),
+  );
+  const hasActivity = streakDays.some(Boolean) ||
+    stats.mastered > 0 ||
+    stats.learning > 0 ||
+    stats.reviews30 > 0 ||
+    stats.minutesTotal > 0 ||
+    stats.textsRead > 0;
+  const max = Math.max(1, ...weekly);
   const W = 300;
   const H = 150;
   const pts = weekly.map((v, i) => [30 + (i * (W - 40)) / (weekly.length - 1), H - 20 - (v / max) * (H - 40)]);
-  const targetY = H - 20 - (200 / max) * (H - 40);
+  const accuracy = stats.accuracy30 === null ? "—" : `${Math.round(stats.accuracy30 * 100)}%`;
   return (
     <div>
-      <Card>
-        <p className="text-sm font-semibold">{t("chartTitle")}</p>
-        <p className="text-[11px] text-ink-3">{t("chartHow")}</p>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={t("chartTitle")}>
-          <line x1="30" y1={H - 20} x2={W - 10} y2={H - 20} stroke="var(--color-line)" />
-          <line x1="30" y1="10" x2="30" y2={H - 20} stroke="var(--color-line)" />
-          <line x1="30" y1={targetY} x2={W - 10} y2={targetY} stroke="var(--color-output)" strokeDasharray="4 4" />
-          <text x={W - 12} y={targetY - 4} fontSize="9" textAnchor="end" fill="var(--color-output-ink)">{t("target8w")}</text>
-          <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={LANG_VAR[code]} strokeWidth="2.5" strokeLinejoin="round" />
-          {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.5" fill={LANG_VAR[code]} />)}
-          <text x="30" y={H - 6} fontSize="9" fill="var(--color-ink-3)">{t("week1")}</text>
-          <text x={W - 10} y={H - 6} fontSize="9" textAnchor="end" fill="var(--color-ink-3)">{t("weekN", { n: weekly.length })}</text>
-          <text x="26" y="14" fontSize="9" textAnchor="end" fill="var(--color-ink-3)">{max}</text>
-          <text x="26" y={H - 20} fontSize="9" textAnchor="end" fill="var(--color-ink-3)">0</text>
-        </svg>
-        <p className="text-center text-[10px] text-ink-3">{t("xAxis")} · {t("yAxis")}</p>
-      </Card>
+      <div className="grid grid-cols-2 gap-2">
+        <Metric value={stats.mastered} label={t("masteredWords")} />
+        <Metric value={stats.learning} label={t("learningWords")} />
+        <Metric value={stats.reviews30} label={t("reviews30")} detail={`${t("accuracy")} · ${accuracy}`} />
+        <Metric value={stats.minutesWeek} label={t("minutesWeek")} />
+        <Metric value={stats.minutesTotal} label={t("minutesTotal")} />
+        <Metric value={stats.textsRead} label={t("textsRead")} />
+        <Metric value={streak.current} label={t("streak")} />
+        <Metric value={streak.longest} label={t("longest")} />
+      </div>
+
+      {hasActivity ? (
+        <Card className="mt-3">
+          <p className="text-sm font-semibold">{t("chartTitle")}</p>
+          <p className="text-[11px] text-ink-3">{t("chartHow")}</p>
+          <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={t("chartTitle")}>
+            <line x1="30" y1={H - 20} x2={W - 10} y2={H - 20} stroke="var(--color-line)" />
+            <line x1="30" y1="10" x2="30" y2={H - 20} stroke="var(--color-line)" />
+            <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={LANG_VAR[code]} strokeWidth="2.5" strokeLinejoin="round" />
+            {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r="2.5" fill={LANG_VAR[code]} />)}
+            <text x="30" y={H - 6} fontSize="9" fill="var(--color-ink-3)">{t("week1")}</text>
+            <text x={W - 10} y={H - 6} fontSize="9" textAnchor="end" fill="var(--color-ink-3)">{t("weekN", { n: weekly.length })}</text>
+            <text x="26" y="14" fontSize="9" textAnchor="end" fill="var(--color-ink-3)">{max}</text>
+            <text x="26" y={H - 20} fontSize="9" textAnchor="end" fill="var(--color-ink-3)">0</text>
+          </svg>
+          <p className="text-center text-[10px] text-ink-3">{t("xAxis")} · {t("yAxis")}</p>
+        </Card>
+      ) : (
+        <p className="mt-3 text-center text-sm text-ink-3">{t("activityEmpty")}</p>
+      )}
 
       <SectionTitle>{t("canDo")}</SectionTitle>
       <div className="space-y-2">
         {CAN_DO[code].map((c, i) => {
-          const done = i < BASE_STATS[code].canDo;
+          const done = i < stats.canDo;
           return (
             <Card key={i} className="flex items-center gap-3">
               <span className={clsx("flex h-8 w-8 items-center justify-center rounded-full", done ? "bg-ok text-surface" : "bg-surface-2 text-ink-3")}>{done ? <Check size={16} /> : <MessageCircle size={14} />}</span>
@@ -221,13 +264,16 @@ function Data() {
         })}
       </div>
       <p className="mt-2 text-[11px] text-ink-3">{t("canDoNote")}</p>
-
-      <SectionTitle>{t("reread")}</SectionTitle>
-      <Card tone="vocab">
-        <p className="text-sm">{t("rereadSum", { a: 23, b: 4 })}</p>
-        <p className="mt-1 text-[11px] text-vocab-ink">{t("rereadHow")}</p>
-      </Card>
-      <p className="mt-4 text-center text-[11px] text-ink-3">{app.uiLang && t("protoData")}</p>
     </div>
+  );
+}
+
+function Metric({ value, label, detail }: { value: number | string; label: string; detail?: string }) {
+  return (
+    <Card className="min-w-0">
+      <p className="text-xl font-bold">{value}</p>
+      <p className="mt-1 break-words text-[11px] leading-snug text-ink-3">{label}</p>
+      {detail && <p className="mt-1 break-words text-[11px] leading-snug text-ink-2">{detail}</p>}
+    </Card>
   );
 }

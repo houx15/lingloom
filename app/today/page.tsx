@@ -1,4 +1,5 @@
 "use client";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -6,11 +7,11 @@ import { ArrowRight, BookOpen, MessageCircle, Pin, RotateCcw, Sparkles } from "l
 import clsx from "clsx";
 import { Button, Card, Pill, Progress, Ring, SectionTitle } from "@/components/ui";
 import { WeekStrip } from "@/components/Heatmap";
-import { useApp } from "@/lib/store";
+import { todayKey, useApp } from "@/lib/store";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
 import { canAdvanceTheme } from "@/lib/core/advance";
-import { THEME_PROGRESS } from "@/lib/mockStats";
+import { themeProgress } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
 import { LANG_SOFT } from "@/lib/langStyle";
 import { Mascot } from "@/components/Mascot";
@@ -29,7 +30,24 @@ export default function Today() {
   const dayIndex = Math.floor(Date.now() / 86400000);
   const suggested = suggestLanguage(mains, dayIndex, app.pinnedLang);
   const rec = recommendSession({ dueReviewMinutes: stats.dueMinutes, anchorMinutes: app.anchor, doneToday: { A: !!stats.done.A, B: !!stats.done.B } });
-  const prog = THEME_PROGRESS[code];
+  const today = todayKey();
+  const prog = useMemo(() => themeProgress(code, {
+    cards: app.cards,
+    customWords: app.customWords,
+    doneByDate: app.doneByDate,
+    langs: app.langs,
+    library: app.library,
+    wordStatus: app.wordStatus,
+  }, new Date(`${today}T00:00:00.000Z`)), [
+    app.cards,
+    app.customWords,
+    app.doneByDate,
+    app.langs,
+    app.library,
+    app.wordStatus,
+    code,
+    today,
+  ]);
   const adv = canAdvanceTheme(prog);
   const todayMin = stats.done.minutes ?? 0;
   const goal = app.anchor * app.sessionsPerDay;
@@ -144,7 +162,7 @@ export default function Today() {
         </div>
         <ArrowRight size={18} className="text-ink-3" />
       </Card>
-      <p className="mt-6 text-center text-[11px] text-ink-3">{tc("protoNote")} · {tc("dailyLimit", { n: st.dailyLimit })}</p>
+      <p className="mt-6 text-center text-[11px] text-ink-3">{tc("dailyLimit", { n: st.dailyLimit })}</p>
     </div>
   );
 }
