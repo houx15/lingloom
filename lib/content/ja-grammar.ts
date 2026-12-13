@@ -1,4 +1,4 @@
-import type { Breakdown, BreakdownPart, GrammarQA } from "../types";
+import type { Breakdown, BreakdownPart, GrammarQA } from "../types.ts";
 
 const P = {
   wa: { s: "は", reading: "wa", role: "particle", label: { zh: "は：主题", en: "は: topic" }, note: { zh: "写作 は，读作 wa。标出“这句话说的是…”，可以理解成“至于…”。", en: "Written は, read wa. Marks what the sentence is about — \"as for…\"." } },

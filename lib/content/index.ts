@@ -1,7 +1,7 @@
-import type { LangCode, SampleText, Word } from "../types";
-import { JA_TEXTS, JA_WORDS } from "./ja";
-import { ES_TEXTS, ES_WORDS } from "./es";
-import { FR_TEXTS, FR_WORDS } from "./fr";
+import type { LangCode, SampleText, Word } from "../types.ts";
+import { JA_TEXTS, JA_WORDS } from "./ja.ts";
+import { ES_TEXTS, ES_WORDS } from "./es.ts";
+import { FR_TEXTS, FR_WORDS } from "./fr.ts";
 
 export const WORDS: Record<LangCode, Record<string, Word>> = { ja: JA_WORDS, es: ES_WORDS, fr: FR_WORDS };
 export const TEXTS: Record<LangCode, SampleText[]> = { ja: JA_TEXTS, es: ES_TEXTS, fr: FR_TEXTS };

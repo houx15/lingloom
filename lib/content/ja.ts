@@ -1,6 +1,6 @@
-import type { SampleText, Word } from "../types";
-import { POS } from "./pos";
-import { JA_CAT_BREAKDOWNS, JA_COFFEE_BREAKDOWNS, JA_GRAMMAR_QA } from "./ja-grammar";
+import type { SampleText, Word } from "../types.ts";
+import { POS } from "./pos.ts";
+import { JA_CAT_BREAKDOWNS, JA_COFFEE_BREAKDOWNS, JA_GRAMMAR_QA } from "./ja-grammar.ts";
 
 export const JA_WORDS: Record<string, Word> = {
   watashi: { id: "watashi", lemma: "私", reading: "わたし", pos: POS.pron, gloss: { zh: "我", en: "I, me" }, pitch: "0", status: "mastered" },
