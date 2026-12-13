@@ -145,6 +145,23 @@ describe("themeProgress", () => {
       reviewedNewWordRatio: 2 / 3,
     });
   });
+
+  it("does not count a reviewed card for an unrelated word", () => {
+    const state = statsState({
+      langs: [{ code: "ja", mode: "main", dailyLimit: 10, theme: 2 }],
+      wordStatus: { "ja:known": "mastered" },
+      cards: [{
+        id: "ja:R1:other",
+        lang: "ja",
+        wordId: "other",
+        type: "R1",
+        lapses: 0,
+        card: createEmptyCard(),
+      }],
+    });
+
+    expect(themeProgress("ja", state).reviewedNewWordRatio).toBe(0);
+  });
 });
 
 describe("weeklyMinutes", () => {

@@ -160,15 +160,19 @@ export function langStats(
 export function themeProgress(code: LangCode, state: ActivityStatsState, now = new Date()) {
   const currentTheme = languageState(code, state)?.theme ?? 1;
   const reviewStats = reviewTotals(state.doneByDate, code, 10, now);
-  const nonNewWords = Object.entries(state.wordStatus).filter(
-    ([key, status]) => key.startsWith(`${code}:`) && status !== "new",
-  ).length;
-  const reviewedWords = new Set(
+  const prefix = `${code}:`;
+  const nonNewWordIds = new Set(
+    Object.entries(state.wordStatus)
+      .filter(([key, status]) => key.startsWith(prefix) && status !== "new")
+      .map(([key]) => key.slice(prefix.length)),
+  );
+  const reviewedWordIds = new Set(
     state.cards.filter((card) => card.lang === code).map((card) => card.wordId),
-  ).size;
+  );
+  const reviewedWords = [...nonNewWordIds].filter((id) => reviewedWordIds.has(id)).length;
   return {
     textsDone: state.library.filter((entry) => entry.lang === code && entry.theme === currentTheme).length,
     last10Accuracy: reviewStats.reviews === 0 ? 0 : reviewStats.reviewsOk / reviewStats.reviews,
-    reviewedNewWordRatio: Math.min(1, reviewedWords / Math.max(1, nonNewWords)),
+    reviewedNewWordRatio: Math.min(1, reviewedWords / Math.max(1, nonNewWordIds.size)),
   };
 }
