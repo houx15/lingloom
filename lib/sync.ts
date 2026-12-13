@@ -83,7 +83,7 @@ function storedCardKey(lang: LangCode, type: StoredCard["type"], wordId: string)
   return `${lang}:${type}:${wordId}`;
 }
 
-function activityFromRows(rows: Record<string, unknown>[]) {
+export function activityFromRows(rows: Record<string, unknown>[]) {
   const result: Record<string, DoneByDate> = {};
   for (const row of rows) {
     const date = String(row.date);
@@ -98,6 +98,12 @@ function activityFromRows(rows: Record<string, unknown>[]) {
     }
     existing.minutes = (existing.minutes ?? 0) + Number(row.minutes ?? 0);
     existing.minutesByLang = { ...existing.minutesByLang, [lang]: Number(row.minutes ?? 0) };
+    const reviews = Number(row.reviews ?? 0);
+    const reviewsOk = Number(row.reviews_ok ?? 0);
+    const newWords = Number(row.new_words ?? 0);
+    if (reviews > 0) existing.reviewsByLang = { ...existing.reviewsByLang, [lang]: reviews };
+    if (reviewsOk > 0) existing.reviewsOkByLang = { ...existing.reviewsOkByLang, [lang]: reviewsOk };
+    if (newWords > 0) existing.newWordsByLang = { ...existing.newWordsByLang, [lang]: newWords };
     result[date] = existing;
   }
   return result;
@@ -324,17 +330,23 @@ function textRows(userId: string, entries: LibraryEntry[]) {
   }));
 }
 
-function activityRows(userId: string, doneByDate: SyncState["doneByDate"]) {
+export function activityRows(userId: string, doneByDate: SyncState["doneByDate"]) {
   return Object.entries(doneByDate).flatMap(([date, day]) => {
     const kindsForLang = (["A", "B", "C"] as const).map((kind) => [kind, day[kind] ?? []] as const);
+    const kindLanguages = Array.from(new Set(kindsForLang.flatMap(([, langs]) => langs)));
     const languages = Array.from(new Set([
-      ...kindsForLang.flatMap(([, langs]) => langs),
-      ...Object.keys(day.minutesByLang ?? {}).filter((lang): lang is LangCode => ["ja", "es", "fr"].includes(lang)),
-    ]));
+      ...kindLanguages,
+      ...Object.keys(day.minutesByLang ?? {}),
+      ...Object.keys(day.reviewsByLang ?? {}),
+      ...Object.keys(day.reviewsOkByLang ?? {}),
+      ...Object.keys(day.newWordsByLang ?? {}),
+    ])).filter((lang): lang is LangCode => ["ja", "es", "fr"].includes(lang));
     return languages.map((language) => {
       const kinds = kindsForLang.filter(([, langs]) => langs.includes(language)).map(([kind]) => kind);
       const hasLangMinutes = day.minutesByLang && Object.hasOwn(day.minutesByLang, language);
-      const legacySingleLanguageMinutes = !day.minutesByLang && languages.length === 1 ? day.minutes ?? 0 : 0;
+      const legacySingleLanguageMinutes = !day.minutesByLang && kindLanguages.length === 1 && kindLanguages[0] === language
+        ? day.minutes ?? 0
+        : 0;
       return {
         user_id: userId,
         date,
@@ -342,8 +354,9 @@ function activityRows(userId: string, doneByDate: SyncState["doneByDate"]) {
         kinds,
         minutes: hasLangMinutes ? day.minutesByLang![language] ?? 0 : legacySingleLanguageMinutes,
         sessions: kinds.length,
-        new_words: 0,
-        reviews: 0,
+        new_words: day.newWordsByLang?.[language] ?? 0,
+        reviews: day.reviewsByLang?.[language] ?? 0,
+        reviews_ok: day.reviewsOkByLang?.[language] ?? 0,
       };
     });
   });

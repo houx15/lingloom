@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { heatLevel } from "@/lib/core/streak";
-import type { DayActivity } from "@/lib/mockStats";
+import type { DayActivity } from "@/lib/core/stats";
 import type { LangCode } from "@/lib/types";
 
 const HEAT = ["bg-heat-0", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"];

@@ -46,7 +46,16 @@ export type CustomWord = {
   addedAt: number;
 };
 
-export type DoneByDate = { A?: LangCode[]; B?: LangCode[]; C?: LangCode[]; minutes?: number; minutesByLang?: Partial<Record<LangCode, number>> };
+export type DoneByDate = {
+  A?: LangCode[];
+  B?: LangCode[];
+  C?: LangCode[];
+  minutes?: number;
+  minutesByLang?: Partial<Record<LangCode, number>>;
+  reviewsByLang?: Partial<Record<LangCode, number>>;
+  reviewsOkByLang?: Partial<Record<LangCode, number>>;
+  newWordsByLang?: Partial<Record<LangCode, number>>;
+};
 
 export type AppState = {
   ownerId: string | null;
@@ -83,6 +92,8 @@ export type AppState = {
   set: (p: Partial<AppState>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
+  recordReview: (lang: LangCode, ok: boolean) => void;
+  recordNewWords: (lang: LangCode, n: number) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
   addCustomWord: (word: Omit<CustomWord, "id" | "addedAt">) => void;
   upsertGeneratedWord: (word: Omit<CustomWord, "addedAt">) => void;
@@ -163,6 +174,48 @@ export const useApp = create<AppState>()(
                 [type]: langs.includes(lang) ? langs : [...langs, lang],
                 minutes: (cur.minutes ?? 0) + minutes,
                 minutesByLang: { ...cur.minutesByLang, [lang]: (cur.minutesByLang?.[lang] ?? 0) + minutes },
+              },
+            },
+          };
+        }),
+      recordReview: (lang, ok) =>
+        set((s) => {
+          const k = todayKey();
+          const cur = s.doneByDate[k] ?? {};
+          return {
+            doneByDate: {
+              ...s.doneByDate,
+              [k]: {
+                ...cur,
+                reviewsByLang: {
+                  ...cur.reviewsByLang,
+                  [lang]: (cur.reviewsByLang?.[lang] ?? 0) + 1,
+                },
+                ...(ok
+                  ? {
+                    reviewsOkByLang: {
+                      ...cur.reviewsOkByLang,
+                      [lang]: (cur.reviewsOkByLang?.[lang] ?? 0) + 1,
+                    },
+                  }
+                  : {}),
+              },
+            },
+          };
+        }),
+      recordNewWords: (lang, n) =>
+        set((s) => {
+          const k = todayKey();
+          const cur = s.doneByDate[k] ?? {};
+          return {
+            doneByDate: {
+              ...s.doneByDate,
+              [k]: {
+                ...cur,
+                newWordsByLang: {
+                  ...cur.newWordsByLang,
+                  [lang]: (cur.newWordsByLang?.[lang] ?? 0) + n,
+                },
               },
             },
           };

@@ -656,6 +656,7 @@ function DoneStep() {
     saved.current = true;
     app.setSession({ saved: true });
     app.markDone("A", minutes, lang);
+    app.recordNewWords(lang, newCount);
     const series = app.library.filter((e) => e.topic === s.topic && e.lang === lang).length;
     app.addLibrary({ id: `${Date.now()}`, textId: text.id, lang, topic: s.topic, date: todayKey(), theme: text.focus.themeNo, newWords: newCount, series: series + 1 });
   }, [app, minutes, s.topic, s.saved, lang, text, newCount]);
