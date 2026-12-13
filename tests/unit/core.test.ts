@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { romajiToKana as toKana } from "@/lib/core/romaji";
 import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
 import { computeStreaks, heatLevel } from "@/lib/core/streak";
-import { canAdvanceTheme } from "@/lib/core/advance";
+import { advanceTheme, canAdvanceTheme } from "@/lib/core/advance";
 import { judgeTyped } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { reviewCardBudget, sessionSize } from "@/lib/core/sizing";
@@ -11,7 +11,7 @@ import { buildDeck } from "@/lib/deck";
 import { mockCorrect } from "@/lib/correct";
 import { buildGeneratedFocus } from "@/lib/generate";
 import { WORDS } from "@/lib/content";
-import type { StoredCard } from "@/lib/store";
+import type { LangState, StoredCard } from "@/lib/store";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
 import { review, scheduler } from "@/lib/core/fsrs";
 
@@ -65,6 +65,21 @@ describe("§5.3 theme advance (AC-5.4)", () => {
   it("fails on texts", () => expect(canAdvanceTheme({ ...ok, textsDone: 2 }).ok).toBe(false));
   it("fails on accuracy", () => expect(canAdvanceTheme({ ...ok, last10Accuracy: 0.79 }).ok).toBe(false));
   it("fails on words", () => expect(canAdvanceTheme({ ...ok, reviewedNewWordRatio: 0.69 }).ok).toBe(false));
+  it("advances the selected language and leaves other languages unchanged", () => {
+    const langs: LangState[] = [
+      { code: "ja", mode: "main", dailyLimit: 10, theme: 2 },
+      { code: "es", mode: "light", dailyLimit: 5, theme: 4 },
+    ];
+    const next = advanceTheme(langs, "ja", 10);
+
+    expect(next[0]?.theme).toBe(3);
+    expect(next[1]).toBe(langs[1]);
+  });
+  it("caps the selected language at the last theme", () => {
+    const langs: LangState[] = [{ code: "ja", mode: "main", dailyLimit: 10, theme: 9 }];
+
+    expect(advanceTheme(langs, "ja", 9)[0]?.theme).toBe(9);
+  });
 });
 
 describe("F7 accent judging (AC-F7.5)", () => {
