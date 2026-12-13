@@ -109,7 +109,26 @@ export function activityFromRows(rows: Record<string, unknown>[]) {
   return result;
 }
 
-function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
+export function mergeLocalChatCounts(
+  remote: Record<string, DoneByDate>,
+  local: Record<string, DoneByDate>,
+) {
+  const merged = { ...remote };
+  for (const [date, day] of Object.entries(local)) {
+    if (!day.chatsByLang) continue;
+    merged[date] = {
+      ...(merged[date] ?? {}),
+      chatsByLang: { ...merged[date]?.chatsByLang, ...day.chatsByLang },
+    };
+  }
+  return merged;
+}
+
+function localFromRemote(
+  userId: string,
+  snapshot: RemoteSnapshot,
+  localDoneByDate: Record<string, DoneByDate>,
+) {
   const profile = snapshot.profile;
   if (!profile) throw new Error("Supabase profile is missing");
   const langs = snapshot.langs.map((row) => ({
@@ -188,7 +207,7 @@ function localFromRemote(userId: string, snapshot: RemoteSnapshot) {
     userMnemonics,
     customWords,
     library,
-    doneByDate: activityFromRows(snapshot.activity),
+    doneByDate: mergeLocalChatCounts(activityFromRows(snapshot.activity), localDoneByDate),
   };
 }
 
@@ -522,7 +541,7 @@ export async function initializeUserSync(userId: string, email?: string | null) 
     useApp.setState({ ownerId: userId });
     return;
   }
-  useApp.setState(localFromRemote(userId, snapshot));
+  useApp.setState(localFromRemote(userId, snapshot, local.doneByDate));
 }
 
 export async function syncReviewedCard(userId: string, card: StoredCard, grade: Grade, elapsedMs: number) {

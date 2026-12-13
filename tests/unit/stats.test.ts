@@ -15,7 +15,7 @@ import {
   type StatsState,
 } from "@/lib/core/stats";
 import { useApp, todayKey, type DoneByDate, type StoredCard } from "@/lib/store";
-import { activityFromRows, activityRows } from "@/lib/sync";
+import { activityFromRows, activityRows, mergeLocalChatCounts } from "@/lib/sync";
 import type { WordStatus } from "@/lib/types";
 
 const statsState = (overrides: Partial<StatsState> = {}): StatsState => ({
@@ -282,7 +282,7 @@ describe("milestones", () => {
       langs: [{ code: "ja", mode: "main", dailyLimit: 10, theme: 3 }],
       library: [{ id: "1", textId: "text", lang: "ja", topic: "coffee", date: "2026-12-01", theme: 2, newWords: 3 }],
       wordStatus,
-      doneByDate: { "2026-12-02": { C: ["ja"] } },
+      doneByDate: { "2026-12-02": { C: ["ja"], chatsByLang: { ja: 1 } } },
     }), 2);
 
     expect(result).toEqual([
@@ -294,6 +294,13 @@ describe("milestones", () => {
       { key: "m_firstChat", reached: true },
       { key: "m_stage1", reached: true },
     ]);
+  });
+
+  it("does not treat other C sessions as an AI conversation", () => {
+    const result = milestones("ja", statsState({
+      doneByDate: { "2026-12-02": { C: ["ja"] } },
+    }), 2);
+    expect(result.find(({ key }) => key === "m_firstChat")?.reached).toBe(false);
   });
 });
 
@@ -322,6 +329,14 @@ describe("activity store actions", () => {
       reviewsOkByLang: { ja: 1 },
       newWordsByLang: { ja: 2, es: 3 },
     });
+  });
+
+  it("records AI conversation counts by language", () => {
+    useApp.getState().recordChat("ja");
+    useApp.getState().recordChat("ja");
+    useApp.getState().recordChat("es");
+
+    expect(useApp.getState().doneByDate[todayKey()]?.chatsByLang).toEqual({ ja: 2, es: 1 });
   });
 });
 
@@ -375,5 +390,17 @@ describe("activity sync conversion", () => {
     expect(restored.reviewsByLang).toEqual({ ja: 2 });
     expect(restored.reviewsOkByLang).toEqual({ es: 1 });
     expect(restored.newWordsByLang).toEqual({ fr: 3 });
+  });
+
+  it("preserves local-only chat counts when merging cloud activity", () => {
+    const date = "2025-01-15";
+    const remote = activityFromRows([{ date, language: "ja", kinds: ["C"], minutes: 10 }]);
+    const merged = mergeLocalChatCounts(remote, {
+      [date]: { chatsByLang: { ja: 2 } },
+      "2025-01-14": { chatsByLang: { es: 1 } },
+    });
+
+    expect(merged[date]).toMatchObject({ C: ["ja"], chatsByLang: { ja: 2 } });
+    expect(merged["2025-01-14"]?.chatsByLang).toEqual({ es: 1 });
   });
 });

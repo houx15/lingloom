@@ -247,7 +247,7 @@ export function milestones(
   ).length;
   const currentTheme = languageState(code, state)?.theme ?? 1;
   const textReached = state.library.some((entry) => entry.lang === code);
-  const chatReached = Object.values(state.doneByDate).some((day) => day.C?.includes(code));
+  const chatReached = Object.values(state.doneByDate).some((day) => (day.chatsByLang?.[code] ?? 0) > 0);
   const countMilestone = (target: number) => ({
     reached: mastered >= target,
     progress: [Math.min(mastered, target), target] as [number, number],
