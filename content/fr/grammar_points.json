@@ -297,6 +297,28 @@
         ],
         [
           {
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "s_re": ".+(?:es|e|ons|ez|ent)",
+            "morph": {
+              "Tense": "",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "s_re": ".+(?:es|e|ons|ez|ent)",
+            "morph": {
+              "Tense": "",
+              "VerbForm": ""
+            }
+          }
+        ],
+        [
+          {
             "pos": [
               "DET",
               "NUM"
@@ -321,6 +343,11 @@
         [
           {
             "s_re": ".*(?:erai|irai|eras|iras|era|ira|erons|irons|erez|irez|eront|iront)$"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:ais|ait|ions|iez|aient|ai|as|a|âmes|âtes|èrent)$"
           }
         ],
         [

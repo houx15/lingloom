@@ -105,8 +105,8 @@
         "also": ["fr-01-etre"]
       },
       {
-        "s": "Je me lève à l'aube.",
-        "also": ["fr-04-er-present","fr-09-preposition-a","fr-11-reflexive"]
+        "s": "Nous attendons l'autobus.",
+        "also": []
       }
     ],
     "neg": [
@@ -363,6 +363,10 @@
       {
         "s": "Deux amis discutent dans le jardin.",
         "also": ["fr-01-article","fr-06-number"]
+      },
+      {
+        "s": "Le guide détaille le programme.",
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [
@@ -384,6 +388,10 @@
       },
       {
         "s": "Ils ont vendu leur maison.",
+        "near": true
+      },
+      {
+        "s": "Les enfants mangeaient dans le jardin.",
         "near": true
       }
     ]
