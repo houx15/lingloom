@@ -96,6 +96,12 @@ def test_french_er_present_fallback_and_past_exclusions() -> None:
     assert point_count(
         detector,
         [
+            token("payaient", "payer", "VERB"),
+        ],
+    ) == 0
+    assert point_count(
+        detector,
+        [
             token(
                 "paient",
                 "payer",

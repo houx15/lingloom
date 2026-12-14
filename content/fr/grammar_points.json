@@ -353,6 +353,12 @@
         ],
         [
           {
+            "s_re": ".*y(?:ais|ait|aient|ions|iez|a|as|ai|âmes|âtes|èrent)$",
+            "lemma_re": ".+ayer"
+          }
+        ],
+        [
+          {
             "lemma": "aller"
           }
         ],
