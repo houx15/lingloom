@@ -46,8 +46,7 @@
         "ja-01-no",
         "ja-06-particle-wo",
         "ja-08-past",
-        "ja-06-masu",
-        "ja-04-iadj"
+        "ja-06-masu"
       ]
     },
     {
@@ -284,8 +283,7 @@
       "s": "海水はあまり温かくない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain",
-        "ja-04-iadj"
+        "ja-16-plain"
       ]
     },
     {
@@ -302,8 +300,7 @@
       "points": [
         "ja-01-copula",
         "ja-01-no",
-        "ja-04-iadj-neg",
-        "ja-04-iadj"
+        "ja-04-iadj-neg"
       ]
     },
     {
@@ -525,7 +522,6 @@
       "s": "高原の夜は思ったより冷たかった。",
       "points": [
         "ja-01-no",
-        "ja-04-iadj",
         "ja-08-adj-past",
         "ja-16-plain"
       ]
@@ -535,7 +531,6 @@
       "points": [
         "ja-01-copula",
         "ja-01-no",
-        "ja-04-iadj",
         "ja-08-adj-past"
       ]
     },
@@ -1234,8 +1229,7 @@
       "s": "早く出発すれば、夕日までに山小屋へ着く。",
       "points": [
         "ja-16-plain",
-        "ja-23-cond-ba",
-        "ja-04-iadj"
+        "ja-23-cond-ba"
       ]
     },
     {
@@ -1328,8 +1322,7 @@
       "s": "空が急に暗くなったので、雨が降りそうだ。",
       "points": [
         "ja-25-appearance",
-        "ja-16-plain",
-        "ja-04-iadj"
+        "ja-16-plain"
       ]
     },
     {
@@ -1691,7 +1684,6 @@
       "s": "川の水は冬になると冷たくなる。",
       "points": [
         "ja-01-no",
-        "ja-04-iadj",
         "ja-16-plain",
         "ja-23-cond-to"
       ]
@@ -1731,8 +1723,7 @@
       "s": "水温はまだ低くない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain",
-        "ja-04-iadj"
+        "ja-16-plain"
       ]
     },
     {
@@ -1787,8 +1778,7 @@
       "points": [
         "ja-02-demo-det",
         "ja-04-iadj-neg",
-        "ja-16-plain",
-        "ja-04-iadj"
+        "ja-16-plain"
       ]
     },
     {
@@ -1820,8 +1810,7 @@
       "points": [
         "ja-01-copula",
         "ja-02-demo-det",
-        "ja-04-iadj-neg",
-        "ja-04-iadj"
+        "ja-04-iadj-neg"
       ]
     },
     {
@@ -1856,8 +1845,7 @@
         "ja-06-masu",
         "ja-06-particle-de",
         "ja-16-plain",
-        "ja-23-cond-to",
-        "ja-04-iadj"
+        "ja-23-cond-to"
       ]
     },
     {
@@ -1873,8 +1861,7 @@
         "ja-05-na-adj",
         "ja-06-particle-wo",
         "ja-23-cond-ba",
-        "ja-06-masu",
-        "ja-04-iadj"
+        "ja-06-masu"
       ]
     },
     {
@@ -1960,7 +1947,6 @@
     {
       "s": "波が高かったので船は出ませんでした。",
       "points": [
-        "ja-04-iadj",
         "ja-08-adj-past",
         "ja-08-past",
         "ja-06-masu"
@@ -2062,8 +2048,7 @@
       "s": "作業台は狭くない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain",
-        "ja-04-iadj"
+        "ja-16-plain"
       ]
     },
     {
@@ -2135,7 +2120,6 @@
     {
       "s": "砂丘は思ったより歩きやすかった。",
       "points": [
-        "ja-04-iadj",
         "ja-08-adj-past",
         "ja-16-plain"
       ]
@@ -2322,8 +2306,7 @@
     {
       "s": "今日は早く帰ろう。",
       "points": [
-        "ja-22-volitional",
-        "ja-04-iadj"
+        "ja-22-volitional"
       ]
     },
     {
@@ -2388,8 +2371,7 @@
       "points": [
         "ja-02-demo-det",
         "ja-16-plain",
-        "ja-25-likely",
-        "ja-04-iadj"
+        "ja-25-likely"
       ]
     },
     {
@@ -2505,8 +2487,7 @@
       "s": "この道具は軽くて丈夫です。",
       "points": [
         "ja-01-copula",
-        "ja-02-demo-det",
-        "ja-04-iadj"
+        "ja-02-demo-det"
       ]
     },
     {
