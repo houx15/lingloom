@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -9,8 +10,28 @@ from .tokens import AnalyzedToken
 _ELISIONS = {"l'", "j'", "d'", "qu'", "n'", "s'", "m'", "t'", "c'"}
 _MONOSYLLABIC_E = {"le", "je", "ce", "de", "me", "te", "se", "ne", "que"}
 _LIAISON_CLITICS = {"nous", "vous", "ils", "elles", "on", "les", "des", "en"}
+_LIAISON_DETERMINERS = {
+    "les",
+    "des",
+    "ces",
+    "mes",
+    "tes",
+    "ses",
+    "nos",
+    "vos",
+    "leurs",
+    "aux",
+    "un",
+    "mon",
+    "ton",
+    "son",
+    "aucun",
+    "quels",
+    "quelles",
+}
 _LIAISON_PREPOSITIONS = {"en", "dans", "chez", "sans", "sous", "très", "plus"}
 _VOWEL_STARTS = set("aeiouyàâäéèêëîïôöùûüÿœ")
+_VOWEL_GROUPS = re.compile(r"[aeiouyàâäéèêëîïôöùûüÿœ]+")
 
 
 def _silent_letters(
@@ -18,6 +39,8 @@ def _silent_letters(
     pos: str,
     morph: dict[str, str],
     exceptions: dict[str, Any],
+    plural_subject: bool = False,
+    singular_subject: bool = False,
 ) -> list[int]:
     word = surface.lower()
     if not word or not word.isalpha():
@@ -33,9 +56,14 @@ def _silent_letters(
 
     if word[0] == "h":
         silent.add(0)
-    if morph.get("VerbForm") == "Fin" and morph.get("Person") == "3" and (
-        morph.get("Number") == "Plur"
-    ) and word.endswith("ent"):
+    if word.endswith("ent") and not singular_subject and (
+        plural_subject
+        or (
+            morph.get("VerbForm") == "Fin"
+            and morph.get("Person") == "3"
+            and morph.get("Number") == "Plur"
+        )
+    ):
         silent.update(range(len(word) - 3, len(word)))
     elif word.endswith("es") and len(word) > 3:
         silent.update((len(word) - 1, len(word) - 2))
@@ -71,7 +99,62 @@ def _starts_with_liaison_vowel(
 
 
 def _is_monosyllable(surface: str) -> bool:
-    return sum(char.lower() in "aeiouyàâäéèêëîïôöùûüÿœ" for char in surface) <= 1
+    return len(_VOWEL_GROUPS.findall(surface.lower())) <= 1
+
+
+def _has_plural_subject(token: Any) -> bool:
+    if not token.text.lower().endswith("ent"):
+        return False
+    if token.morph.to_dict().get("VerbForm") not in {None, "Fin"}:
+        return False
+
+    for child in token.children:
+        if child.dep_.split(":")[0] != "nsubj":
+            continue
+        child_lower = getattr(child, "lower_", child.text.lower())
+        if child.morph.to_dict().get("Number") == "Plur" or child_lower in {
+            "ils",
+            "elles",
+        }:
+            return True
+
+    if token.dep_ in {"amod", "advmod"}:
+        head = token.head
+        return (
+            head.pos_ in {"NOUN", "PROPN"}
+            and head.morph.to_dict().get("Number") == "Plur"
+        )
+    return False
+
+
+def _has_singular_subject(token: Any, plural_subject: bool) -> bool:
+    if plural_subject or not token.text.lower().endswith("ent"):
+        return False
+    if token.morph.to_dict().get("VerbForm") not in {None, "Fin"}:
+        return False
+
+    for child in token.children:
+        if child.dep_.split(":")[0] != "nsubj":
+            continue
+        child_lower = getattr(child, "lower_", child.text.lower())
+        if child.morph.to_dict().get("Number") == "Sing" or child_lower in {
+            "il",
+            "elle",
+            "on",
+        }:
+            return True
+    return False
+
+
+def _can_liaison(surface: str, exceptions: dict[str, Any]) -> bool:
+    word = surface.lower()
+    if not word:
+        return False
+    if word[-1] in "sxztdnp":
+        return word[-1] != "n" or (
+            len(word) > 1 and word[-2] in _VOWEL_STARTS
+        )
+    return word.endswith("er") and word not in exceptions.get("pronounced_final", [])
 
 
 def tokenize(
@@ -92,7 +175,16 @@ def tokenize(
             extras["p"] = True
         if lower.replace("’", "'") in _ELISIONS:
             extras["join"] = True
-        silent = _silent_letters(surface, pos, morph, exceptions)
+        plural_subject = _has_plural_subject(token)
+        singular_subject = _has_singular_subject(token, plural_subject)
+        silent = _silent_letters(
+            surface,
+            pos,
+            morph,
+            exceptions,
+            plural_subject=plural_subject,
+            singular_subject=singular_subject,
+        )
         if silent:
             extras["sil"] = silent
         next_token = raw[index + 1] if index + 1 < len(raw) else None
@@ -102,20 +194,47 @@ def tokenize(
             next_token.text,
             exceptions,
         ):
+            next_lower = next_token.text.lower()
+            determiner_like = lower in _LIAISON_DETERMINERS or pos in {"DET", "NUM"}
+            flat_name_misparse = (
+                next_token.pos_ == "VERB"
+                and next_token.dep_ == "flat:name"
+                and next_token.head.i == token.i
+            )
             mandatory = (
-                pos in {"DET", "NUM"}
+                (
+                    determiner_like
+                    and (
+                        next_token.pos_ not in {"AUX", "VERB"}
+                        or flat_name_misparse
+                    )
+                )
                 or (
                     pos == "PRON"
                     and lower in _LIAISON_CLITICS
                     and next_token.pos_ in {"VERB", "AUX"}
+                )
+                or (
+                    lower in {"nous", "vous", "ils", "elles", "on"}
+                    and next_lower in {"en", "y"}
                 )
                 or (pos == "ADJ" and next_token.pos_ == "NOUN")
                 or (
                     lower in _LIAISON_PREPOSITIONS
                     and _is_monosyllable(surface)
                 )
+                or (
+                    lower == "quand"
+                    and next_lower in {"il", "elle", "ils", "elles", "on", "en"}
+                )
+                or (lower == "tout" and next_lower == "à")
             )
-            if mandatory and lower != "est" and not lower.endswith("'"):
+            if (
+                mandatory
+                and _can_liaison(surface, exceptions)
+                and lower != "est"
+                and not lower.endswith("'")
+            ):
                 extras["li"] = True
         result.append(
             AnalyzedToken(
