@@ -5,6 +5,7 @@ import pytest
 import spacy
 
 from services.analyzer.app.fr import (
+    _can_liaison,
     _silent_letters,
     configure_tokenizer,
     load_exceptions,
@@ -68,6 +69,25 @@ EXCEPTIONS = load_exceptions(
         ("croissant", "NOUN", {}, [8]),
         ("homme", "NOUN", {}, [0, 4]),
         ("ils", "PRON", {}, [2]),
+        ("mer", "NOUN", {}, []),
+        ("fer", "NOUN", {}, []),
+        ("cher", "ADJ", {}, []),
+        ("hiver", "NOUN", {}, [0]),
+        ("fier", "ADJ", {}, []),
+        ("amer", "ADJ", {}, []),
+        ("hier", "ADV", {}, [0]),
+        ("ver", "NOUN", {}, []),
+        ("enfer", "NOUN", {}, []),
+        ("super", "ADJ", {}, []),
+        ("blanc", "ADJ", {}, [4]),
+        ("blancs", "ADJ", {}, [4, 5]),
+        ("gentil", "ADJ", {}, [5]),
+        ("gentils", "ADJ", {}, [5, 6]),
+        ("franc", "ADJ", {}, [4]),
+        ("tabac", "NOUN", {}, [4]),
+        ("estomac", "NOUN", {}, [6]),
+        ("porc", "NOUN", {}, [3]),
+        ("banc", "NOUN", {}, [3]),
     ],
 )
 def test_french_silent_letter_rules(
@@ -94,14 +114,20 @@ class FakeToken:
         pos: str,
         morph: dict[str, str] | None = None,
         is_punct: bool = False,
+        dep: str = "",
+        children: list[Any] | None = None,
+        head: Any | None = None,
     ) -> None:
         self.text = text
+        self.lower_ = text.lower()
         self.lemma_ = text
         self.pos_ = pos
         self.tag_ = ""
-        self.dep_ = ""
+        self.dep_ = dep
         self.morph = FakeMorph(morph)
         self.is_punct = is_punct
+        self.children = children or []
+        self.head = head or self
 
 
 class FakeNlp:
@@ -136,6 +162,23 @@ class FakeNlp:
             [],
         ),
         ([FakeToken("est", "AUX"), FakeToken("arrivé", "VERB")], []),
+        ([FakeToken("tu", "PRON"), FakeToken("as", "AUX")], []),
+        ([FakeToken("une", "DET"), FakeToken("amie", "NOUN")], []),
+        ([FakeToken("cinq", "NUM"), FakeToken("heures", "NOUN")], []),
+        ([FakeToken("bonne", "ADJ"), FakeToken("idée", "NOUN")], []),
+        ([FakeToken("meilleur", "ADJ"), FakeToken("ami", "NOUN")], []),
+        ([FakeToken("aux", "ADV"), FakeToken("enfants", "NOUN")], [0]),
+        ([FakeToken("nous", "PRON"), FakeToken("en", "PRON")], [0]),
+        ([FakeToken("quand", "ADV"), FakeToken("il", "PRON")], [0]),
+        (
+            [
+                FakeToken("tout", "ADV"),
+                FakeToken("à", "ADP"),
+                FakeToken("fait", "NOUN"),
+            ],
+            [0],
+        ),
+        ([FakeToken("sous", "ADP"), FakeToken("un", "DET")], [0]),
     ],
 )
 def test_mandatory_liaison_is_limited_to_required_contexts(
@@ -144,6 +187,18 @@ def test_mandatory_liaison_is_limited_to_required_contexts(
 ) -> None:
     result = tokenize(" ".join(token.text for token in tokens), FakeNlp(tokens), EXCEPTIONS)
     assert [i for i, token in enumerate(result) if token.extras.get("li")] == expected_li
+
+
+@pytest.mark.parametrize(
+    "word",
+    ["mer", "fer", "cher", "hiver", "fier", "amer", "hier", "ver", "enfer", "super"],
+)
+def test_pronounced_final_r_words_do_not_liaise(word: str) -> None:
+    assert not _can_liaison(word, EXCEPTIONS)
+
+
+def test_er_liaison_is_allowed_for_unlisted_words() -> None:
+    assert _can_liaison("premier", EXCEPTIONS)
 
 
 def test_elision_tokens_attach_to_the_following_word() -> None:
@@ -163,3 +218,20 @@ def test_typographic_apostrophe_elision_attaches_to_the_following_word() -> None
 
     assert [token.s for token in result] == ["n’", "aime", "pas"]
     assert result[0].extras["join"] is True
+
+
+def test_plural_subject_makes_ent_silent_even_with_incomplete_morphology() -> None:
+    subject = FakeToken("étudiants", "NOUN", {"Number": "Plur"}, dep="nsubj")
+    verb = FakeToken("lisent", "ADV", dep="ROOT", children=[subject])
+    subject.head = verb
+    result = tokenize("Les étudiants lisent", FakeNlp([subject, verb]), EXCEPTIONS)
+    assert result[1].extras["sil"] == [3, 4, 5]
+
+    plural_noun = FakeToken("filles", "NOUN", {"Number": "Plur"})
+    misparsed_verb = FakeToken("chantent", "ADJ", dep="amod", head=plural_noun)
+    result = tokenize(
+        "Les filles chantent",
+        FakeNlp([plural_noun, misparsed_verb]),
+        EXCEPTIONS,
+    )
+    assert result[1].extras["sil"] == [5, 6, 7]

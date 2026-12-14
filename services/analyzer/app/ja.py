@@ -6,6 +6,7 @@ from typing import Any
 
 from sudachipy import dictionary, tokenizer
 
+from .ja_numbers import rewrite_readings
 from .tokens import AnalyzedToken
 
 _KANA = re.compile(r"[\u3040-\u309f\u30a0-\u30ffー]+")
@@ -114,18 +115,37 @@ def tokenize(
             )
             for morph in sudachi.tokenize(text, tokenizer.Tokenizer.SplitMode.C)
         ]
-    for surface, parts, reading_form, dictionary_form in morphs:
-        pos = _pos(parts)
+    morph_overrides: list[Any] = []
+    readings: list[str] = []
+    for surface, _, reading_form, dictionary_form in morphs:
         override = overrides.get(surface)
-        reading = (
-            override["readings"][0]
-            if isinstance(override, dict)
-            else override
-        )
+        if override is None and dictionary_form != surface:
+            lemma_override = overrides.get(dictionary_form)
+            if isinstance(lemma_override, dict) and lemma_override.get("ambiguous"):
+                override = lemma_override
+        morph_overrides.append(override)
+        reading = override["readings"][0] if isinstance(override, dict) else override
         if reading is None:
             reading = to_hiragana(
                 reading_form if reading_form and reading_form != "*" else surface
             )
+        if (
+            isinstance(override, dict)
+            and surface != dictionary_form
+            and dictionary_form.endswith("い")
+            and surface.startswith(dictionary_form[:-1])
+            and reading.endswith("い")
+        ):
+            suffix = to_hiragana(surface[len(dictionary_form) - 1 :])
+            if suffix:
+                reading = f"{reading[:-1]}{suffix}"
+        readings.append(reading)
+
+    readings = rewrite_readings(morphs, readings, morph_overrides)
+    for index, (surface, parts, _, dictionary_form) in enumerate(morphs):
+        pos = _pos(parts)
+        override = morph_overrides[index]
+        reading = readings[index]
         extras: dict[str, Any] = {}
         extras["reading"] = reading
         if pos == "PUNCT":
