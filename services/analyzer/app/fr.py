@@ -40,6 +40,7 @@ def _silent_letters(
     morph: dict[str, str],
     exceptions: dict[str, Any],
     plural_subject: bool = False,
+    singular_subject: bool = False,
 ) -> list[int]:
     word = surface.lower()
     if not word or not word.isalpha():
@@ -55,7 +56,7 @@ def _silent_letters(
 
     if word[0] == "h":
         silent.add(0)
-    if word.endswith("ent") and (
+    if word.endswith("ent") and not singular_subject and (
         plural_subject
         or (
             morph.get("VerbForm") == "Fin"
@@ -126,6 +127,25 @@ def _has_plural_subject(token: Any) -> bool:
     return False
 
 
+def _has_singular_subject(token: Any, plural_subject: bool) -> bool:
+    if plural_subject or not token.text.lower().endswith("ent"):
+        return False
+    if token.morph.to_dict().get("VerbForm") not in {None, "Fin"}:
+        return False
+
+    for child in token.children:
+        if child.dep_.split(":")[0] != "nsubj":
+            continue
+        child_lower = getattr(child, "lower_", child.text.lower())
+        if child.morph.to_dict().get("Number") == "Sing" or child_lower in {
+            "il",
+            "elle",
+            "on",
+        }:
+            return True
+    return False
+
+
 def _can_liaison(surface: str, exceptions: dict[str, Any]) -> bool:
     word = surface.lower()
     if not word:
@@ -156,12 +176,14 @@ def tokenize(
         if lower.replace("’", "'") in _ELISIONS:
             extras["join"] = True
         plural_subject = _has_plural_subject(token)
+        singular_subject = _has_singular_subject(token, plural_subject)
         silent = _silent_letters(
             surface,
             pos,
             morph,
             exceptions,
             plural_subject=plural_subject,
+            singular_subject=singular_subject,
         )
         if silent:
             extras["sil"] = silent

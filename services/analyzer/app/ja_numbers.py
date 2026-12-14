@@ -55,6 +55,8 @@ _COUNTERS = {
     "件": "けん",
     "才": "さい",
     "時": "じ",
+    "時半": "じはん",
+    "時間": "じかん",
     "月": "がつ",
     "人": "にん",
     "日": "にち",
@@ -212,6 +214,20 @@ def _contract_tens(reading: str) -> str:
     return f"{reading[:-3]}じゅっ" if reading.endswith("じゅう") else reading
 
 
+def _contract_hundred(reading: str) -> str:
+    return f"{reading[:-1]}っ" if reading.endswith("く") else reading
+
+
+def _last_digit(number: str) -> int | None:
+    return _DIGITS.get(number[-1]) if number and number[-1] in _DIGITS else None
+
+
+def _contract_digit(reading: str, digit: int) -> str:
+    sounds = {1: ("いち", "いっ"), 6: ("ろく", "ろっ"), 8: ("はち", "はっ")}
+    source, target = sounds[digit]
+    return f"{reading[:-len(source)]}{target}" if reading.endswith(source) else reading
+
+
 def _counter_parts(
     number: str,
     counter: str,
@@ -242,48 +258,62 @@ def _counter_parts(
 
     prefix = reading
     suffix = base_counter
+    hundred_tail = number.endswith("百")
+    thousand_tail = number.endswith("千")
+    last_digit = None if hundred_tail or thousand_tail else _last_digit(number)
     if counter in _H_ROW:
-        if value == 1:
-            prefix, suffix = "いっ", _H_ROW[counter][1]
-        elif value == 3:
+        if hundred_tail:
+            prefix = _contract_hundred(reading)
+            suffix = _H_ROW[counter][1]
+        elif thousand_tail:
             suffix = _H_ROW[counter][2]
-        elif value == 6:
-            prefix, suffix = "ろっ", _H_ROW[counter][1]
-        elif value == 8:
-            prefix, suffix = "はっ", _H_ROW[counter][1]
+        elif last_digit == 1:
+            prefix, suffix = _contract_digit(reading, last_digit), _H_ROW[counter][1]
+        elif last_digit == 3:
+            suffix = _H_ROW[counter][2]
+        elif last_digit == 6:
+            prefix, suffix = _contract_digit(reading, last_digit), _H_ROW[counter][1]
+        elif last_digit == 8:
+            prefix, suffix = _contract_digit(reading, last_digit), _H_ROW[counter][1]
         elif _is_ten_multiple(number, value):
             prefix, suffix = _contract_tens(reading), _H_ROW[counter][1]
     elif counter == "分":
         if next_surface == "の":
             suffix = "ぶん"
-        elif value == 1:
-            prefix, suffix = "いっ", "ぷん"
-        elif value == 3:
+        elif hundred_tail:
+            prefix, suffix = _contract_hundred(reading), "ぷん"
+        elif thousand_tail:
             suffix = "ぷん"
-        elif value == 4:
-            prefix, suffix = "よん", "ぷん"
-        elif value == 6:
-            prefix, suffix = "ろっ", "ぷん"
-        elif value == 8:
-            prefix, suffix = "はっ", "ぷん"
+        elif last_digit == 1:
+            prefix, suffix = _contract_digit(reading, last_digit), "ぷん"
+        elif last_digit == 3:
+            suffix = "ぷん"
+        elif last_digit == 4:
+            suffix = "ぷん"
+        elif last_digit == 6:
+            prefix, suffix = _contract_digit(reading, last_digit), "ぷん"
+        elif last_digit == 8:
+            prefix, suffix = _contract_digit(reading, last_digit), "ぷん"
         elif _is_ten_multiple(number, value):
             prefix, suffix = _contract_tens(reading), "ぷん"
     elif counter in _KST_COUNTERS:
-        if value == 1:
-            prefix = "いっ"
-        elif value == 6 and counter in _K_ROW:
-            prefix = "ろっ"
-        elif value == 8:
-            prefix = "はっ"
+        if hundred_tail and counter in _K_ROW:
+            prefix = _contract_hundred(reading)
+        elif last_digit == 1:
+            prefix = _contract_digit(reading, last_digit)
+        elif last_digit == 6 and counter in _K_ROW:
+            prefix = _contract_digit(reading, last_digit)
+        elif last_digit == 8:
+            prefix = _contract_digit(reading, last_digit)
         elif _is_ten_multiple(number, value):
             prefix = _contract_tens(reading)
-        if value == 3 and counter == "階":
+        if last_digit == 3 and counter == "階":
             suffix = "がい"
-        elif value == 3 and counter == "足":
+        elif last_digit == 3 and counter == "足":
             suffix = "ぞく"
-        elif value == 3 and counter == "軒":
+        elif last_digit == 3 and counter == "軒":
             suffix = "げん"
-    elif counter == "時":
+    elif counter in {"時", "時半", "時間"}:
         if value == 4:
             prefix = "よ"
         elif value == 7:

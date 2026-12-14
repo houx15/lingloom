@@ -235,3 +235,17 @@ def test_plural_subject_makes_ent_silent_even_with_incomplete_morphology() -> No
         EXCEPTIONS,
     )
     assert result[1].extras["sil"] == [5, 6, 7]
+
+
+def test_singular_subject_vetoes_spacy_plural_ent_morphology() -> None:
+    nlp: Any = spacy.load("fr_core_news_sm")
+    cases = [
+        ("Il ment souvent.", "ment", [3]),
+        ("Elle sent bon.", "sent", [3]),
+        ("Il vient souvent.", "vient", [4]),
+        ("Ils mentent.", "mentent", [4, 5, 6]),
+    ]
+    for text, surface, expected in cases:
+        result = tokenize(text, nlp, EXCEPTIONS)
+        verb = next(token for token in result if token.s.lower() == surface)
+        assert verb.extras["sil"] == expected
