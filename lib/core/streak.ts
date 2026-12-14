@@ -26,7 +26,7 @@ export function computeStreaks(days: boolean[], startWeekday = 1, restPerWeek = 
     weekday = (weekday + 1) % 7;
   }
   current = run;
-  return { current, longest };
+  return { current, longest, restUsed: current > 0 ? restUsed : 0 };
 }
 
 /** F12a — five buckets: 0, 1–9, 10–19, 20–29, ≥30 minutes. */

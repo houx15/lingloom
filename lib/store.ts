@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types";
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
+import { localDateKey } from "./core/stats";
 import type { Card } from "./core/fsrs";
 import type { L10n } from "./types";
 
@@ -58,6 +59,7 @@ export type DoneByDate = {
   reviewsByLang?: Partial<Record<LangCode, number>>;
   reviewsOkByLang?: Partial<Record<LangCode, number>>;
   newWordsByLang?: Partial<Record<LangCode, number>>;
+  chatsByLang?: Partial<Record<LangCode, number>>;
 };
 
 export type AppState = {
@@ -97,6 +99,7 @@ export type AppState = {
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
   recordReview: (lang: LangCode, ok: boolean) => void;
   recordNewWords: (lang: LangCode, n: number) => void;
+  recordChat: (lang: LangCode) => void;
   setWordStatus: (lang: LangCode, id: string, s: WordStatus) => void;
   addCustomWord: (word: Omit<CustomWord, "id" | "addedAt">) => void;
   upsertGeneratedWord: (word: Omit<CustomWord, "addedAt">) => void;
@@ -110,7 +113,7 @@ export type AppState = {
   reset: () => void;
 };
 
-export const todayKey = () => new Date().toISOString().slice(0, 10);
+export const todayKey = () => localDateKey(new Date());
 
 const initial = {
   ownerId: null,
@@ -218,6 +221,23 @@ export const useApp = create<AppState>()(
                 newWordsByLang: {
                   ...cur.newWordsByLang,
                   [lang]: (cur.newWordsByLang?.[lang] ?? 0) + n,
+                },
+              },
+            },
+          };
+        }),
+      recordChat: (lang) =>
+        set((s) => {
+          const k = todayKey();
+          const cur = s.doneByDate[k] ?? {};
+          return {
+            doneByDate: {
+              ...s.doneByDate,
+              [k]: {
+                ...cur,
+                chatsByLang: {
+                  ...cur.chatsByLang,
+                  [lang]: (cur.chatsByLang?.[lang] ?? 0) + 1,
                 },
               },
             },

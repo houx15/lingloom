@@ -31,6 +31,7 @@ export default function Me() {
   const [deleting, setDeleting] = useState(false);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
   const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
+  const sinceDate = Object.keys(app.doneByDate).sort()[0];
 
   const deleteAccount = async () => {
     setDeleteError("");
@@ -72,7 +73,7 @@ export default function Me() {
           <Mascot mood="happy" size={56} />
           <div className="flex-1">
             <input value={app.displayName} onChange={(e) => app.set({ displayName: e.target.value })} placeholder={t("namePh")} className="w-full bg-transparent text-xl font-bold outline-none placeholder:text-ink-3" />
-            <p className="text-xs text-ink-3">{t("since")}</p>
+            {sinceDate && <p className="text-xs text-ink-3">{t("sinceDate", { date: sinceDate })}</p>}
           </div>
         </div>
 
@@ -96,7 +97,7 @@ export default function Me() {
         <Link href="/library">
           <Card className="mt-4 flex items-center gap-3">
             <Library size={20} className="text-vocab-ink" />
-            <div className="flex-1"><p className="font-semibold">{t("library")}</p><p className="text-xs text-ink-3">{t("librarySub", { n: app.library.length + 6 })}</p></div>
+            <div className="flex-1"><p className="font-semibold">{t("library")}</p><p className="text-xs text-ink-3">{t("librarySub", { n: app.library.length })}</p></div>
             <ChevronRight size={18} className="text-ink-3" />
           </Card>
         </Link>
@@ -201,7 +202,6 @@ export default function Me() {
             </div>
           </Card>
         )}
-        <p className="mt-6 text-center text-[11px] text-ink-3">{tc("protoNote")}</p>
       </div>
     </div>
   );

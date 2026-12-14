@@ -2,9 +2,20 @@ import { afterEach, describe, expect, it } from "vitest";
 import { WORDS } from "@/lib/content";
 import { CAN_DO } from "@/lib/content/themes";
 import { createEmptyCard } from "@/lib/core/fsrs";
-import { activityFromDone, langStats, themeProgress, weeklyMinutes, type StatsState } from "@/lib/core/stats";
-import { useApp, todayKey, type StoredCard } from "@/lib/store";
-import { activityFromRows, activityRows } from "@/lib/sync";
+import {
+  activityFromDone,
+  langStats,
+  localDateKey,
+  milestones,
+  streakFor,
+  studiedOn,
+  themeProgress,
+  weekdayOfKey,
+  weeklyMinutes,
+  type StatsState,
+} from "@/lib/core/stats";
+import { useApp, todayKey, type DoneByDate, type StoredCard } from "@/lib/store";
+import { activityFromRows, activityRows, mergeLocalChatCounts } from "@/lib/sync";
 import type { WordStatus } from "@/lib/types";
 
 const statsState = (overrides: Partial<StatsState> = {}): StatsState => ({
@@ -18,6 +29,66 @@ const statsState = (overrides: Partial<StatsState> = {}): StatsState => ({
   silent: false,
   wordStatus: {},
   ...overrides,
+});
+
+describe("local study days", () => {
+  it("formats local dates and reads weekdays from date keys", () => {
+    expect(localDateKey(new Date(2026, 11, 13, 22, 0))).toBe("2026-12-13");
+    expect(weekdayOfKey("2026-12-13")).toBe(0);
+  });
+
+  it("recognizes review-only, selected-language, and all-language study days", () => {
+    expect(studiedOn({ reviewsByLang: { ja: 1 } }, "ja")).toBe(true);
+    expect(studiedOn({ A: ["es"] }, "ja")).toBe(false);
+    expect(studiedOn({ A: ["es"] }, "all")).toBe(true);
+  });
+
+  it("returns streaks across rest days and calendar weeks", () => {
+    expect(streakFor({}, "ja", new Date("2026-12-13T12:00:00Z"))).toEqual({
+      current: 0,
+      longest: 0,
+      restUsed: 0,
+    });
+
+    const coveredGap: Record<string, DoneByDate> = {
+      "2026-12-07": { A: ["ja"] },
+      "2026-12-10": { A: ["ja"] },
+      "2026-12-11": { A: ["ja"] },
+      "2026-12-12": { A: ["ja"] },
+    };
+    expect(streakFor(coveredGap, "ja", new Date("2026-12-13T12:00:00Z"))).toMatchObject({
+      current: 4,
+      longest: 4,
+      restUsed: 2,
+    });
+
+    const threeDayGap: Record<string, DoneByDate> = {
+      "2026-12-07": { A: ["ja"] },
+      "2026-12-11": { A: ["ja"] },
+      "2026-12-12": { A: ["ja"] },
+      "2026-12-13": { A: ["ja"] },
+    };
+    expect(streakFor(threeDayGap, "ja", new Date("2026-12-13T12:00:00Z"))).toMatchObject({
+      current: 3,
+      longest: 3,
+      restUsed: 0,
+    });
+
+    const acrossMonday: Record<string, DoneByDate> = {
+      "2026-12-07": { A: ["ja"] },
+      "2026-12-10": { A: ["ja"] },
+      "2026-12-11": { A: ["ja"] },
+      "2026-12-12": { A: ["ja"] },
+      "2026-12-13": { A: ["ja"] },
+      "2026-12-14": { A: ["ja"] },
+      "2026-12-16": { A: ["ja"] },
+    };
+    expect(streakFor(acrossMonday, "ja", new Date("2026-12-16T12:00:00Z"))).toMatchObject({
+      current: 7,
+      longest: 7,
+      restUsed: 1,
+    });
+  });
 });
 
 describe("activityFromDone", () => {
@@ -202,6 +273,37 @@ describe("themeProgress", () => {
   });
 });
 
+describe("milestones", () => {
+  it("reports reached learner milestones and capped progress", () => {
+    const wordStatus = Object.fromEntries(
+      Array.from({ length: 137 }, (_, index) => [`ja:word-${index}`, "mastered" as const]),
+    );
+    const result = milestones("ja", statsState({
+      langs: [{ code: "ja", mode: "main", dailyLimit: 10, theme: 3 }],
+      library: [{ id: "1", textId: "text", lang: "ja", topic: "coffee", date: "2026-12-01", theme: 2, newWords: 3 }],
+      wordStatus,
+      doneByDate: { "2026-12-02": { C: ["ja"], chatsByLang: { ja: 1 } } },
+    }), 2);
+
+    expect(result).toEqual([
+      { key: "m_firstText", reached: true },
+      { key: "m_100", reached: true, progress: [100, 100] },
+      { key: "m_300", reached: false, progress: [137, 300] },
+      { key: "m_500", reached: false, progress: [137, 500] },
+      { key: "m_1000", reached: false, progress: [137, 1000] },
+      { key: "m_firstChat", reached: true },
+      { key: "m_stage1", reached: true },
+    ]);
+  });
+
+  it("does not treat other C sessions as an AI conversation", () => {
+    const result = milestones("ja", statsState({
+      doneByDate: { "2026-12-02": { C: ["ja"] } },
+    }), 2);
+    expect(result.find(({ key }) => key === "m_firstChat")?.reached).toBe(false);
+  });
+});
+
 describe("weeklyMinutes", () => {
   it("returns oldest-to-newest Monday-based weekly totals", () => {
     expect(weeklyMinutes({
@@ -227,6 +329,14 @@ describe("activity store actions", () => {
       reviewsOkByLang: { ja: 1 },
       newWordsByLang: { ja: 2, es: 3 },
     });
+  });
+
+  it("records AI conversation counts by language", () => {
+    useApp.getState().recordChat("ja");
+    useApp.getState().recordChat("ja");
+    useApp.getState().recordChat("es");
+
+    expect(useApp.getState().doneByDate[todayKey()]?.chatsByLang).toEqual({ ja: 2, es: 1 });
   });
 });
 
@@ -280,5 +390,17 @@ describe("activity sync conversion", () => {
     expect(restored.reviewsByLang).toEqual({ ja: 2 });
     expect(restored.reviewsOkByLang).toEqual({ es: 1 });
     expect(restored.newWordsByLang).toEqual({ fr: 3 });
+  });
+
+  it("preserves local-only chat counts when merging cloud activity", () => {
+    const date = "2025-01-15";
+    const remote = activityFromRows([{ date, language: "ja", kinds: ["C"], minutes: 10 }]);
+    const merged = mergeLocalChatCounts(remote, {
+      [date]: { chatsByLang: { ja: 2 } },
+      "2025-01-14": { chatsByLang: { es: 1 } },
+    });
+
+    expect(merged[date]).toMatchObject({ C: ["ja"], chatsByLang: { ja: 2 } });
+    expect(merged["2025-01-14"]?.chatsByLang).toEqual({ es: 1 });
   });
 });

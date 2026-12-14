@@ -11,6 +11,7 @@
     "main": "主线",
     "light": "轻量",
     "weekdays": "一,二,三,四,五,六,日",
+    "streakDays": "连续 {n} 天",
     "protoNote": "交互原型 · 内容为示例数据",
     "dailyLimit": "每日新词上限 {n}",
     "account": "账号",
@@ -439,6 +440,7 @@
   },
   "journey": {
     "where": "旅程",
+    "milestonesTitle": "里程碑",
     "tabMap": "旅程图",
     "tabGrid": "打卡",
     "tabData": "数据",
@@ -458,6 +460,8 @@
     "m_firstChat": "第一次 AI 对话",
     "m_300": "掌握 300 词",
     "m_500": "掌握 500 词",
+    "m_1000": "掌握 1,000 词",
+    "m_stage1": "完成第一阶段",
     "all": "全部语言",
     "gridTitle": "最近 52 周的学习",
     "gridHow": "每格一天，颜色越深学得越久。点一格看当天详情。",
@@ -473,6 +477,7 @@
     "minutesTotal": "累计学习分钟",
     "textsRead": "已读文本",
     "activityEmpty": "还没有学习记录。",
+    "restUsedWeek": "本周已用休息日 {n}/2",
     "restDays": "每周有 2 天休息日额度：没学的日子会自动用掉额度，不会中断连续记录。",
     "dayNone": "这天没有学习",
     "min": "{n} 分钟",
@@ -492,7 +497,7 @@
   "me": {
     "where": "我的",
     "namePh": "你的名字",
-    "since": "已坚持 16 周",
+    "sinceDate": "开始学习于 {date}",
     "library": "我的文本库",
     "librarySub": "{n} 篇文本 · 可重读、续写",
     "langs": "我的语言",
@@ -537,6 +542,7 @@
     "compareLine": "首次阅读时生词 {a} 个，现在不认识的 {b} 个",
     "coverage": "已知词覆盖率 {a}% → {b}%",
     "missing": "这篇生成文本已不在本地保存的最近 30 篇中。",
+    "empty": "还没有文本。生成的文本会显示在这里。",
     "continue": "续写这个话题"
   },
   "intro": {

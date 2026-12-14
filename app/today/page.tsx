@@ -10,9 +10,10 @@ import { WeekStrip } from "@/components/Heatmap";
 import { todayKey, useApp } from "@/lib/store";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
-import { canAdvanceTheme } from "@/lib/core/advance";
-import { themeProgress } from "@/lib/core/stats";
+import { advanceTheme, canAdvanceTheme } from "@/lib/core/advance";
+import { streakFor, themeProgress } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
+import { THEMES } from "@/lib/content/themes";
 import { LANG_SOFT } from "@/lib/langStyle";
 import { Mascot } from "@/components/Mascot";
 import { useL } from "@/lib/l10n";
@@ -24,8 +25,10 @@ export default function Today() {
   const L = useL();
   const app = useApp();
   const { code, theme, st } = useActive();
+  const maxTheme = THEMES[code].length;
   const stats = useStats(code);
   const activity = useActivity();
+  const streak = useMemo(() => streakFor(app.doneByDate, "all", new Date()), [app.doneByDate]);
   const mains = app.langs.filter((l) => l.mode === "main").map((l) => l.code);
   const dayIndex = Math.floor(Date.now() / 86400000);
   const suggested = suggestLanguage(mains, dayIndex, app.pinnedLang);
@@ -140,12 +143,15 @@ export default function Today() {
           <Cond label={t("condAcc", { n: Math.round(prog.last10Accuracy * 100) })} ok={adv.checks.accuracy} v={prog.last10Accuracy / 0.8} />
           <Cond label={t("condWords", { n: Math.round(prog.reviewedNewWordRatio * 100) })} ok={adv.checks.words} v={prog.reviewedNewWordRatio / 0.7} />
         </div>
-        {adv.ok && <Button block variant="secondary" className="mt-3">{t("advance")}</Button>}
+        {adv.ok && st.theme < maxTheme && <Button block variant="secondary" className="mt-3" onClick={() => app.set({ langs: advanceTheme(app.langs, code, maxTheme) })}>{t("advance")}</Button>}
       </Card>
 
       <SectionTitle>{t("week")}</SectionTitle>
       <Card>
-        <WeekStrip data={activity} lang="all" />
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1"><WeekStrip data={activity} lang="all" /></div>
+          {streak.current > 0 && <p className="shrink-0 whitespace-nowrap text-[11px] text-ink-3">{tc("streakDays", { n: streak.current })}</p>}
+        </div>
         <div className="mt-4 grid grid-cols-3 divide-x divide-line text-center">
           <Num n={stats.mastered} label={t("numMastered")} />
           <Num n={stats.themesDone} label={t("numThemes")} />

@@ -3,7 +3,7 @@ import clsx from "clsx";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { heatLevel } from "@/lib/core/streak";
-import type { DayActivity } from "@/lib/core/stats";
+import { weekdayOfKey, type DayActivity } from "@/lib/core/stats";
 import type { LangCode } from "@/lib/types";
 
 const HEAT = ["bg-heat-0", "bg-heat-1", "bg-heat-2", "bg-heat-3", "bg-heat-4"];
@@ -25,8 +25,7 @@ export function HeatLegend() {
 
 export function Heatmap({ data, lang, onPick }: { data: DayActivity[]; lang: LangCode | "all"; onPick?: (d: DayActivity) => void }) {
   const weeks = useMemo(() => {
-    const first = new Date(data[0].date);
-    const pad = (first.getDay() + 6) % 7; // Monday-first columns
+    const pad = (weekdayOfKey(data[0].date) + 6) % 7; // Monday-first columns
     const cells: (DayActivity | null)[] = [...Array(pad).fill(null), ...data];
     const cols: (DayActivity | null)[][] = [];
     for (let i = 0; i < cells.length; i += 7) cols.push(cells.slice(i, i + 7));
@@ -66,7 +65,7 @@ export function WeekStrip({ data, lang }: { data: DayActivity[]; lang: LangCode 
     <div className="grid grid-cols-7 gap-1.5">
       {last7.map((d) => {
         const lv = heatLevel(total(d, lang));
-        const wd = (new Date(d.date).getDay() + 6) % 7;
+        const wd = (weekdayOfKey(d.date) + 6) % 7;
         return (
           <div key={d.date} className="flex flex-col items-center gap-1">
             <span className={clsx("h-7 w-full rounded-lg", HEAT[lv])} />
