@@ -20,7 +20,8 @@
       "s": "あの島は自然保護区ではありません。",
       "points": [
         "ja-01-copula",
-        "ja-02-demo-det"
+        "ja-02-demo-det",
+        "ja-06-masu"
       ]
     },
     {
@@ -44,7 +45,9 @@
       "points": [
         "ja-01-no",
         "ja-06-particle-wo",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu",
+        "ja-04-iadj"
       ]
     },
     {
@@ -233,7 +236,8 @@
       "s": "海岸から灯台まで歩いてすぐだった。",
       "points": [
         "ja-03-range",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-10-te"
       ]
     },
     {
@@ -280,7 +284,8 @@
       "s": "海水はあまり温かくない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-04-iadj"
       ]
     },
     {
@@ -297,7 +302,8 @@
       "points": [
         "ja-01-copula",
         "ja-01-no",
-        "ja-04-iadj-neg"
+        "ja-04-iadj-neg",
+        "ja-04-iadj"
       ]
     },
     {
@@ -307,7 +313,8 @@
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-08-past",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -435,7 +442,8 @@
       "points": [
         "ja-06-particle-de",
         "ja-06-particle-wo",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -471,7 +479,8 @@
         "ja-01-no",
         "ja-06-particle-wo",
         "ja-07-location",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -490,7 +499,8 @@
       "points": [
         "ja-01-no",
         "ja-06-particle-wo",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -507,7 +517,8 @@
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-08-past",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -545,7 +556,8 @@
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-09-volitional",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -553,7 +565,8 @@
       "points": [
         "ja-01-no",
         "ja-09-volitional",
-        "ja-06-particle-de"
+        "ja-06-particle-de",
+        "ja-06-masu"
       ]
     },
     {
@@ -562,7 +575,8 @@
         "ja-01-no",
         "ja-06-particle-wo",
         "ja-09-volitional",
-        "ja-14-before"
+        "ja-14-before",
+        "ja-06-masu"
       ]
     },
     {
@@ -668,7 +682,8 @@
         "ja-06-particle-wo",
         "ja-10-te",
         "ja-11-progressive",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-de"
       ]
     },
     {
@@ -679,7 +694,8 @@
         "ja-06-particle-de",
         "ja-06-particle-wo",
         "ja-10-te",
-        "ja-12-permission"
+        "ja-12-permission",
+        "ja-04-iadj"
       ]
     },
     {
@@ -689,7 +705,8 @@
         "ja-06-particle-de",
         "ja-06-particle-wo",
         "ja-10-te",
-        "ja-12-permission"
+        "ja-12-permission",
+        "ja-04-iadj"
       ]
     },
     {
@@ -699,7 +716,8 @@
         "ja-02-demo-det",
         "ja-06-particle-wo",
         "ja-10-te",
-        "ja-12-permission"
+        "ja-12-permission",
+        "ja-04-iadj"
       ]
     },
     {
@@ -718,7 +736,8 @@
       "points": [
         "ja-01-no",
         "ja-10-te",
-        "ja-12-prohibition"
+        "ja-12-prohibition",
+        "ja-06-masu"
       ]
     },
     {
@@ -727,7 +746,8 @@
         "ja-06-particle-de",
         "ja-06-particle-wo",
         "ja-10-te",
-        "ja-12-prohibition"
+        "ja-12-prohibition",
+        "ja-06-masu"
       ]
     },
     {
@@ -756,7 +776,8 @@
       "points": [
         "ja-06-particle-wo",
         "ja-13-obligation",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-06-masu"
       ]
     },
     {
@@ -774,18 +795,19 @@
         "ja-06-particle-wo",
         "ja-13-obligation",
         "ja-23-cond-ba",
-        "ja-14-before"
+        "ja-14-before",
+        "ja-06-masu"
       ]
     },
     {
       "s": "子どもでもこの望遠鏡を簡単に扱うことができます。",
       "points": [
         "ja-02-demo-det",
-        "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-14-ability",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -796,7 +818,8 @@
         "ja-06-particle-de",
         "ja-06-particle-wo",
         "ja-14-ability",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -805,7 +828,9 @@
         "ja-03-number",
         "ja-06-particle-wo",
         "ja-14-ability",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu",
+        "ja-01-no"
       ]
     },
     {
@@ -830,7 +855,8 @@
       "points": [
         "ja-01-no",
         "ja-14-before",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -838,7 +864,8 @@
       "points": [
         "ja-06-particle-de",
         "ja-06-particle-wo",
-        "ja-15-experience"
+        "ja-15-experience",
+        "ja-06-masu"
       ]
     },
     {
@@ -847,7 +874,8 @@
         "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-15-experience",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -945,18 +973,19 @@
         "ja-02-demo-det",
         "ja-04-iadj",
         "ja-17-superlative",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-de"
       ]
     },
     {
       "s": "島でいちばん高い山は休火山です。",
       "points": [
         "ja-01-copula",
-        "ja-01-no",
         "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-17-superlative",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-de"
       ]
     },
     {
@@ -967,7 +996,9 @@
         "ja-06-particle-wo",
         "ja-08-past",
         "ja-17-superlative",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu",
+        "ja-06-particle-de"
       ]
     },
     {
@@ -1100,7 +1131,8 @@
         "ja-10-te",
         "ja-11-progressive",
         "ja-20-contrast",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-01-no"
       ]
     },
     {
@@ -1117,7 +1149,8 @@
         "ja-01-no",
         "ja-02-demo-det",
         "ja-06-particle-de",
-        "ja-22-volitional"
+        "ja-22-volitional",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -1132,7 +1165,6 @@
       "s": "来年は小さな果樹園を作るつもりです。",
       "points": [
         "ja-01-copula",
-        "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-16-plain",
@@ -1161,7 +1193,8 @@
       "points": [
         "ja-06-masu",
         "ja-06-particle-de",
-        "ja-23-cond-tara"
+        "ja-23-cond-tara",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -1193,14 +1226,16 @@
       "s": "試料が乾けば、測定を始められます。",
       "points": [
         "ja-06-masu",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-06-particle-wo"
       ]
     },
     {
       "s": "早く出発すれば、夕日までに山小屋へ着く。",
       "points": [
         "ja-16-plain",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1235,7 +1270,9 @@
       "points": [
         "ja-06-particle-wo",
         "ja-08-past",
-        "ja-24-giving"
+        "ja-24-giving",
+        "ja-06-masu",
+        "ja-01-no"
       ]
     },
     {
@@ -1259,10 +1296,9 @@
     {
       "s": "天気予報によると、明日は山沿いで雪が降るそうです。",
       "points": [
-        "ja-01-no",
-        "ja-06-masu",
         "ja-25-hearsay",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-de"
       ]
     },
     {
@@ -1277,7 +1313,6 @@
     {
       "s": "友達が今週末に帰国するそうです。",
       "points": [
-        "ja-06-masu",
         "ja-25-hearsay",
         "ja-16-plain"
       ]
@@ -1286,7 +1321,6 @@
       "s": "夕焼けの色から、明日は晴れそうです。",
       "points": [
         "ja-01-no",
-        "ja-06-masu",
         "ja-25-appearance"
       ]
     },
@@ -1294,7 +1328,8 @@
       "s": "空が急に暗くなったので、雨が降りそうだ。",
       "points": [
         "ja-25-appearance",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1359,7 +1394,8 @@
         "ja-06-particle-wo",
         "ja-08-past",
         "ja-27-causative",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -1398,7 +1434,8 @@
         "ja-06-particle-wo",
         "ja-08-past",
         "ja-28-honorific",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -1409,7 +1446,8 @@
         "ja-06-particle-wo",
         "ja-08-past",
         "ja-28-honorific",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -1432,7 +1470,8 @@
       "s": "担当者が明日の朝、会場へ参ります。",
       "points": [
         "ja-06-masu",
-        "ja-28-humble"
+        "ja-28-humble",
+        "ja-01-no"
       ]
     },
     {
@@ -1573,7 +1612,8 @@
       "points": [
         "ja-01-no",
         "ja-02-request",
-        "ja-06-particle-wo"
+        "ja-06-particle-wo",
+        "ja-10-te"
       ]
     },
     {
@@ -1597,7 +1637,8 @@
     {
       "s": "大阪から新幹線に乗りました。",
       "points": [
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -1626,7 +1667,8 @@
       "points": [
         "ja-06-masu",
         "ja-10-te",
-        "ja-11-progressive"
+        "ja-11-progressive",
+        "ja-01-no"
       ]
     },
     {
@@ -1663,7 +1705,6 @@
     {
       "s": "晴れている日は海が青い。",
       "points": [
-        "ja-01-no",
         "ja-04-iadj",
         "ja-10-te",
         "ja-11-progressive",
@@ -1690,7 +1731,8 @@
       "s": "水温はまだ低くない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1745,7 +1787,8 @@
       "points": [
         "ja-02-demo-det",
         "ja-04-iadj-neg",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1754,7 +1797,8 @@
         "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-06-masu",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-01-no"
       ]
     },
     {
@@ -1776,7 +1820,8 @@
       "points": [
         "ja-01-copula",
         "ja-02-demo-det",
-        "ja-04-iadj-neg"
+        "ja-04-iadj-neg",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1794,7 +1839,8 @@
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-08-past",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -1810,7 +1856,8 @@
         "ja-06-masu",
         "ja-06-particle-de",
         "ja-16-plain",
-        "ja-23-cond-to"
+        "ja-23-cond-to",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1825,7 +1872,9 @@
       "points": [
         "ja-05-na-adj",
         "ja-06-particle-wo",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-06-masu",
+        "ja-04-iadj"
       ]
     },
     {
@@ -1848,7 +1897,8 @@
       "s": "帰宅した後で苗に水をあげます。",
       "points": [
         "ja-06-masu",
-        "ja-24-giving"
+        "ja-24-giving",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -1888,7 +1938,6 @@
       "s": "海で泳ぐのが苦手です。",
       "points": [
         "ja-01-copula",
-        "ja-01-no",
         "ja-06-particle-de",
         "ja-16-plain"
       ]
@@ -1897,7 +1946,8 @@
       "s": "港に着いたあと船を降りました。",
       "points": [
         "ja-06-particle-wo",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -1912,7 +1962,8 @@
       "points": [
         "ja-04-iadj",
         "ja-08-adj-past",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -2011,7 +2062,8 @@
       "s": "作業台は狭くない。",
       "points": [
         "ja-04-iadj-neg",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-04-iadj"
       ]
     },
     {
@@ -2076,7 +2128,8 @@
       "s": "研究員は標本を分類しました。",
       "points": [
         "ja-06-particle-wo",
-        "ja-08-past"
+        "ja-08-past",
+        "ja-06-masu"
       ]
     },
     {
@@ -2090,10 +2143,9 @@
     {
       "s": "来週は小さな島へ渡りましょう。",
       "points": [
-        "ja-01-no",
-        "ja-04-iadj",
         "ja-04-iadj-mod",
-        "ja-09-volitional"
+        "ja-09-volitional",
+        "ja-06-masu"
       ]
     },
     {
@@ -2135,14 +2187,16 @@
         "ja-02-place",
         "ja-06-particle-de",
         "ja-10-te",
-        "ja-12-permission"
+        "ja-12-permission",
+        "ja-04-iadj"
       ]
     },
     {
       "s": "危険区域に入ってはいけません。",
       "points": [
         "ja-10-te",
-        "ja-12-prohibition"
+        "ja-12-prohibition",
+        "ja-06-masu"
       ]
     },
     {
@@ -2157,7 +2211,8 @@
         "ja-01-no",
         "ja-06-particle-wo",
         "ja-13-obligation",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-06-masu"
       ]
     },
     {
@@ -2167,7 +2222,8 @@
         "ja-06-particle-wo",
         "ja-06-particle-de",
         "ja-14-ability",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -2198,7 +2254,6 @@
     {
       "s": "図書室には古い地図が並ぶ。",
       "points": [
-        "ja-01-no",
         "ja-04-iadj",
         "ja-04-iadj-mod",
         "ja-16-plain"
@@ -2221,7 +2276,8 @@
         "ja-04-iadj-mod",
         "ja-06-particle-wo",
         "ja-17-superlative",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-de"
       ]
     },
     {
@@ -2266,7 +2322,8 @@
     {
       "s": "今日は早く帰ろう。",
       "points": [
-        "ja-22-volitional"
+        "ja-22-volitional",
+        "ja-04-iadj"
       ]
     },
     {
@@ -2316,7 +2373,6 @@
       "points": [
         "ja-04-iadj",
         "ja-04-iadj-mod",
-        "ja-06-masu",
         "ja-25-hearsay",
         "ja-16-plain"
       ]
@@ -2324,7 +2380,6 @@
     {
       "s": "波が穏やかなので泳げそうです。",
       "points": [
-        "ja-06-masu",
         "ja-25-appearance"
       ]
     },
@@ -2333,7 +2388,8 @@
       "points": [
         "ja-02-demo-det",
         "ja-16-plain",
-        "ja-25-likely"
+        "ja-25-likely",
+        "ja-04-iadj"
       ]
     },
     {
@@ -2385,7 +2441,8 @@
       "points": [
         "ja-01-copula",
         "ja-01-no",
-        "ja-02-demo-det"
+        "ja-02-demo-det",
+        "ja-06-masu"
       ]
     },
     {
@@ -2440,7 +2497,8 @@
       "points": [
         "ja-01-no",
         "ja-03-number",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -2448,8 +2506,7 @@
       "points": [
         "ja-01-copula",
         "ja-02-demo-det",
-        "ja-04-iadj",
-        "ja-10-te"
+        "ja-04-iadj"
       ]
     },
     {
@@ -2458,7 +2515,8 @@
         "ja-04-iadj",
         "ja-04-iadj-neg",
         "ja-20-contrast",
-        "ja-16-plain"
+        "ja-16-plain",
+        "ja-06-masu"
       ]
     },
     {
@@ -2525,7 +2583,9 @@
       "points": [
         "ja-16-plain",
         "ja-20-reason",
-        "ja-23-cond-to"
+        "ja-23-cond-to",
+        "ja-06-particle-wo",
+        "ja-10-te"
       ]
     },
     {
@@ -2541,7 +2601,8 @@
       "s": "館内で飲食をしないでください。",
       "points": [
         "ja-06-particle-de",
-        "ja-13-no-request"
+        "ja-13-no-request",
+        "ja-06-particle-wo"
       ]
     },
     {
@@ -2550,7 +2611,8 @@
         "ja-05-na-adj",
         "ja-06-particle-wo",
         "ja-13-obligation",
-        "ja-23-cond-ba"
+        "ja-23-cond-ba",
+        "ja-06-masu"
       ]
     },
     {
