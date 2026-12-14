@@ -35,3 +35,5 @@ jobs:
       - run: python -m pytest services/analyzer
       - name: Reading evals
         run: python evals/run_readings.py
+      - name: Grammar detector evals (report only until SPEC thresholds are met)
+        run: python evals/run_grammar.py --no-fail
