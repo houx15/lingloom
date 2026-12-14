@@ -77,7 +77,7 @@ def test_french_er_present_fallback_and_past_exclusions() -> None:
                 "mangeaient",
                 "manger",
                 "VERB",
-                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+                {"Mood": "Ind", "VerbForm": "Fin"},
             )
         ],
     ) == 0
@@ -85,10 +85,21 @@ def test_french_er_present_fallback_and_past_exclusions() -> None:
         detector,
         [
             token(
+                "paient",
+                "payer",
+                "VERB",
+                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+            )
+        ],
+    ) == 1
+    assert point_count(
+        detector,
+        [
+            token(
                 "parlèrent",
                 "parler",
                 "VERB",
-                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+                {"Mood": "Ind", "VerbForm": "Fin"},
             )
         ],
     ) == 0
