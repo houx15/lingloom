@@ -8,7 +8,7 @@
     "neg": [{"s": "私が書いた手紙が届いた。", "near": true}, {"s": "彼は大学へ通っている。", "near": true}, {"s": "弟と映画を見た。", "near": true}, {"s": "母に電話をかけました。", "near": true}, {"s": "犬は庭で遊んでいる。", "near": true}]
   },
   "ja-02-demo": {
-    "pos": [{"s": "これは誰の荷物ですか。","also": ["ja-01-copula","ja-01-no"]},{"s": "それを窓辺に置いて。","also": ["ja-06-particle-wo","ja-10-te"]},{"s": "あれ、もう終わったよ。","also": []},{"s": "私はこれが気に入った。","also": ["ja-16-plain"]},{"s": "それなら後で連絡します。","also": ["ja-06-masu","ja-06-particle-de"]}],
+    "pos": [{"s": "これは誰の荷物ですか。","also": ["ja-01-copula","ja-01-no"]},{"s": "それを窓辺に置いて。","also": ["ja-06-particle-wo","ja-10-te"]},{"s": "あれ、もう終わったよ。","also": ["ja-16-plain"]},{"s": "私はこれが気に入った。","also": ["ja-16-plain"]},{"s": "それなら後で連絡します。","also": ["ja-06-masu","ja-06-particle-de"]}],
     "neg": [{"s": "この荷物は思ったより重い。", "near": true}, {"s": "あの人は先生です。", "near": true}, {"s": "ここは静かな町だ。", "near": true}, {"s": "どれを選びますか。", "near": true}, {"s": "あそこに新しい店ができた。", "near": true}]
   },
   "ja-02-demo-det": {
@@ -152,8 +152,8 @@
     "neg": [{"s": "週末は掃除をして料理を作る。", "near": true}, {"s": "本を読んでから音楽を聞いた。", "near": true}, {"s": "休みの日は泳ぎます。", "near": true}, {"s": "彼女は歌って踊る。", "near": true}, {"s": "夜は映画を見ましょう。", "near": true}]
   },
   "ja-16-plain": {
-    "pos": [{"s":"猫が窓辺で眠る。","also":["ja-06-particle-de"]},{"s":"この道は駅まで続く。","also":["ja-02-demo-det"]},{"s":"今日は風が強い。","also":["ja-04-iadj"]},{"s":"あの映画は面白い。","also":["ja-02-demo-det","ja-04-iadj"]},{"s":"母が作ったケーキは甘い。","also":["ja-04-iadj"]},"昨日は雨だった。","宿題はまだ終わらなかった。",{"s":"この部屋は広くない。","also":["ja-02-demo-det","ja-04-iadj-neg"]},{"s":"研究員は作業を片付けた。","also":["ja-06-particle-wo"]},{"s":"今夜は月がきれいだ。","also":[]},{"s":"海は冷たかった。","also":["ja-08-adj-past"]},{"s":"職員は所長に報告書を書かせられた。","also":["ja-27-causative","ja-06-particle-wo","ja-27-causative-passive"]}],
-    "neg": [{"s": "猫は窓辺で眠ります。", "near": true}, {"s": "この道は駅まで続きます。", "near": true}, {"s": "今日は風が強いです。", "near": true}, {"s": "あの映画は面白かったです。", "near": true}, {"s": "母がケーキを作りました。", "near": true}, {"s": "昨日は雨でした。", "near": true}, {"s": "京都に行ったことがあります。", "near": true}, {"s": "ここで写真を撮らないでください。", "near": true}, {"s": "日が暮れたら、灯台に明かりを点けます。", "near": true}, {"s": "祖母が作ったケーキを販売しています。", "near": true}]
+    "pos": [{"s":"猫が窓辺で眠る。","also":["ja-06-particle-de"]},{"s":"この道は駅まで続く。","also":["ja-02-demo-det"]},{"s":"今日は風が強い。","also":["ja-04-iadj"]},{"s":"あの映画は面白い。","also":["ja-02-demo-det","ja-04-iadj"]},{"s":"母が作ったケーキは甘い。","also":["ja-04-iadj"]},"昨日は雨だった。","宿題はまだ終わらなかった。",{"s":"この部屋は広くない。","also":["ja-02-demo-det","ja-04-iadj-neg"]},{"s":"研究員は作業を片付けた。","also":["ja-06-particle-wo"]},{"s":"今夜は月がきれいだ。","also":[]},{"s":"海は冷たかった。","also":["ja-08-adj-past"]},{"s":"職員は所長に報告書を書かせられた。","also":["ja-27-causative","ja-06-particle-wo","ja-27-causative-passive"]},"もう宿題は終わったよ。",{"s":"今日は寒くないね。","also":["ja-04-iadj-neg"]}],
+    "neg": [{"s": "猫は窓辺で眠ります。", "near": true}, {"s": "この道は駅まで続きます。", "near": true}, {"s": "今日は風が強いです。", "near": true}, {"s": "あの映画は面白かったです。", "near": true}, {"s": "母がケーキを作りました。", "near": true}, {"s": "昨日は雨でした。", "near": true}, {"s": "京都に行ったことがあります。", "near": true}, {"s": "ここで写真を撮らないでください。", "near": true}, {"s": "日が暮れたら、灯台に明かりを点けます。", "near": true}, {"s": "祖母が作ったケーキを販売しています。", "near": true},{"s":"もう宿題は終わりましたよ。","near":true}]
   },
   "ja-16-casual": {
     "pos": [{"s": "今日はずいぶん寒いね。","also": ["ja-04-iadj","ja-16-plain"]},{"s": "明日、駅で会おうよ。","also": ["ja-06-particle-de","ja-22-volitional"]},{"s": "この店のケーキはおいしいよ。","also": ["ja-01-no","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},{"s": "もう宿題を終えたんだ。","also": ["ja-06-particle-wo", "ja-16-plain"]},{"s": "元気なら一緒に行くよ。","also": ["ja-16-plain"]}],
