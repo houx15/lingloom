@@ -111,6 +111,19 @@ def test_read_number_and_counter_readings() -> None:
     assert tokens[0].extras["reading"] == "さんぼん"
 
     tokens, _ = _tokenize_morphs(
+        FakeMorph("三本", ("名詞", "固有名詞"), "ミモト"),
+        FakeMorph("さん", ("接尾辞", "名詞的", "一般", "*", "*", "*"), "サン"),
+    )
+    assert [token.extras["reading"] for token in tokens] == ["みもと", "さん"]
+
+    tokens, _ = _tokenize_morphs(
+        FakeMorph("鉛筆", ("名詞", "一般"), "エンピツ"),
+        FakeMorph("を", ("助詞", "格助詞"), "ヲ"),
+        FakeMorph("三本", ("名詞", "固有名詞"), "ミモト"),
+    )
+    assert tokens[2].extras["reading"] == "さんぼん"
+
+    tokens, _ = _tokenize_morphs(
         FakeMorph("一回", ("名詞", "一般"), "イチカイ")
     )
     assert tokens[0].extras["reading"] == "いっかい"

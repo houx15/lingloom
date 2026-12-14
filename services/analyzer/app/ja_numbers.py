@@ -70,6 +70,7 @@ _KST_COUNTERS = _K_ROW | {"冊", "足", "歳", "週間", "点", "通", "頭", "�
 _PARTICLES_NANI = {"を", "が", "も", "か", "に", "へ", "から", "まで"}
 _PARTICLES_NAN = {"で", "だ", "です", "の", "と"}
 _PERIOD_PLACE = {"日", "年", "晩", "週", "月", "間", "世界", "町", "家", "体", "一日", "一年"}
+_HONORIFICS = {"さん", "様", "さま", "氏", "君", "くん", "ちゃん", "先生"}
 _COUNTER_SUFFIXES = tuple(sorted(_COUNTERS, key=len, reverse=True))
 
 
@@ -471,11 +472,20 @@ def rewrite_readings(
         fused = _counter_match(surface)
         if fused is not None:
             override = overrides[index]
-            if not (
+            next_surface = (
+                morphs[index + 1][0] if index + 1 < len(morphs) else None
+            )
+            is_honorific_name = (
+                len(parts) > 1
+                and parts[:2] == ("名詞", "固有名詞")
+                and next_surface in _HONORIFICS
+            )
+            is_ambiguous_adjective = (
                 parts[0] in {"形容詞", "形状詞"}
                 and isinstance(override, dict)
                 and override.get("ambiguous")
-            ):
+            )
+            if not is_honorific_name and not is_ambiguous_adjective:
                 _rewrite_group(
                     morphs,
                     result,
