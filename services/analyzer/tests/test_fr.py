@@ -149,6 +149,24 @@ class FakeNlp:
         ([FakeToken("l'", "DET"), FakeToken("eau", "NOUN")], []),
         ([FakeToken("nous", "PRON"), FakeToken("avons", "AUX")], [0]),
         ([FakeToken("ils", "PRON"), FakeToken("sont", "AUX")], []),
+        (
+            [
+                FakeToken("Les", "DET"),
+                FakeToken("amis", "NOUN"),
+                FakeToken("arrivent", "VERB"),
+            ],
+            [0],
+        ),
+        (
+            [
+                FakeToken("Je", "PRON"),
+                FakeToken("les", "PRON"),
+                FakeToken("ai", "AUX"),
+                FakeToken("vus", "VERB"),
+            ],
+            [1],
+        ),
+        ([FakeToken("Ils", "PRON"), FakeToken("ont", "AUX")], [0]),
         ([FakeToken("petit", "ADJ"), FakeToken("enfant", "NOUN")], [0]),
         ([FakeToken("dans", "ADP"), FakeToken("un", "DET")], [0]),
         ([FakeToken("très", "ADV"), FakeToken("aimable", "ADJ")], [0]),
@@ -165,6 +183,7 @@ class FakeNlp:
         ([FakeToken("tu", "PRON"), FakeToken("as", "AUX")], []),
         ([FakeToken("une", "DET"), FakeToken("amie", "NOUN")], []),
         ([FakeToken("cinq", "NUM"), FakeToken("heures", "NOUN")], []),
+        ([FakeToken("Deux", "NUM"), FakeToken("enfants", "NOUN")], [0]),
         ([FakeToken("bonne", "ADJ"), FakeToken("idée", "NOUN")], []),
         ([FakeToken("meilleur", "ADJ"), FakeToken("ami", "NOUN")], []),
         ([FakeToken("aux", "ADV"), FakeToken("enfants", "NOUN")], [0]),
@@ -261,3 +280,7 @@ def test_son_liaison_distinguishes_noun_and_determiner_uses() -> None:
     determiner_use = tokenize("Son ami arrive.", nlp, EXCEPTIONS)
     determiner = next(token for token in determiner_use if token.s.lower() == "son")
     assert determiner.extras["li"] is True
+
+    proper_noun_misparse = tokenize("Ton idée est géniale.", nlp, EXCEPTIONS)
+    ton = next(token for token in proper_noun_misparse if token.s.lower() == "ton")
+    assert ton.extras["li"] is True

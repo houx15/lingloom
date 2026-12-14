@@ -195,12 +195,20 @@ def tokenize(
             exceptions,
         ):
             next_lower = next_token.text.lower()
-            is_subject = token.dep_.split(":")[0] == "nsubj"
-            is_determiner = pos not in {"NOUN", "PROPN", "VERB"} and not is_subject
+            determiner_like = lower in _LIAISON_DETERMINERS or pos in {"DET", "NUM"}
+            flat_name_misparse = (
+                next_token.pos_ == "VERB"
+                and next_token.dep_ == "flat:name"
+                and next_token.head.i == token.i
+            )
             mandatory = (
-                (lower in _LIAISON_DETERMINERS and is_determiner)
-                or (pos == "DET" and not is_subject)
-                or pos == "NUM"
+                (
+                    determiner_like
+                    and (
+                        next_token.pos_ not in {"AUX", "VERB"}
+                        or flat_name_misparse
+                    )
+                )
                 or (
                     pos == "PRON"
                     and lower in _LIAISON_CLITICS
