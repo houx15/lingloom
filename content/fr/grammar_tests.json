@@ -385,6 +385,10 @@
       {
         "s": "Est-ce qu'ils viennent ce soir ?",
         "also": ["fr-08-venir","fr-12-demonstrative"]
+      },
+      {
+        "s": "Vous aimez les sentiers côtiers?",
+        "also": ["fr-01-article","fr-04-er-present","fr-07-aimer"]
       }
     ],
     "neg": [
@@ -406,6 +410,10 @@
       },
       {
         "s": "Nous avons réservé une table.",
+        "near": true
+      },
+      {
+        "s": "Vous aimez les sentiers côtiers.",
         "near": true
       }
     ]
@@ -552,7 +560,7 @@
     "pos": [
       {
         "s": "Combien coûte cette chambre ?",
-        "also": ["fr-04-er-present","fr-12-demonstrative"]
+        "also": ["fr-04-er-present","fr-05-question-forms","fr-12-demonstrative"]
       },
       {
         "s": "Le manteau coûte quatre-vingts euros.",
@@ -568,7 +576,7 @@
       },
       {
         "s": "Votre café coûte combien ?",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present","fr-05-question-forms"]
       }
     ],
     "neg": [
@@ -660,7 +668,7 @@
       },
       {
         "s": "Tu prends du riz ou des pâtes ?",
-        "also": ["fr-08-prendre"]
+        "also": ["fr-05-question-forms","fr-08-prendre"]
       }
     ],
     "neg": [
@@ -694,7 +702,7 @@
       },
       {
         "s": "Vous allez souvent à la piscine ?",
-        "also": ["fr-01-article","fr-09-preposition-a"]
+        "also": ["fr-01-article","fr-05-question-forms","fr-09-preposition-a"]
       },
       {
         "s": "Le bus va jusqu'au centre-ville.",
@@ -1108,7 +1116,7 @@
       },
       {
         "s": "Tu te lèves à quelle heure ?",
-        "also": ["fr-09-preposition-a"]
+        "also": ["fr-05-question-forms","fr-09-preposition-a"]
       }
     ],
     "neg": [
@@ -1561,7 +1569,7 @@
       },
       {
         "s": "Tu lui racontes toute l'histoire ?",
-        "also": []
+        "also": ["fr-05-question-forms"]
       },
       {
         "s": "Le serveur lui apporte un verre d'eau.",
@@ -1653,7 +1661,7 @@
       },
       {
         "s": "Vous y allez en métro ?",
-        "also": ["fr-08-aller","fr-09-preposition-en"]
+        "also": ["fr-05-question-forms","fr-08-aller","fr-09-preposition-en"]
       },
       {
         "s": "Il y travaille depuis septembre.",
@@ -2113,7 +2121,7 @@
       },
       {
         "s": "Tu veux que je prenne un taxi ?",
-        "also": ["fr-01-article","fr-08-prendre"]
+        "also": ["fr-01-article","fr-05-question-forms","fr-08-prendre"]
       }
     ],
     "neg": [
