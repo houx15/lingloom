@@ -229,6 +229,11 @@ def _contract_digit(reading: str, digit: int) -> str:
     return f"{reading[:-len(source)]}{target}" if reading.endswith(source) else reading
 
 
+def _replace_last_digit(reading: str, digit: int, target: str) -> str:
+    source = _DIGIT_READINGS[digit]
+    return f"{reading[:-len(source)]}{target}" if reading.endswith(source) else reading
+
+
 def _counter_parts(
     number: str,
     counter: str,
@@ -316,12 +321,12 @@ def _counter_parts(
         elif last_digit == 3 and counter == "軒":
             suffix = "げん"
     elif counter in {"時", "時半", "時間"}:
-        if value == 4:
-            prefix = "よ"
-        elif value == 7:
-            prefix = "しち"
-        elif value == 9:
-            prefix = "く"
+        if last_digit == 4:
+            prefix = _replace_last_digit(reading, last_digit, "よ")
+        elif last_digit == 7:
+            prefix = _replace_last_digit(reading, last_digit, "しち")
+        elif last_digit == 9:
+            prefix = _replace_last_digit(reading, last_digit, "く")
     elif counter == "月":
         if next_surface == "間" or not 1 <= value <= 12:
             return None
@@ -344,8 +349,8 @@ def _counter_parts(
             prefix, suffix = "ひと", "り"
         elif value == 2:
             prefix, suffix = "ふた", "り"
-        elif value == 4:
-            prefix = "よ"
+        elif last_digit == 4:
+            prefix = _replace_last_digit(reading, last_digit, "よ")
     elif counter in {"日", "日間"}:
         duration_suffix = "かん" if counter == "日間" else ""
         day_readings = {
@@ -384,10 +389,8 @@ def _counter_parts(
         }
         if value in native_counts:
             prefix, suffix = native_counts[value]
-    elif counter == "年" and value == 4:
-        prefix = "よ"
-    elif counter == "円" and value == 4:
-        prefix = "よ"
+    elif counter in {"年", "円"} and last_digit == 4:
+        prefix = _replace_last_digit(reading, last_digit, "よ")
 
     if counter == "月" and next_surface == "間":
         return None

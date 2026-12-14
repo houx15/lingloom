@@ -437,3 +437,31 @@ def test_泊_and_発_use_p_forms_after_three_and_何(
         ),
     )
     assert "".join(token.extras["reading"] for token in tokens) == expected
+
+
+@pytest.mark.parametrize(
+    ("number", "counter", "reading", "expected"),
+    [
+        ("十四", "時", "ジュウヨン", "じゅうよじ"),
+        ("十九", "時", "ジュウキュウ", "じゅうくじ"),
+        ("十七", "時", "ジュウナナ", "じゅうしちじ"),
+        ("二十四", "時", "ニジュウヨン", "にじゅうよじ"),
+        ("十四", "時半", "ジュウヨン", "じゅうよじはん"),
+        ("十四", "時間", "ジュウヨン", "じゅうよじかん"),
+        ("十四", "人", "ジュウヨン", "じゅうよにん"),
+        ("十一", "人", "ジュウイチ", "じゅういちにん"),
+        ("十四", "年", "ジュウヨン", "じゅうよねん"),
+        ("十四", "円", "ジュウヨン", "じゅうよえん"),
+    ],
+)
+def test_compound_numerals_use_special_counter_final_digits(
+    number: str,
+    counter: str,
+    reading: str,
+    expected: str,
+) -> None:
+    tokens, _ = _tokenize_morphs(
+        FakeMorph(number, ("名詞", "数詞"), reading),
+        FakeMorph(counter, ("名詞", "接尾辞", "助数詞"), "ジ"),
+    )
+    assert "".join(token.extras["reading"] for token in tokens) == expected
