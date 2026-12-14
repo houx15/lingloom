@@ -348,9 +348,7 @@
         [
           {
             "s_re": ".*(?:ais|ait|aient|ai|as|a|âmes|âtes|èrent)$",
-            "morph": {
-              "Tense": ""
-            }
+            "lemma_re": "(?!.*ayer$).+"
           }
         ],
         [

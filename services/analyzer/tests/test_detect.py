@@ -77,10 +77,22 @@ def test_french_er_present_fallback_and_past_exclusions() -> None:
                 "mangeaient",
                 "manger",
                 "VERB",
-                {"Mood": "Ind", "VerbForm": "Fin"},
+                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
             )
         ],
     ) == 0
+    for surface in ("visitais", "visita"):
+        assert point_count(
+            detector,
+            [
+                token(
+                    surface,
+                    "visiter",
+                    "VERB",
+                    {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+                )
+            ],
+        ) == 0
     assert point_count(
         detector,
         [
