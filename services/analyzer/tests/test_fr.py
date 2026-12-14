@@ -249,3 +249,15 @@ def test_singular_subject_vetoes_spacy_plural_ent_morphology() -> None:
         result = tokenize(text, nlp, EXCEPTIONS)
         verb = next(token for token in result if token.s.lower() == surface)
         assert verb.extras["sil"] == expected
+
+
+def test_son_liaison_distinguishes_noun_and_determiner_uses() -> None:
+    nlp: Any = spacy.load("fr_core_news_sm")
+
+    noun_use = tokenize("Ce son est fort.", nlp, EXCEPTIONS)
+    noun = next(token for token in noun_use if token.s.lower() == "son")
+    assert "li" not in noun.extras
+
+    determiner_use = tokenize("Son ami arrive.", nlp, EXCEPTIONS)
+    determiner = next(token for token in determiner_use if token.s.lower() == "son")
+    assert determiner.extras["li"] is True
