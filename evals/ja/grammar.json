@@ -2,305 +2,2564 @@
   "reviewed": false,
   "format": "points: every gated (non-approx) grammar point id from content/ja/grammar_points.json that occurs in the sentence",
   "items": [
-    {"s":"私は海洋生物学の研究者です。","points":["ja-01-copula","ja-01-no"]},
-    {"s":"この温室は市立植物園ですか。","points":["ja-01-copula","ja-02-demo-det"]},
-    {"s":"あの島は自然保護区ではありません。","points":["ja-01-copula","ja-02-demo-det"]},
-    {"s":"祖父の工房は海辺にあります。","points":["ja-01-no","ja-06-masu"]},
-    {"s":"研究員の記録は研究室に残っています。","points":["ja-01-no","ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"火星の衛星を詳しく調べました。","points":["ja-01-no","ja-06-particle-wo","ja-08-past"]},
-    {"s":"これを新しい望遠鏡に取り付けます。","points":["ja-02-demo","ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"それが次の観測地点です。","points":["ja-01-copula","ja-01-no","ja-02-demo"]},
-    {"s":"あれは北極星です。","points":["ja-01-copula","ja-02-demo"]},
-    {"s":"この温室では熱帯植物を育てます。","points":["ja-02-demo-det","ja-06-masu","ja-06-particle-de","ja-06-particle-wo"]},
-    {"s":"その彗星は地球に近づいている。","points":["ja-02-demo-det","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"あの岩場は潮が引くと歩けます。","points":["ja-02-demo-det","ja-06-masu","ja-23-cond-to"]},
-    {"s":"ここで野鳥の写真を撮ります。","points":["ja-01-no","ja-02-place","ja-06-masu","ja-06-particle-de","ja-06-particle-wo"]},
-    {"s":"そこから展望台まで坂が続く。","points":["ja-02-place","ja-03-range","ja-16-plain"]},
-    {"s":"あそこに古い発電所が残っています。","points":["ja-02-place","ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"熱いココアを一杯ください。","points":["ja-02-request","ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"展示室の図録をください。","points":["ja-01-no","ja-02-request","ja-06-particle-wo"]},
-    {"s":"青い切符をください。","points":["ja-02-request","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"水槽には十二匹の熱帯魚がいる。","points":["ja-01-no","ja-03-number","ja-16-plain"]},
-    {"s":"標高は千二百メートルです。","points":["ja-01-copula","ja-03-number"]},
-    {"s":"舞台には観客が三百人集まった。","points":["ja-03-number","ja-16-plain"]},
-    {"s":"最終便は午後十時に出発します。","points":["ja-03-number","ja-03-time","ja-06-masu"]},
-    {"s":"午前五時半に望遠鏡を片付けた。","points":["ja-03-number","ja-03-time","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"受付は八時十五分から始まります。","points":["ja-03-number","ja-03-time","ja-06-masu"]},
-    {"s":"この双眼鏡はいくらですか。","points":["ja-01-copula","ja-02-demo-det","ja-03-price"]},
-    {"s":"修理代はいくらかかりますか。","points":["ja-03-price","ja-06-masu"]},
-    {"s":"入館料は大人二人でいくらでしたか。","points":["ja-03-number","ja-03-price","ja-06-particle-de"]},
-    {"s":"海岸から灯台まで歩いてすぐだった。","points":["ja-03-range","ja-16-plain"]},
-    {"s":"水曜から金曜まで温室を公開します。","points":["ja-03-range","ja-06-masu","ja-06-particle-wo"]},
-    {"s":"山頂から観測所まで電波が届きます。","points":["ja-03-range","ja-06-masu"]},
-    {"s":"砂浜の砂は細かい。","points":["ja-01-no","ja-04-iadj","ja-16-plain"]},
-    {"s":"この洞窟の奥は暗いです。","points":["ja-01-copula","ja-01-no","ja-02-demo-det","ja-04-iadj"]},
-    {"s":"塩湖の水は驚くほど塩辛い。","points":["ja-01-no","ja-04-iadj","ja-16-plain"]},
-    {"s":"海水はあまり温かくない。","points":["ja-04-iadj-neg","ja-16-plain"]},
-    {"s":"この地図は細かくないので読みやすい。","points":["ja-02-demo-det","ja-04-iadj","ja-04-iadj-neg","ja-16-plain"]},
-    {"s":"朝の湿度は高くないです。","points":["ja-01-copula","ja-01-no","ja-04-iadj-neg"]},
-    {"s":"赤い傘を受付に置きました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-16-plain"]},
-    {"s":"古い灯台が海を見守っています。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"青いガラス越しに魚を撮ります。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"透明なガラス越しに魚を観察する。","points":["ja-05-na-adj","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"静かな高原では星がよく見えます。","points":["ja-05-na-adj","ja-06-masu","ja-06-particle-de"]},
-    {"s":"便利な温度計を持っていきます。","points":["ja-05-na-adj","ja-06-masu","ja-06-particle-wo","ja-10-te"]},
-    {"s":"私は山野草の写真が好きです。","points":["ja-01-copula","ja-01-no","ja-05-likes"]},
-    {"s":"祖父は古い蓄音機が嫌いではありません。","points":["ja-01-copula","ja-04-iadj","ja-04-iadj-mod","ja-05-likes","ja-16-plain","ja-06-masu"]},
-    {"s":"彼女は木工の仕上げが上手です。","points":["ja-01-copula","ja-01-no","ja-05-likes"]},
-    {"s":"研究員は毎朝、気象データを記録します。","points":["ja-06-masu","ja-06-particle-wo"]},
-    {"s":"夕方は苗に水をやりません。","points":["ja-06-masu","ja-06-particle-wo"]},
-    {"s":"案内係は来館者に地図を渡します。","points":["ja-06-masu","ja-06-particle-wo"]},
-    {"s":"登山者が展望図を広げた。","points":["ja-06-particle-wo","ja-16-plain"]},
-    {"s":"職人は廃材を新しい家具に変えます。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"子どもたちは砂浜で貝殻を集めます。","points":["ja-06-masu","ja-06-particle-de","ja-06-particle-wo"]},
-    {"s":"屋上で夜空を撮影しました。","points":["ja-06-particle-de","ja-06-particle-wo","ja-08-past"]},
-    {"s":"陶芸家は電気窯で器を焼きます。","points":["ja-06-masu","ja-06-particle-de","ja-06-particle-wo"]},
-    {"s":"彼らは自転車で川沿いを走った。","points":["ja-06-particle-de","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"カメラの上に小さな水滴が付いている。","points":["ja-01-no","ja-05-na-adj","ja-07-location","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"作業台の下に工具箱を置きました。","points":["ja-01-no","ja-06-particle-wo","ja-07-location","ja-08-past"]},
-    {"s":"駅の前で小さな花市が開かれています。","points":["ja-01-no","ja-05-na-adj","ja-06-masu","ja-06-particle-de","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"研究者は隕石の成分を分析しました。","points":["ja-01-no","ja-06-particle-wo","ja-08-past"]},
-    {"s":"展望台まで歩きませんでした。","points":["ja-08-past","ja-06-masu"]},
-    {"s":"週末に新しい鳥小屋を作りました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-16-plain"]},
-    {"s":"高原の夜は思ったより冷たかった。","points":["ja-01-no","ja-04-iadj","ja-08-adj-past","ja-16-plain"]},
-    {"s":"海辺の風は昨日より冷たかったです。","points":["ja-01-copula","ja-01-no","ja-04-iadj","ja-08-adj-past"]},
-    {"s":"長い航海は本当に楽しかった。","points":["ja-04-iadj","ja-04-iadj-mod","ja-08-adj-past","ja-16-plain"]},
-    {"s":"夕食の後で新しい星図を作りましょう。","points":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-09-volitional","ja-16-plain"]},
-    {"s":"次の停留所で降りましょう。","points":["ja-01-no","ja-09-volitional","ja-06-particle-de"]},
-    {"s":"試合の前に作戦を確認しましょう。","points":["ja-01-no","ja-06-particle-wo","ja-09-volitional","ja-14-before"]},
-    {"s":"いつか山小屋で一晩過ごしたい。","points":["ja-06-particle-de","ja-09-desire","ja-16-plain"]},
-    {"s":"今夜は月の写真を撮りたいです。","points":["ja-01-copula","ja-01-no","ja-06-particle-wo","ja-09-desire"]},
-    {"s":"夏休みに海辺で星を見たい。","points":["ja-06-particle-de","ja-06-particle-wo","ja-09-desire","ja-16-plain"]},
-    {"s":"小川を渡って、野鳥の声を録音した。","points":["ja-01-no","ja-06-particle-wo","ja-10-te","ja-16-plain"]},
-    {"s":"窓を開けて新鮮な空気を入れます。","points":["ja-06-masu","ja-06-particle-wo","ja-10-te","ja-05-na-adj"]},
-    {"s":"熱した鍋を火から下ろして皿に移した。","points":["ja-06-particle-wo","ja-10-te","ja-16-plain"]},
-    {"s":"受付で参加証を見せてください。","points":["ja-06-particle-de","ja-10-te","ja-10-te-request","ja-06-particle-wo"]},
-    {"s":"地図に避難経路を書いてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"望遠鏡を東へ向けてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"今、研究員は海底地形を測っています。","points":["ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"子どもたちは広場で凧を揚げている。","points":["ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"観測所では新しい信号を解析しています。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"この桟橋で釣りをしてもいいですか。","points":["ja-01-copula","ja-02-demo-det","ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-12-permission"]},
-    {"s":"展示室でスケッチをしてもいいですか。","points":["ja-01-copula","ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-12-permission"]},
-    {"s":"この資料を持ち帰ってもいいですか。","points":["ja-01-copula","ja-02-demo-det","ja-06-particle-wo","ja-10-te","ja-12-permission"]},
-    {"s":"この池で魚に餌を与えてはいけません。","points":["ja-02-demo-det","ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-12-prohibition","ja-06-masu"]},
-    {"s":"工事中の橋に立ち入ってはいけません。","points":["ja-01-no","ja-10-te","ja-12-prohibition"]},
-    {"s":"山道で火を使ってはいけません。","points":["ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-12-prohibition"]},
-    {"s":"展示品に直接触らないでください。","points":["ja-13-no-request"]},
-    {"s":"濡れた機材をコンセントにつながないでください。","points":["ja-06-particle-wo","ja-13-no-request"]},
-    {"s":"ここに自転車を止めないでください。","points":["ja-02-place","ja-06-particle-wo","ja-13-no-request"]},
-    {"s":"申請者は写真を添付しなければなりません。","points":["ja-06-particle-wo","ja-13-obligation","ja-23-cond-ba"]},
-    {"s":"飼育員は水温を毎日記録しなければならない。","points":["ja-06-particle-wo","ja-13-obligation","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"出発前に安全確認をしなければなりません。","points":["ja-06-particle-wo","ja-13-obligation","ja-23-cond-ba","ja-14-before"]},
-    {"s":"子どもでもこの望遠鏡を簡単に扱うことができます。","points":["ja-02-demo-det","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-14-ability","ja-16-plain"]},
-    {"s":"このアプリで星座の名前を調べることができます。","points":["ja-01-no","ja-02-demo-det","ja-06-particle-de","ja-06-particle-wo","ja-14-ability","ja-16-plain"]},
-    {"s":"私は一度に三つの音源を編集することができます。","points":["ja-03-number","ja-06-particle-wo","ja-14-ability","ja-16-plain"]},
-    {"s":"出航する前に潮の高さを確認します。","points":["ja-01-no","ja-06-masu","ja-06-particle-wo","ja-14-before","ja-16-plain"]},
-    {"s":"夕日が沈む前に山頂へ着いた。","points":["ja-14-before","ja-16-plain"]},
-    {"s":"食事の前に手を洗う。","points":["ja-01-no","ja-14-before","ja-16-plain"]},
-    {"s":"北海道で流氷を見たことがあります。","points":["ja-06-particle-de","ja-06-particle-wo","ja-15-experience","ja-16-plain"]},
-    {"s":"私は古い蒸気機関車に乗ったことがありません。","points":["ja-04-iadj","ja-04-iadj-mod","ja-15-experience","ja-16-plain"]},
-    {"s":"南の島でウミガメを観察したことがある。","points":["ja-01-no","ja-06-particle-de","ja-06-particle-wo","ja-15-experience","ja-16-plain"]},
-    {"s":"週末は本を読んだり、絵を描いたりする。","points":["ja-06-particle-wo","ja-15-listing","ja-16-plain"]},
-    {"s":"畑で苗を植えたり、土を耕したりします。","points":["ja-06-masu","ja-06-particle-de","ja-15-listing","ja-06-particle-wo"]},
-    {"s":"旅行中は市場を見たり、料理を習ったりした。","points":["ja-06-particle-wo","ja-15-listing","ja-16-plain"]},
-    {"s":"研究者は毎晩、星の動きを記録する。","points":["ja-01-no","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"子どもの頃、この浜で貝を拾った。","points":["ja-01-no","ja-02-demo-det","ja-06-particle-de","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"雨が止むまで小屋で待つ。","points":["ja-06-particle-de","ja-16-plain"]},
-    {"s":"この温泉より山の露天風呂のほうが静かです。","points":["ja-01-copula","ja-01-no","ja-02-demo-det","ja-05-na-adj","ja-17-comparison"]},
-    {"s":"海水温より川の水温のほうが低い。","points":["ja-01-no","ja-04-iadj","ja-17-comparison","ja-16-plain"]},
-    {"s":"街の宿より海辺の宿のほうが景色がいい。","points":["ja-01-no","ja-04-iadj","ja-17-comparison","ja-16-plain"]},
-    {"s":"この湿原では春の朝がいちばん美しい。","points":["ja-01-no","ja-02-demo-det","ja-04-iadj","ja-17-superlative","ja-16-plain"]},
-    {"s":"島でいちばん高い山は休火山です。","points":["ja-01-copula","ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-17-superlative","ja-16-plain"]},
-    {"s":"世界でいちばん古い天文台を訪れました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-17-superlative","ja-16-plain"]},
-    {"s":"私は次の探査計画は成功すると思います。","points":["ja-01-no","ja-02-demo-det","ja-06-masu","ja-18-opinion","ja-16-plain"]},
-    {"s":"研究者たちは水質が改善したと思っています。","points":["ja-06-masu","ja-10-te","ja-11-progressive","ja-18-opinion","ja-16-plain"]},
-    {"s":"この曲は雨音に似ていると思う。","points":["ja-02-demo-det","ja-18-opinion","ja-16-plain","ja-10-te","ja-11-progressive"]},
-    {"s":"館長は新しい展示は来月始まると言いました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-18-quote","ja-16-plain"]},
-    {"s":"母はこの植物は夜に花が開くと言った。","points":["ja-02-demo-det","ja-18-quote","ja-16-plain"]},
-    {"s":"気象予報士は週末は風が強まると言っています。","points":["ja-06-masu","ja-10-te","ja-11-progressive","ja-18-quote","ja-16-plain"]},
-    {"s":"潮が満ちるとき、岩場には近づかない。","points":["ja-20-time-clause","ja-16-plain"]},
-    {"s":"鳥が巣に戻るとき、観察小屋の明かりを消す。","points":["ja-01-no","ja-06-particle-wo","ja-20-time-clause","ja-16-plain"]},
-    {"s":"夜が明けるとき、海面の色が変わる。","points":["ja-20-time-clause","ja-16-plain","ja-01-no"]},
-    {"s":"潮が高いから、今日は岩場に入れない。","points":["ja-20-reason","ja-16-plain","ja-04-iadj"]},
-    {"s":"道が凍っているから、車はゆっくり走る。","points":["ja-10-te","ja-11-progressive","ja-20-reason","ja-16-plain"]},
-    {"s":"風が弱まったから、帆船は港を出た。","points":["ja-06-particle-wo","ja-20-reason","ja-16-plain"]},
-    {"s":"町の市場は小さいけど、魚の種類が豊富だ。","points":["ja-01-no","ja-04-iadj","ja-20-contrast","ja-16-plain"]},
-    {"s":"機材は古いですが、まだ正確に測れます。","points":["ja-04-iadj","ja-20-contrast","ja-06-masu"]},
-    {"s":"天気は曇っているが、遠くの山が見える。","points":["ja-10-te","ja-11-progressive","ja-20-contrast","ja-16-plain"]},
-    {"s":"準備ができたら、夜明け前に出発しよう。","points":["ja-14-before","ja-22-volitional","ja-23-cond-tara","ja-16-plain"]},
-    {"s":"次の休みに海岸線を自転車で走ろう。","points":["ja-01-no","ja-02-demo-det","ja-06-particle-de","ja-22-volitional","ja-16-plain"]},
-    {"s":"研究室で記録を整理しよう。","points":["ja-06-particle-de","ja-06-particle-wo","ja-22-volitional","ja-16-plain"]},
-    {"s":"来年は小さな果樹園を作るつもりです。","points":["ja-01-copula","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-22-plan"]},
-    {"s":"夏には島の灯台を訪れるつもりだ。","points":["ja-01-no","ja-06-particle-wo","ja-16-plain","ja-22-plan"]},
-    {"s":"今日は早めに切り上げるつもりです。","points":["ja-01-copula","ja-16-plain","ja-22-plan"]},
-    {"s":"雨が止んだら、海辺で観測を始めます。","points":["ja-06-masu","ja-06-particle-de","ja-16-plain","ja-23-cond-tara"]},
-    {"s":"新しい地図が届いたら、避難路を見直そう。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-22-volitional","ja-23-cond-tara"]},
-    {"s":"時間があったら、昆虫園にも寄りたい。","points":["ja-09-desire","ja-16-plain","ja-23-cond-tara"]},
-    {"s":"気温が下がれば、湖面が凍ります。","points":["ja-06-masu","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"試料が乾けば、測定を始められます。","points":["ja-06-masu","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"早く出発すれば、夕日までに山小屋へ着く。","points":["ja-16-plain","ja-23-cond-ba"]},
-    {"s":"春になると、湿地に渡り鳥が集まる。","points":["ja-16-plain","ja-23-cond-to"]},
-    {"s":"このボタンを押すと、地図が表示されます。","points":["ja-02-demo-det","ja-06-masu","ja-06-particle-wo","ja-23-cond-to"]},
-    {"s":"坂を下ると、古い水車が見える。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-23-cond-to"]},
-    {"s":"友人に自作の木箱をあげました。","points":["ja-06-particle-wo","ja-08-past","ja-24-giving"]},
-    {"s":"私は先生から植物図鑑をもらった。","points":["ja-06-particle-wo","ja-16-plain","ja-24-giving"]},
-    {"s":"祖母が私に古いレコードをくれた。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-24-giving"]},
-    {"s":"天気予報によると、明日は山沿いで雪が降るそうです。","points":["ja-01-no","ja-06-masu","ja-25-hearsay"]},
-    {"s":"館長は新しい化石が公開されるそうです。","points":["ja-04-iadj","ja-04-iadj-mod","ja-25-hearsay","ja-16-plain"]},
-    {"s":"友達が今週末に帰国するそうです。","points":["ja-06-masu","ja-25-hearsay"]},
-    {"s":"夕焼けの色から、明日は晴れそうです。","points":["ja-01-no","ja-06-masu","ja-25-appearance"]},
-    {"s":"空が急に暗くなったので、雨が降りそうだ。","points":["ja-25-appearance","ja-16-plain"]},
-    {"s":"この実はまだ青いようです。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj","ja-25-appearance"]},
-    {"s":"駅前の花屋は夕方まで営業するらしい。","points":["ja-01-no","ja-25-likely","ja-16-plain"]},
-    {"s":"あの古い塔は江戸時代のものらしいです。","points":["ja-01-copula","ja-01-no","ja-02-demo-det","ja-04-iadj","ja-04-iadj-mod","ja-25-likely"]},
-    {"s":"山頂は夜になると氷点下になるらしい。","points":["ja-25-likely","ja-16-plain","ja-23-cond-to"]},
-    {"s":"監督は選手をゆっくり走らせた。","points":["ja-06-particle-wo","ja-16-plain","ja-27-causative"]},
-    {"s":"園長は子どもたちに種をまかせます。","points":["ja-06-masu","ja-06-particle-wo","ja-27-causative"]},
-    {"s":"先生は学生に短い詩を書かせました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-27-causative","ja-16-plain"]},
-    {"s":"私は先輩に重い機材を運ばせられた。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-27-causative-passive","ja-27-causative"]},
-    {"s":"選手は監督に毎朝走らせられます。","points":["ja-06-masu","ja-27-causative-passive","ja-27-causative"]},
-    {"s":"子どもたちは先生に地図を描かせられた。","points":["ja-06-particle-wo","ja-16-plain","ja-27-causative-passive","ja-27-causative"]},
-    {"s":"館長が新しい展示をご覧になりました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-28-honorific","ja-16-plain"]},
-    {"s":"校長先生が新しい予定をおっしゃいました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-28-honorific","ja-16-plain"]},
-    {"s":"お客様が先にお帰りになります。","points":["ja-06-masu","ja-28-honorific"]},
-    {"s":"私が会議の資料をお持ちします。","points":["ja-01-no","ja-06-masu","ja-06-particle-wo","ja-28-humble"]},
-    {"s":"担当者が明日の朝、会場へ参ります。","points":["ja-06-masu","ja-28-humble"]},
-    {"s":"後ほど資料をお送りいたします。","points":["ja-06-masu","ja-06-particle-wo","ja-28-humble"]},
-    {"s":"図鑑を見せてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"参加者は入口で番号札を受け取ってください。","points":["ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"郵便局で古い地図を買ってください。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-10-te-request","ja-16-plain"]},
-    {"s":"この写真を返してください。","points":["ja-02-demo-det","ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"駅の出口で待ってください。","points":["ja-01-no","ja-06-particle-de","ja-10-te","ja-10-te-request"]},
-    {"s":"隣の席へ移ってください。","points":["ja-01-no","ja-10-te","ja-10-te-request"]},
-    {"s":"階段をゆっくり上ってください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"作業中は手袋を着けてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"機材の電源を切ってください。","points":["ja-01-no","ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"庭の植物に水をあげてください。","points":["ja-01-no","ja-06-particle-wo","ja-10-te","ja-10-te-request","ja-24-giving"]},
-    {"s":"カウンターでチケットを見せてください。","points":["ja-06-particle-de","ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"気になる点を記入してください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"温度が下がったら窓を閉めてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request","ja-23-cond-tara"]},
-    {"s":"この魚をください。","points":["ja-02-demo-det","ja-02-request","ja-06-particle-wo"]},
-    {"s":"温室の入口を教えてください。","points":["ja-01-no","ja-02-request","ja-06-particle-wo"]},
-    {"s":"月曜から実験が始まります。","points":["ja-06-masu"]},
-    {"s":"観測所から海が見えた。","points":["ja-16-plain"]},
-    {"s":"浜辺から波音が聞こえます。","points":["ja-06-masu"]},
-    {"s":"大阪から新幹線に乗りました。","points":["ja-08-past"]},
-    {"s":"駅まで送ってもらえますか。","points":["ja-06-masu","ja-10-te"]},
-    {"s":"屋根まで届いた蔦が残っている。","points":["ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"頂上まであと少し歩く。","points":["ja-16-plain"]},
-    {"s":"山道の途中まで舗装されています。","points":["ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"船は入り江まで進んだ。","points":["ja-16-plain"]},
-    {"s":"図書館は午後六時まで開いています。","points":["ja-03-number","ja-03-time","ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"川の水は冬になると冷たくなる。","points":["ja-01-no","ja-04-iadj","ja-16-plain","ja-23-cond-to"]},
-    {"s":"雪が降ったのでバスは遅れた。","points":["ja-16-plain"]},
-    {"s":"晴れている日は海が青い。","points":["ja-01-no","ja-04-iadj","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"日曜日でも温室は開いています。","points":["ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"この部屋は少し暖かいです。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},
-    {"s":"水温はまだ低くない。","points":["ja-04-iadj-neg","ja-16-plain"]},
-    {"s":"道路は濡れていません。","points":["ja-06-masu","ja-10-te","ja-11-progressive"]},
-    {"s":"甘い香りが広がります。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-16-plain"]},
-    {"s":"この水は塩辛いです。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},
-    {"s":"今日は寒かったが午後は暖かい。","points":["ja-04-iadj","ja-08-adj-past","ja-16-plain","ja-20-contrast"]},
-    {"s":"温室は静かです。","points":["ja-01-copula"]},
-    {"s":"彼の説明は簡単だった。","points":["ja-01-no","ja-16-plain"]},
-    {"s":"この道は狭くなかった。","points":["ja-02-demo-det","ja-04-iadj-neg","ja-16-plain"]},
-    {"s":"明るい星が北の空に見えます。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-16-plain"]},
-    {"s":"この標識は見にくいです。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},
-    {"s":"資料は全部揃った。","points":["ja-16-plain"]},
-    {"s":"その箱は重くないです。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj-neg"]},
-    {"s":"金属は冷えています。","points":["ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"狭い階段を上りました。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-08-past","ja-16-plain"]},
-    {"s":"雨なら遠足を延期します。","points":["ja-06-masu","ja-06-particle-wo"]},
-    {"s":"早く着くと改札口で待ちます。","points":["ja-06-masu","ja-06-particle-de","ja-16-plain","ja-23-cond-to"]},
-    {"s":"地図があれば迷いません。","points":["ja-06-masu","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"朝早ければ静かな鳥を観察できます。","points":["ja-05-na-adj","ja-06-particle-wo","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"明日晴れたら自転車で出かけます。","points":["ja-06-masu","ja-06-particle-de","ja-23-cond-tara"]},
-    {"s":"春の雨が止むと花が開く。","points":["ja-01-no","ja-16-plain","ja-23-cond-to"]},
-    {"s":"帰宅した後で苗に水をあげます。","points":["ja-06-masu","ja-24-giving"]},
-    {"s":"昼食を食べる前に店を予約した。","points":["ja-06-particle-wo","ja-14-before","ja-16-plain"]},
-    {"s":"電車が遅れているため会議に間に合わない。","points":["ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"山を歩いてから資料館を訪ねた。","points":["ja-06-particle-wo","ja-10-te","ja-16-plain"]},
-    {"s":"海の写真を撮ることが趣味です。","points":["ja-01-copula","ja-01-no","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"海で泳ぐのが苦手です。","points":["ja-01-copula","ja-01-no","ja-06-particle-de"]},
-    {"s":"港に着いたあと船を降りました。","points":["ja-06-particle-wo","ja-08-past"]},
-    {"s":"夕日を眺めながら道を進む。","points":["ja-06-particle-wo","ja-16-plain"]},
-    {"s":"波が高かったので船は出ませんでした。","points":["ja-04-iadj","ja-08-adj-past","ja-08-past"]},
-    {"s":"こちらの標本は深海魚です。","points":["ja-01-copula","ja-01-no"]},
-    {"s":"鉱物の表面に細い線が走る。","points":["ja-01-no","ja-04-iadj","ja-16-plain","ja-04-iadj-mod"]},
-    {"s":"それを標本箱に戻してください。","points":["ja-02-demo","ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"この温度計は昨日より正確です。","points":["ja-01-copula","ja-02-demo-det"]},
-    {"s":"あそこへ行けば古い風車が見えます。","points":["ja-02-place","ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-16-plain","ja-23-cond-ba"]},
-    {"s":"この雑誌をください。","points":["ja-02-demo-det","ja-02-request","ja-06-particle-wo"]},
-    {"s":"図書館に二十四冊の古い本がある。","points":["ja-01-no","ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-16-plain"]},
-    {"s":"午前六時に作業を始めます。","points":["ja-03-number","ja-03-time","ja-06-masu","ja-06-particle-wo"]},
-    {"s":"修理にはいくら必要ですか。","points":["ja-01-copula","ja-03-price"]},
-    {"s":"この川は橋から湿地まで緩やかに流れる。","points":["ja-02-demo-det","ja-03-range","ja-16-plain"]},
-    {"s":"星空が美しい。","points":["ja-04-iadj","ja-16-plain"]},
-    {"s":"作業台は狭くない。","points":["ja-04-iadj-neg","ja-16-plain"]},
-    {"s":"軽いカメラを旅行に持っていく。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-10-te","ja-16-plain"]},
-    {"s":"安全な道を選びます。","points":["ja-05-na-adj","ja-06-masu","ja-06-particle-wo"]},
-    {"s":"母は野鳥観察が好きです。","points":["ja-01-copula","ja-05-likes"]},
-    {"s":"水質を毎週測定します。","points":["ja-06-masu","ja-06-particle-wo"]},
-    {"s":"古いフィルムを現像した。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"山小屋で一晩過ごしました。","points":["ja-06-masu","ja-06-particle-de","ja-08-past"]},
-    {"s":"屋根の上に太陽光パネルを置いた。","points":["ja-01-no","ja-06-particle-wo","ja-07-location","ja-16-plain"]},
-    {"s":"研究員は標本を分類しました。","points":["ja-06-particle-wo","ja-08-past"]},
-    {"s":"砂丘は思ったより歩きやすかった。","points":["ja-04-iadj","ja-08-adj-past","ja-16-plain"]},
-    {"s":"来週は小さな島へ渡りましょう。","points":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-09-volitional","ja-16-plain"]},
-    {"s":"もう少し波を撮りたい。","points":["ja-06-particle-wo","ja-09-desire","ja-16-plain"]},
-    {"s":"桟橋を渡って船に乗った。","points":["ja-06-particle-wo","ja-10-te","ja-16-plain"]},
-    {"s":"少し音量を下げてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},
-    {"s":"修理班は機関室を調べています。","points":["ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"ここで休んでもいいですか。","points":["ja-01-copula","ja-02-place","ja-06-particle-de","ja-10-te","ja-12-permission"]},
-    {"s":"危険区域に入ってはいけません。","points":["ja-10-te","ja-12-prohibition"]},
-    {"s":"走らないでください。","points":["ja-13-no-request"]},
-    {"s":"水の使用量を報告しなければなりません。","points":["ja-01-no","ja-06-particle-wo","ja-13-obligation","ja-23-cond-ba"]},
-    {"s":"野草の名前を写真で判定することができます。","points":["ja-01-no","ja-06-particle-wo","ja-06-particle-de","ja-14-ability","ja-16-plain"]},
-    {"s":"花が咲く前に枝を整えた。","points":["ja-06-particle-wo","ja-08-past","ja-14-before","ja-16-plain"]},
-    {"s":"私は夜光虫を見たことがある。","points":["ja-06-particle-wo","ja-15-experience","ja-16-plain"]},
-    {"s":"海辺を歩いたり貝を拾ったりした。","points":["ja-06-particle-wo","ja-15-listing","ja-16-plain"]},
-    {"s":"図書室には古い地図が並ぶ。","points":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-16-plain"]},
-    {"s":"この橋より木造の橋のほうが軽い。","points":["ja-01-no","ja-02-demo-det","ja-04-iadj","ja-17-comparison","ja-16-plain"]},
-    {"s":"町で一番古い時計塔を修復した。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-17-superlative","ja-16-plain"]},
-    {"s":"この計画は実現できると思います。","points":["ja-02-demo-det","ja-06-masu","ja-18-opinion","ja-16-plain"]},
-    {"s":"兄は春に島へ渡ると言った。","points":["ja-18-quote","ja-16-plain"]},
-    {"s":"船が港に着くとき笛を鳴らす。","points":["ja-06-particle-wo","ja-16-plain","ja-20-time-clause"]},
-    {"s":"電池が切れたから記録が止まった。","points":["ja-16-plain","ja-20-reason"]},
-    {"s":"植物は小さいけれど香りが強い。","points":["ja-04-iadj","ja-20-contrast","ja-16-plain"]},
-    {"s":"今日は早く帰ろう。","points":["ja-22-volitional","ja-16-plain"]},
-    {"s":"卒業後は自然公園で働くつもりだ。","points":["ja-06-particle-de","ja-16-plain","ja-22-plan"]},
-    {"s":"展示が終わったら作品を倉庫に戻します。","points":["ja-06-masu","ja-06-particle-wo","ja-23-cond-tara"]},
-    {"s":"道が混めば裏通りを使おう。","points":["ja-06-particle-wo","ja-16-plain","ja-22-volitional","ja-23-cond-ba"]},
-    {"s":"この窓を開けると風が入る。","points":["ja-02-demo-det","ja-06-particle-wo","ja-16-plain","ja-23-cond-to"]},
-    {"s":"妹に手作りの栞をあげた。","points":["ja-01-no","ja-06-particle-wo","ja-16-plain","ja-24-giving"]},
-    {"s":"新聞によると港に新しい水族館ができるそうです。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-25-hearsay"]},
-    {"s":"波が穏やかなので泳げそうです。","points":["ja-06-masu","ja-25-appearance"]},
-    {"s":"この薬は眠くなるらしい。","points":["ja-02-demo-det","ja-16-plain","ja-25-likely"]},
-    {"s":"先生は学生に顕微鏡を使わせた。","points":["ja-06-particle-wo","ja-16-plain","ja-27-causative"]},
-    {"s":"私は先生に長い報告書を書かせられた。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain","ja-27-causative-passive","ja-27-causative"]},
-    {"s":"お客様は受付でお待ちになります。","points":["ja-06-masu","ja-06-particle-de","ja-28-honorific"]},
-    {"s":"私から館長へ写真をお送りいたします。","points":["ja-06-masu","ja-06-particle-wo","ja-28-humble"]},
-    {"s":"撮影の前にレンズを丁寧に拭きます。","points":["ja-01-no","ja-06-masu","ja-06-particle-wo","ja-14-before"]},
-    {"s":"この模型の表面は滑らかではありません。","points":["ja-01-copula","ja-01-no","ja-02-demo-det"]},
-    {"s":"二匹のイルカが波間を跳ねています。","points":["ja-01-no","ja-03-number","ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-16-plain"]},
-    {"s":"朝の光が薄い雲を通り抜けた。","points":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"星の位置を記録してから帰ります。","points":["ja-01-no","ja-06-masu","ja-06-particle-wo","ja-10-te"]},
-    {"s":"この店の焼き菓子はいくらですか。","points":["ja-01-copula","ja-01-no","ja-02-demo-det","ja-03-price"]},
-    {"s":"午後三時から公開解説が始まります。","points":["ja-03-number","ja-03-time","ja-06-masu"]},
-    {"s":"二つの島の間を小型船が往復する。","points":["ja-01-no","ja-03-number","ja-16-plain"]},
-    {"s":"この道具は軽くて丈夫です。","points":["ja-01-copula","ja-02-demo-det","ja-04-iadj","ja-10-te"]},
-    {"s":"展示室は広くありませんが天井が高い。","points":["ja-04-iadj","ja-04-iadj-neg","ja-20-contrast","ja-16-plain"]},
-    {"s":"静かな森の中で小鳥の巣を探します。","points":["ja-01-no","ja-05-na-adj","ja-06-masu","ja-06-particle-de","ja-06-particle-wo"]},
-    {"s":"観測ノートを机の上に置いておきます。","points":["ja-01-no","ja-06-masu","ja-06-particle-wo","ja-07-location","ja-10-te"]},
-    {"s":"小さな温泉町で地元の料理を味わった。","points":["ja-01-no","ja-05-na-adj","ja-06-particle-de","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"この写真は思ったより鮮明でした。","points":["ja-01-copula","ja-02-demo-det","ja-08-past"]},
-    {"s":"帰る前に窓を閉めてください。","points":["ja-06-particle-wo","ja-10-te","ja-10-te-request","ja-14-before","ja-16-plain"]},
-    {"s":"新しい水路が完成したら苗を植えます。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-masu","ja-06-particle-wo","ja-23-cond-tara"]},
-    {"s":"雨が降ると滑りやすくなるから気をつけて。","points":["ja-16-plain","ja-20-reason","ja-23-cond-to"]},
-    {"s":"叔母は古い歌をよく口ずさむ。","points":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},
-    {"s":"館内で飲食をしないでください。","points":["ja-06-particle-de","ja-13-no-request"]},
-    {"s":"必要な道具を先に準備しなければなりません。","points":["ja-05-na-adj","ja-06-particle-wo","ja-13-obligation","ja-23-cond-ba"]},
-    {"s":"この記録から水温の変化が分かります。","points":["ja-01-no","ja-02-demo-det","ja-06-masu"]}
+    {
+      "s": "私は海洋生物学の研究者です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no"
+      ]
+    },
+    {
+      "s": "この温室は市立植物園ですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det"
+      ]
+    },
+    {
+      "s": "あの島は自然保護区ではありません。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det"
+      ]
+    },
+    {
+      "s": "祖父の工房は海辺にあります。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "研究員の記録は研究室に残っています。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "火星の衛星を詳しく調べました。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "これを新しい望遠鏡に取り付けます。",
+      "points": [
+        "ja-02-demo",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "それが次の観測地点です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo"
+      ]
+    },
+    {
+      "s": "あれは北極星です。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo"
+      ]
+    },
+    {
+      "s": "この温室では熱帯植物を育てます。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "その彗星は地球に近づいている。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "あの岩場は潮が引くと歩けます。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-masu",
+        "ja-23-cond-to",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "ここで野鳥の写真を撮ります。",
+      "points": [
+        "ja-01-no",
+        "ja-02-place",
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "そこから展望台まで坂が続く。",
+      "points": [
+        "ja-02-place",
+        "ja-03-range",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "あそこに古い発電所が残っています。",
+      "points": [
+        "ja-02-place",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "熱いココアを一杯ください。",
+      "points": [
+        "ja-02-request",
+        "ja-03-number",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "展示室の図録をください。",
+      "points": [
+        "ja-01-no",
+        "ja-02-request",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "青い切符をください。",
+      "points": [
+        "ja-02-request",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "水槽には十二匹の熱帯魚がいる。",
+      "points": [
+        "ja-01-no",
+        "ja-03-number",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "標高は千二百メートルです。",
+      "points": [
+        "ja-01-copula",
+        "ja-03-number"
+      ]
+    },
+    {
+      "s": "舞台には観客が三百人集まった。",
+      "points": [
+        "ja-03-number",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "最終便は午後十時に出発します。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "午前五時半に望遠鏡を片付けた。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "受付は八時十五分から始まります。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "この双眼鏡はいくらですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-03-price"
+      ]
+    },
+    {
+      "s": "修理代はいくらかかりますか。",
+      "points": [
+        "ja-03-price",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "入館料は大人二人でいくらでしたか。",
+      "points": [
+        "ja-03-number",
+        "ja-03-price",
+        "ja-06-particle-de"
+      ]
+    },
+    {
+      "s": "海岸から灯台まで歩いてすぐだった。",
+      "points": [
+        "ja-03-range",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "水曜から金曜まで温室を公開します。",
+      "points": [
+        "ja-03-range",
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "山頂から観測所まで電波が届きます。",
+      "points": [
+        "ja-03-range",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "砂浜の砂は細かい。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この洞窟の奥は暗いです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-04-iadj"
+      ]
+    },
+    {
+      "s": "塩湖の水は驚くほど塩辛い。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "海水はあまり温かくない。",
+      "points": [
+        "ja-04-iadj-neg",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この地図は細かくないので読みやすい。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-04-iadj-neg",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "朝の湿度は高くないです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-04-iadj-neg"
+      ]
+    },
+    {
+      "s": "赤い傘を受付に置きました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "古い灯台が海を見守っています。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "青いガラス越しに魚を撮ります。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "透明なガラス越しに魚を観察する。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "静かな高原では星がよく見えます。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-masu",
+        "ja-06-particle-de"
+      ]
+    },
+    {
+      "s": "便利な温度計を持っていきます。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te"
+      ]
+    },
+    {
+      "s": "私は山野草の写真が好きです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-05-likes"
+      ]
+    },
+    {
+      "s": "祖父は古い蓄音機が嫌いではありません。",
+      "points": [
+        "ja-01-copula",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-05-likes",
+        "ja-16-plain",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "彼女は木工の仕上げが上手です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-05-likes"
+      ]
+    },
+    {
+      "s": "研究員は毎朝、気象データを記録します。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "夕方は苗に水をやりません。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "案内係は来館者に地図を渡します。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "登山者が展望図を広げた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "職人は廃材を新しい家具に変えます。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "子どもたちは砂浜で貝殻を集めます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "屋上で夜空を撮影しました。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "陶芸家は電気窯で器を焼きます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "彼らは自転車で川沿いを走った。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "カメラの上に小さな水滴が付いている。",
+      "points": [
+        "ja-01-no",
+        "ja-05-na-adj",
+        "ja-07-location",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "作業台の下に工具箱を置きました。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-07-location",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "駅の前で小さな花市が開かれています。",
+      "points": [
+        "ja-01-no",
+        "ja-05-na-adj",
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "研究者は隕石の成分を分析しました。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "展望台まで歩きませんでした。",
+      "points": [
+        "ja-08-past",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "週末に新しい鳥小屋を作りました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "高原の夜は思ったより冷たかった。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-08-adj-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "海辺の風は昨日より冷たかったです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-08-adj-past"
+      ]
+    },
+    {
+      "s": "長い航海は本当に楽しかった。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-08-adj-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "夕食の後で新しい星図を作りましょう。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-09-volitional",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "次の停留所で降りましょう。",
+      "points": [
+        "ja-01-no",
+        "ja-09-volitional",
+        "ja-06-particle-de"
+      ]
+    },
+    {
+      "s": "試合の前に作戦を確認しましょう。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-09-volitional",
+        "ja-14-before"
+      ]
+    },
+    {
+      "s": "いつか山小屋で一晩過ごしたい。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-09-desire"
+      ]
+    },
+    {
+      "s": "今夜は月の写真を撮りたいです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-09-desire"
+      ]
+    },
+    {
+      "s": "夏休みに海辺で星を見たい。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-09-desire"
+      ]
+    },
+    {
+      "s": "小川を渡って、野鳥の声を録音した。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "窓を開けて新鮮な空気を入れます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-05-na-adj"
+      ]
+    },
+    {
+      "s": "熱した鍋を火から下ろして皿に移した。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "受付で参加証を見せてください。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "地図に避難経路を書いてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "望遠鏡を東へ向けてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "今、研究員は海底地形を測っています。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "子どもたちは広場で凧を揚げている。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "観測所では新しい信号を解析しています。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この桟橋で釣りをしてもいいですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-12-permission"
+      ]
+    },
+    {
+      "s": "展示室でスケッチをしてもいいですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-12-permission"
+      ]
+    },
+    {
+      "s": "この資料を持ち帰ってもいいですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-12-permission"
+      ]
+    },
+    {
+      "s": "この池で魚に餌を与えてはいけません。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-12-prohibition",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "工事中の橋に立ち入ってはいけません。",
+      "points": [
+        "ja-01-no",
+        "ja-10-te",
+        "ja-12-prohibition"
+      ]
+    },
+    {
+      "s": "山道で火を使ってはいけません。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-12-prohibition"
+      ]
+    },
+    {
+      "s": "展示品に直接触らないでください。",
+      "points": [
+        "ja-13-no-request"
+      ]
+    },
+    {
+      "s": "濡れた機材をコンセントにつながないでください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-13-no-request"
+      ]
+    },
+    {
+      "s": "ここに自転車を止めないでください。",
+      "points": [
+        "ja-02-place",
+        "ja-06-particle-wo",
+        "ja-13-no-request"
+      ]
+    },
+    {
+      "s": "申請者は写真を添付しなければなりません。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-13-obligation",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "飼育員は水温を毎日記録しなければならない。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-13-obligation",
+        "ja-16-plain",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "出発前に安全確認をしなければなりません。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-13-obligation",
+        "ja-23-cond-ba",
+        "ja-14-before"
+      ]
+    },
+    {
+      "s": "子どもでもこの望遠鏡を簡単に扱うことができます。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-14-ability",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "このアプリで星座の名前を調べることができます。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-14-ability",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "私は一度に三つの音源を編集することができます。",
+      "points": [
+        "ja-03-number",
+        "ja-06-particle-wo",
+        "ja-14-ability",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "出航する前に潮の高さを確認します。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "夕日が沈む前に山頂へ着いた。",
+      "points": [
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "食事の前に手を洗う。",
+      "points": [
+        "ja-01-no",
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "北海道で流氷を見たことがあります。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-15-experience"
+      ]
+    },
+    {
+      "s": "私は古い蒸気機関車に乗ったことがありません。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-15-experience",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "南の島でウミガメを観察したことがある。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-15-experience",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "週末は本を読んだり、絵を描いたりする。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-15-listing",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "畑で苗を植えたり、土を耕したりします。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-15-listing",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "旅行中は市場を見たり、料理を習ったりした。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-15-listing",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "研究者は毎晩、星の動きを記録する。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "子どもの頃、この浜で貝を拾った。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "雨が止むまで小屋で待つ。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この温泉より山の露天風呂のほうが静かです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-05-na-adj",
+        "ja-17-comparison"
+      ]
+    },
+    {
+      "s": "海水温より川の水温のほうが低い。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-17-comparison",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "街の宿より海辺の宿のほうが景色がいい。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-17-comparison",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この湿原では春の朝がいちばん美しい。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-17-superlative",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "島でいちばん高い山は休火山です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-17-superlative",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "世界でいちばん古い天文台を訪れました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-17-superlative",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "私は次の探査計画は成功すると思います。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-06-masu",
+        "ja-18-opinion",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "研究者たちは水質が改善したと思っています。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-18-opinion",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この曲は雨音に似ていると思う。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-18-opinion",
+        "ja-16-plain",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "館長は新しい展示は来月始まると言いました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-18-quote",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "母はこの植物は夜に花が開くと言った。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-18-quote",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "気象予報士は週末は風が強まると言っています。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-18-quote",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "潮が満ちるとき、岩場には近づかない。",
+      "points": [
+        "ja-20-time-clause",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "鳥が巣に戻るとき、観察小屋の明かりを消す。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-20-time-clause",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "夜が明けるとき、海面の色が変わる。",
+      "points": [
+        "ja-20-time-clause",
+        "ja-16-plain",
+        "ja-01-no"
+      ]
+    },
+    {
+      "s": "潮が高いから、今日は岩場に入れない。",
+      "points": [
+        "ja-20-reason",
+        "ja-16-plain",
+        "ja-04-iadj"
+      ]
+    },
+    {
+      "s": "道が凍っているから、車はゆっくり走る。",
+      "points": [
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-20-reason",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "風が弱まったから、帆船は港を出た。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-20-reason",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "町の市場は小さいけど、魚の種類が豊富だ。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-20-contrast",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "機材は古いですが、まだ正確に測れます。",
+      "points": [
+        "ja-04-iadj",
+        "ja-20-contrast",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "天気は曇っているが、遠くの山が見える。",
+      "points": [
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-20-contrast",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "準備ができたら、夜明け前に出発しよう。",
+      "points": [
+        "ja-14-before",
+        "ja-22-volitional",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "次の休みに海岸線を自転車で走ろう。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-06-particle-de",
+        "ja-22-volitional"
+      ]
+    },
+    {
+      "s": "研究室で記録を整理しよう。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-22-volitional"
+      ]
+    },
+    {
+      "s": "来年は小さな果樹園を作るつもりです。",
+      "points": [
+        "ja-01-copula",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-22-plan"
+      ]
+    },
+    {
+      "s": "夏には島の灯台を訪れるつもりだ。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-22-plan"
+      ]
+    },
+    {
+      "s": "今日は早めに切り上げるつもりです。",
+      "points": [
+        "ja-01-copula",
+        "ja-16-plain",
+        "ja-22-plan"
+      ]
+    },
+    {
+      "s": "雨が止んだら、海辺で観測を始めます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "新しい地図が届いたら、避難路を見直そう。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-22-volitional",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "時間があったら、昆虫園にも寄りたい。",
+      "points": [
+        "ja-09-desire",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "気温が下がれば、湖面が凍ります。",
+      "points": [
+        "ja-06-masu",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "試料が乾けば、測定を始められます。",
+      "points": [
+        "ja-06-masu",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "早く出発すれば、夕日までに山小屋へ着く。",
+      "points": [
+        "ja-16-plain",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "春になると、湿地に渡り鳥が集まる。",
+      "points": [
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "このボタンを押すと、地図が表示されます。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-23-cond-to",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "坂を下ると、古い水車が見える。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "友人に自作の木箱をあげました。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "私は先生から植物図鑑をもらった。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "祖母が私に古いレコードをくれた。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "天気予報によると、明日は山沿いで雪が降るそうです。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-25-hearsay",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "館長は新しい化石が公開されるそうです。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-25-hearsay",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "友達が今週末に帰国するそうです。",
+      "points": [
+        "ja-06-masu",
+        "ja-25-hearsay",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "夕焼けの色から、明日は晴れそうです。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-25-appearance"
+      ]
+    },
+    {
+      "s": "空が急に暗くなったので、雨が降りそうだ。",
+      "points": [
+        "ja-25-appearance",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この実はまだ青いようです。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-25-appearance",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "駅前の花屋は夕方まで営業するらしい。",
+      "points": [
+        "ja-01-no",
+        "ja-25-likely",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "あの古い塔は江戸時代のものらしいです。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-25-likely",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "山頂は夜になると氷点下になるらしい。",
+      "points": [
+        "ja-25-likely",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "監督は選手をゆっくり走らせた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "園長は子どもたちに種をまかせます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "先生は学生に短い詩を書かせました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-27-causative",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "私は先輩に重い機材を運ばせられた。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-27-causative-passive",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "選手は監督に毎朝走らせられます。",
+      "points": [
+        "ja-06-masu",
+        "ja-27-causative-passive",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "子どもたちは先生に地図を描かせられた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-27-causative-passive",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "館長が新しい展示をご覧になりました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-28-honorific",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "校長先生が新しい予定をおっしゃいました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-28-honorific",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "お客様が先にお帰りになります。",
+      "points": [
+        "ja-06-masu",
+        "ja-28-honorific"
+      ]
+    },
+    {
+      "s": "私が会議の資料をお持ちします。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-28-humble"
+      ]
+    },
+    {
+      "s": "担当者が明日の朝、会場へ参ります。",
+      "points": [
+        "ja-06-masu",
+        "ja-28-humble"
+      ]
+    },
+    {
+      "s": "後ほど資料をお送りいたします。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-28-humble"
+      ]
+    },
+    {
+      "s": "図鑑を見せてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "参加者は入口で番号札を受け取ってください。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "郵便局で古い地図を買ってください。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この写真を返してください。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "駅の出口で待ってください。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-de",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "隣の席へ移ってください。",
+      "points": [
+        "ja-01-no",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "階段をゆっくり上ってください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "作業中は手袋を着けてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "機材の電源を切ってください。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "庭の植物に水をあげてください。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "カウンターでチケットを見せてください。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "気になる点を記入してください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "温度が下がったら窓を閉めてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "この魚をください。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-02-request",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "温室の入口を教えてください。",
+      "points": [
+        "ja-01-no",
+        "ja-02-request",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "月曜から実験が始まります。",
+      "points": [
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "観測所から海が見えた。",
+      "points": [
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "浜辺から波音が聞こえます。",
+      "points": [
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "大阪から新幹線に乗りました。",
+      "points": [
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "駅まで送ってもらえますか。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te"
+      ]
+    },
+    {
+      "s": "屋根まで届いた蔦が残っている。",
+      "points": [
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "頂上まであと少し歩く。",
+      "points": [
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "山道の途中まで舗装されています。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "船は入り江まで進んだ。",
+      "points": [
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "図書館は午後六時まで開いています。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "川の水は冬になると冷たくなる。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "雪が降ったのでバスは遅れた。",
+      "points": [
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "晴れている日は海が青い。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "日曜日でも温室は開いています。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "この部屋は少し暖かいです。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj"
+      ]
+    },
+    {
+      "s": "水温はまだ低くない。",
+      "points": [
+        "ja-04-iadj-neg",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "道路は濡れていません。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "甘い香りが広がります。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この水は塩辛いです。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj"
+      ]
+    },
+    {
+      "s": "今日は寒かったが午後は暖かい。",
+      "points": [
+        "ja-04-iadj",
+        "ja-08-adj-past",
+        "ja-16-plain",
+        "ja-20-contrast"
+      ]
+    },
+    {
+      "s": "温室は静かです。",
+      "points": [
+        "ja-01-copula"
+      ]
+    },
+    {
+      "s": "彼の説明は簡単だった。",
+      "points": [
+        "ja-01-no",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この道は狭くなかった。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-04-iadj-neg",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "明るい星が北の空に見えます。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この標識は見にくいです。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj"
+      ]
+    },
+    {
+      "s": "資料は全部揃った。",
+      "points": [
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "その箱は重くないです。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj-neg"
+      ]
+    },
+    {
+      "s": "金属は冷えています。",
+      "points": [
+        "ja-06-masu",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "狭い階段を上りました。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "雨なら遠足を延期します。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "早く着くと改札口で待ちます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "地図があれば迷いません。",
+      "points": [
+        "ja-06-masu",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "朝早ければ静かな鳥を観察できます。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-particle-wo",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "明日晴れたら自転車で出かけます。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "春の雨が止むと花が開く。",
+      "points": [
+        "ja-01-no",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "帰宅した後で苗に水をあげます。",
+      "points": [
+        "ja-06-masu",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "昼食を食べる前に店を予約した。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "電車が遅れているため会議に間に合わない。",
+      "points": [
+        "ja-10-te",
+        "ja-11-progressive",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "山を歩いてから資料館を訪ねた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "海の写真を撮ることが趣味です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "海で泳ぐのが苦手です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-06-particle-de",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "港に着いたあと船を降りました。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "夕日を眺めながら道を進む。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "波が高かったので船は出ませんでした。",
+      "points": [
+        "ja-04-iadj",
+        "ja-08-adj-past",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "こちらの標本は深海魚です。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no"
+      ]
+    },
+    {
+      "s": "鉱物の表面に細い線が走る。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-16-plain",
+        "ja-04-iadj-mod"
+      ]
+    },
+    {
+      "s": "それを標本箱に戻してください。",
+      "points": [
+        "ja-02-demo",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "この温度計は昨日より正確です。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det"
+      ]
+    },
+    {
+      "s": "あそこへ行けば古い風車が見えます。",
+      "points": [
+        "ja-02-place",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-16-plain",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "この雑誌をください。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-02-request",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "図書館に二十四冊の古い本がある。",
+      "points": [
+        "ja-01-no",
+        "ja-03-number",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "午前六時に作業を始めます。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "修理にはいくら必要ですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-03-price"
+      ]
+    },
+    {
+      "s": "この川は橋から湿地まで緩やかに流れる。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-03-range",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "星空が美しい。",
+      "points": [
+        "ja-04-iadj",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "作業台は狭くない。",
+      "points": [
+        "ja-04-iadj-neg",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "軽いカメラを旅行に持っていく。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "安全な道を選びます。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "母は野鳥観察が好きです。",
+      "points": [
+        "ja-01-copula",
+        "ja-05-likes"
+      ]
+    },
+    {
+      "s": "水質を毎週測定します。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "古いフィルムを現像した。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "山小屋で一晩過ごしました。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "屋根の上に太陽光パネルを置いた。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-07-location",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "研究員は標本を分類しました。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "砂丘は思ったより歩きやすかった。",
+      "points": [
+        "ja-04-iadj",
+        "ja-08-adj-past",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "来週は小さな島へ渡りましょう。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-09-volitional"
+      ]
+    },
+    {
+      "s": "もう少し波を撮りたい。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-09-desire"
+      ]
+    },
+    {
+      "s": "桟橋を渡って船に乗った。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "少し音量を下げてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request"
+      ]
+    },
+    {
+      "s": "修理班は機関室を調べています。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "ここで休んでもいいですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-place",
+        "ja-06-particle-de",
+        "ja-10-te",
+        "ja-12-permission"
+      ]
+    },
+    {
+      "s": "危険区域に入ってはいけません。",
+      "points": [
+        "ja-10-te",
+        "ja-12-prohibition"
+      ]
+    },
+    {
+      "s": "走らないでください。",
+      "points": [
+        "ja-13-no-request"
+      ]
+    },
+    {
+      "s": "水の使用量を報告しなければなりません。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-13-obligation",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "野草の名前を写真で判定することができます。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-06-particle-de",
+        "ja-14-ability",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "花が咲く前に枝を整えた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-08-past",
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "私は夜光虫を見たことがある。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-15-experience",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "海辺を歩いたり貝を拾ったりした。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-15-listing",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "図書室には古い地図が並ぶ。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この橋より木造の橋のほうが軽い。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-17-comparison",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "町で一番古い時計塔を修復した。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-17-superlative",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この計画は実現できると思います。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-masu",
+        "ja-18-opinion",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "兄は春に島へ渡ると言った。",
+      "points": [
+        "ja-18-quote",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "船が港に着くとき笛を鳴らす。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-20-time-clause"
+      ]
+    },
+    {
+      "s": "電池が切れたから記録が止まった。",
+      "points": [
+        "ja-16-plain",
+        "ja-20-reason"
+      ]
+    },
+    {
+      "s": "植物は小さいけれど香りが強い。",
+      "points": [
+        "ja-04-iadj",
+        "ja-20-contrast",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "今日は早く帰ろう。",
+      "points": [
+        "ja-22-volitional"
+      ]
+    },
+    {
+      "s": "卒業後は自然公園で働くつもりだ。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-16-plain",
+        "ja-22-plan"
+      ]
+    },
+    {
+      "s": "展示が終わったら作品を倉庫に戻します。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-23-cond-tara"
+      ]
+    },
+    {
+      "s": "道が混めば裏通りを使おう。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-22-volitional",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "この窓を開けると風が入る。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "妹に手作りの栞をあげた。",
+      "points": [
+        "ja-01-no",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-24-giving"
+      ]
+    },
+    {
+      "s": "新聞によると港に新しい水族館ができるそうです。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-25-hearsay",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "波が穏やかなので泳げそうです。",
+      "points": [
+        "ja-06-masu",
+        "ja-25-appearance"
+      ]
+    },
+    {
+      "s": "この薬は眠くなるらしい。",
+      "points": [
+        "ja-02-demo-det",
+        "ja-16-plain",
+        "ja-25-likely"
+      ]
+    },
+    {
+      "s": "先生は学生に顕微鏡を使わせた。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "私は先生に長い報告書を書かせられた。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain",
+        "ja-27-causative-passive",
+        "ja-27-causative"
+      ]
+    },
+    {
+      "s": "お客様は受付でお待ちになります。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-28-honorific"
+      ]
+    },
+    {
+      "s": "私から館長へ写真をお送りいたします。",
+      "points": [
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-28-humble"
+      ]
+    },
+    {
+      "s": "撮影の前にレンズを丁寧に拭きます。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-14-before"
+      ]
+    },
+    {
+      "s": "この模型の表面は滑らかではありません。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo-det"
+      ]
+    },
+    {
+      "s": "二匹のイルカが波間を跳ねています。",
+      "points": [
+        "ja-01-no",
+        "ja-03-number",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-11-progressive"
+      ]
+    },
+    {
+      "s": "朝の光が薄い雲を通り抜けた。",
+      "points": [
+        "ja-01-no",
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "星の位置を記録してから帰ります。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-10-te"
+      ]
+    },
+    {
+      "s": "この店の焼き菓子はいくらですか。",
+      "points": [
+        "ja-01-copula",
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-03-price"
+      ]
+    },
+    {
+      "s": "午後三時から公開解説が始まります。",
+      "points": [
+        "ja-03-number",
+        "ja-03-time",
+        "ja-06-masu"
+      ]
+    },
+    {
+      "s": "二つの島の間を小型船が往復する。",
+      "points": [
+        "ja-01-no",
+        "ja-03-number",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この道具は軽くて丈夫です。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-04-iadj",
+        "ja-10-te"
+      ]
+    },
+    {
+      "s": "展示室は広くありませんが天井が高い。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-neg",
+        "ja-20-contrast",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "静かな森の中で小鳥の巣を探します。",
+      "points": [
+        "ja-01-no",
+        "ja-05-na-adj",
+        "ja-06-masu",
+        "ja-06-particle-de",
+        "ja-06-particle-wo"
+      ]
+    },
+    {
+      "s": "観測ノートを机の上に置いておきます。",
+      "points": [
+        "ja-01-no",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-07-location",
+        "ja-10-te"
+      ]
+    },
+    {
+      "s": "小さな温泉町で地元の料理を味わった。",
+      "points": [
+        "ja-01-no",
+        "ja-05-na-adj",
+        "ja-06-particle-de",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "この写真は思ったより鮮明でした。",
+      "points": [
+        "ja-01-copula",
+        "ja-02-demo-det",
+        "ja-08-past"
+      ]
+    },
+    {
+      "s": "帰る前に窓を閉めてください。",
+      "points": [
+        "ja-06-particle-wo",
+        "ja-10-te",
+        "ja-10-te-request",
+        "ja-14-before",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "新しい水路が完成したら苗を植えます。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-masu",
+        "ja-06-particle-wo",
+        "ja-23-cond-tara",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "雨が降ると滑りやすくなるから気をつけて。",
+      "points": [
+        "ja-16-plain",
+        "ja-20-reason",
+        "ja-23-cond-to"
+      ]
+    },
+    {
+      "s": "叔母は古い歌をよく口ずさむ。",
+      "points": [
+        "ja-04-iadj",
+        "ja-04-iadj-mod",
+        "ja-06-particle-wo",
+        "ja-16-plain"
+      ]
+    },
+    {
+      "s": "館内で飲食をしないでください。",
+      "points": [
+        "ja-06-particle-de",
+        "ja-13-no-request"
+      ]
+    },
+    {
+      "s": "必要な道具を先に準備しなければなりません。",
+      "points": [
+        "ja-05-na-adj",
+        "ja-06-particle-wo",
+        "ja-13-obligation",
+        "ja-23-cond-ba"
+      ]
+    },
+    {
+      "s": "この記録から水温の変化が分かります。",
+      "points": [
+        "ja-01-no",
+        "ja-02-demo-det",
+        "ja-06-masu"
+      ]
+    }
   ]
 }
