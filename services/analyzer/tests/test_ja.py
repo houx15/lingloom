@@ -75,6 +75,13 @@ def test_reading_overrides_and_ambiguous_index() -> None:
     assert tokens[1].extras["reading"] == "いちにち"
     assert ambiguous == [1]
 
+    tokens, ambiguous = _tokenize_morphs(
+        FakeMorph("何人", ("名詞", "一般"), "ナニジン"),
+        overrides=overrides,
+    )
+    assert tokens[0].extras["reading"] == "なんにん"
+    assert ambiguous == [0]
+
 
 def test_katakana_reading_is_converted_to_hiragana() -> None:
     assert to_hiragana("カタカナ・コーヒー") == "かたかな・こーひー"
