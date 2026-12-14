@@ -367,6 +367,10 @@
       {
         "s": "Le guide détaille le programme.",
         "also": ["fr-01-article"]
+      },
+      {
+        "s": "Nous étudions la carte ensemble.",
+        "also": ["fr-01-article"]
       }
     ],
     "neg": [

@@ -40,11 +40,11 @@
     "neg": [{"s": "駅から会場へ歩いた。", "near": true}, {"s": "夕方まで資料を作った。", "near": true}, {"s": "授業は九時に始まる。", "near": true}, {"s": "雨だから今日は出かけない。", "near": true}, {"s": "家に着いたら電話します。", "near": true}]
   },
   "ja-04-iadj": {
-    "pos": [{"s": "空が青い。","also": ["ja-16-plain"]},{"s": "このスープは熱いですね。","also": ["ja-01-copula","ja-02-demo-det"]},{"s": "古い橋を渡った。","also": ["ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s": "この道は長い。","also": ["ja-02-demo-det","ja-16-plain"]},{"s": "どちらの道が近いですか。","also": ["ja-01-copula","ja-01-no"]},{"s": "この川は深くない。","also": ["ja-02-demo-det","ja-04-iadj-neg","ja-16-plain"]},{"s": "今朝の風は冷たかった。","also": ["ja-01-no","ja-08-adj-past","ja-16-plain"]},{"s": "この眺めはいいです。","also": ["ja-01-copula","ja-02-demo-det"]},{"s": "この毛布は軽くて暖かい。","also": ["ja-02-demo-det","ja-16-plain"]},{"s": "この道具は軽く動く。","also": ["ja-02-demo-det","ja-16-plain"]},{"s": "この方法がよいです。","also": ["ja-01-copula","ja-02-demo-det"]}],
-    "neg": [{"s": "この店は静かです。", "near": true}, {"s": "あの町は便利なところだ。", "near": true}, {"s": "庭で犬が歩く。", "near": true}, {"s": "今日は雨です。", "near": true}, {"s": "友人は図書館へ行く。", "near": true}]
+    "pos": [{"s":"空が青い。","also":["ja-16-plain"]},{"s":"このスープは熱いですね。","also":["ja-01-copula","ja-02-demo-det"]},{"s":"古い橋を渡った。","also":["ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s":"この道は長い。","also":["ja-02-demo-det","ja-16-plain"]},{"s":"どちらの道が近いですか。","also":["ja-01-copula","ja-01-no"]},{"s":"この眺めはいいです。","also":["ja-01-copula","ja-02-demo-det"]},{"s":"この毛布は軽くて暖かい。","also":["ja-02-demo-det","ja-16-plain"]},{"s":"この方法がよいです。","also":["ja-01-copula","ja-02-demo-det"]}],
+    "neg": [{"s":"この店は静かです。","near":true},{"s":"あの町は便利なところだ。","near":true},{"s":"庭で犬が歩く。","near":true},{"s":"今日は雨です。","near":true},{"s":"友人は図書館へ行く。","near":true},{"s":"この川は深くない。","near":true},{"s":"今朝の風は冷たかった。","near":true},{"s":"この道具は軽く動く。","near":true}]
   },
   "ja-04-iadj-neg": {
-    "pos": [{"s":"今日は思ったほど寒くない。","also":["ja-16-plain","ja-04-iadj"]},{"s":"この席はあまり広くない。","also":["ja-02-demo-det","ja-16-plain","ja-04-iadj"]},{"s":"冷蔵庫の水は冷たくない。","also":["ja-01-no","ja-16-plain","ja-04-iadj"]},{"s":"この道はそんなに遠くない。","also":["ja-02-demo-det","ja-16-plain","ja-04-iadj"]},{"s":"兄の部屋は明るくない。","also":["ja-01-no","ja-16-plain","ja-04-iadj"]}],
+    "pos": [{"s":"今日は思ったほど寒くない。","also":["ja-16-plain"]},{"s":"この席はあまり広くない。","also":["ja-02-demo-det","ja-16-plain"]},{"s":"冷蔵庫の水は冷たくない。","also":["ja-01-no","ja-16-plain"]},{"s":"この道はそんなに遠くない。","also":["ja-02-demo-det","ja-16-plain"]},{"s":"兄の部屋は明るくない。","also":["ja-01-no","ja-16-plain"]}],
     "neg": [{"s": "この部屋は広い。", "near": true}, {"s": "道は遠かった。", "near": true}, {"s": "駅へ行く。", "near": true}, {"s": "毎朝、日記を書く。", "near": true}, {"s": "休日はよく歩く。", "near": true}]
   },
   "ja-04-iadj-mod": {
@@ -60,7 +60,7 @@
     "neg": [{"s": "私は辛い物をよく食べる。", "near": true}, {"s": "妹は絵を描くのが得意だ。", "near": true}, {"s": "兄は人前で話した。", "near": true}, {"s": "祖父は歌を聞いている。", "near": true}, {"s": "犬は水を飲まなかった。", "near": true}]
   },
   "ja-06-masu": {
-    "pos": [{"s":"母は毎朝六時に起きます。","also":["ja-03-number","ja-03-time"]},{"s":"雨の日はバスを使います。","also":["ja-01-no","ja-06-particle-wo"]},{"s":"週末は家で料理をします。","also":["ja-06-particle-wo","ja-06-particle-de"]},{"s":"どの電車に乗りますか。","also":[]},{"s":"今日は仕事に行きません。","also":[]},{"s":"昨日は早く帰りました。","also":["ja-08-past","ja-04-iadj"]},{"s":"一緒に昼ご飯を食べましょう。","also":["ja-09-volitional","ja-06-particle-wo"]},{"s":"今度、映画を見ませんか。","also":["ja-06-particle-wo"]},{"s":"海では泳いではいけません。","also":["ja-06-particle-de","ja-10-te","ja-12-prohibition"]},{"s":"彼は学生ではありません。","also":["ja-01-copula"]}],
+    "pos": [{"s":"母は毎朝六時に起きます。","also":["ja-03-number","ja-03-time"]},{"s":"雨の日はバスを使います。","also":["ja-01-no","ja-06-particle-wo"]},{"s":"週末は家で料理をします。","also":["ja-06-particle-wo","ja-06-particle-de"]},{"s":"どの電車に乗りますか。","also":[]},{"s":"今日は仕事に行きません。","also":[]},{"s":"昨日は早く帰りました。","also":["ja-08-past"]},{"s":"一緒に昼ご飯を食べましょう。","also":["ja-09-volitional","ja-06-particle-wo"]},{"s":"今度、映画を見ませんか。","also":["ja-06-particle-wo"]},{"s":"海では泳いではいけません。","also":["ja-06-particle-de","ja-10-te","ja-12-prohibition"]},{"s":"彼は学生ではありません。","also":["ja-01-copula"]}],
     "neg": [{"s": "朝はコーヒーを飲む。", "near": true}, {"s": "週末は家で休んだ。", "near": true}, {"s": "明日は新しい本を買う。", "near": true}, {"s": "店の前で少し待った。", "near": true}, {"s": "今度、映画を見ないか。", "near": true}]
   },
   "ja-06-particle-wo": {
@@ -68,7 +68,7 @@
     "neg": [{"s": "猫が窓辺で眠っている。", "near": true}, {"s": "公園で友人と会った。", "near": true}, {"s": "学校へ歩いて行く。", "near": true}, {"s": "弟は新しい本が好きだ。", "near": true}, {"s": "花が庭に咲いた。", "near": true}]
   },
   "ja-06-particle-de": {
-    "pos": [{"s": "図書館で資料を探した。","also": ["ja-06-particle-wo", "ja-16-plain"]},{"s": "このペンで名前を書いて。","also": ["ja-02-demo-det","ja-06-particle-wo","ja-10-te"]},{"s": "友人と駅で待ち合わせた。","also": ["ja-16-plain"]},{"s": "バスで空港へ向かいます。","also": ["ja-06-masu"]},{"s": "台所で母が料理している。","also": ["ja-10-te","ja-11-progressive","ja-16-plain"]},{"s": "浜辺では夕日を撮影する。","also": ["ja-06-particle-wo","ja-16-plain"]},{"s": "図書館でも静かに過ごす。","also": ["ja-16-plain"]}],
+    "pos": [{"s":"図書館で資料を探した。","also":["ja-06-particle-wo","ja-16-plain"]},{"s":"このペンで名前を書いて。","also":["ja-02-demo-det","ja-06-particle-wo","ja-10-te"]},{"s":"友人と駅で待ち合わせた。","also":["ja-16-plain"]},{"s":"バスで空港へ向かいます。","also":["ja-06-masu"]},{"s":"台所で母が料理している。","also":["ja-10-te","ja-11-progressive","ja-16-plain"]},{"s":"浜辺では夕日を撮影する。","also":["ja-06-particle-wo","ja-16-plain"]}],
     "neg": [{"s": "店へ歩いて行きます。", "near": true}, {"s": "家に新しい家具がある。", "near": true}, {"s": "水を一杯飲んだ。", "near": true}, {"s": "春が来るのを待った。", "near": true}, {"s": "駅から家まで自転車に乗った。", "near": true}, {"s": "彼は学生ではありません。", "near": true}, {"s": "彼は去年、学生でした。", "near": true}, {"s": "初心者でも簡単に操作できる。", "near": true}, {"s": "雨が降らないでほしい。", "near": true}, {"s": "妹は本を読んでいる。", "near": true}]
   },
   "ja-06-particle-dir": {
@@ -84,11 +84,11 @@
     "neg": [{"s": "郵便局の隣に銀行がある。", "near": true}, {"s": "駅の近くに新しい店ができた。", "near": true}, {"s": "交番は学校の向かいです。", "near": true}, {"s": "荷物をこちらに置いてください。", "near": true}, {"s": "出発する前に切符を確認した。", "near": true}]
   },
   "ja-08-past": {
-    "pos": [{"s":"昨日、映画を見ました。","also":["ja-06-particle-wo","ja-06-masu"]},{"s":"父は夜遅く帰りました。","also":["ja-04-iadj","ja-06-masu"]},{"s":"その手紙はもう出しました。","also":["ja-02-demo-det","ja-06-masu"]},{"s":"雨で試合が中止になりました。","also":["ja-06-particle-de","ja-06-masu"]},{"s":"昼ご飯を食べませんでした。","also":["ja-06-masu","ja-06-particle-wo"]}],
+    "pos": [{"s":"昨日、映画を見ました。","also":["ja-06-particle-wo","ja-06-masu"]},{"s":"父は夜遅く帰りました。","also":["ja-06-masu"]},{"s":"その手紙はもう出しました。","also":["ja-02-demo-det","ja-06-masu"]},{"s":"雨で試合が中止になりました。","also":["ja-06-particle-de","ja-06-masu"]},{"s":"昼ご飯を食べませんでした。","also":["ja-06-masu","ja-06-particle-wo"]}],
     "neg": [{"s": "毎朝、駅まで走ります。", "near": true}, {"s": "先に会場へ行きましょう。", "near": true}, {"s": "お茶を飲みませんか。", "near": true}, {"s": "静かな部屋で本を読む。", "near": true}, {"s": "今日は家で仕事をします。", "near": true}]
   },
   "ja-08-adj-past": {
-    "pos": [{"s":"昨日は肌寒かった。","also":["ja-16-plain","ja-04-iadj"]},{"s":"その講義は思ったより長かったです。","also":["ja-01-copula","ja-02-demo-det","ja-04-iadj"]},{"s":"彼女の声は優しかった。","also":["ja-01-no","ja-16-plain","ja-04-iadj"]},{"s":"旅は本当に楽しかった。","also":["ja-16-plain","ja-04-iadj"]},{"s":"夜の山道は暗かったです。","also":["ja-01-copula","ja-01-no","ja-04-iadj"]}],
+    "pos": [{"s":"昨日は肌寒かった。","also":["ja-16-plain"]},{"s":"その講義は思ったより長かったです。","also":["ja-01-copula","ja-02-demo-det"]},{"s":"彼女の声は優しかった。","also":["ja-01-no","ja-16-plain"]},{"s":"旅は本当に楽しかった。","also":["ja-16-plain"]},{"s":"夜の山道は暗かったです。","also":["ja-01-copula","ja-01-no"]}],
     "neg": [{"s": "今日は肌寒い。", "near": true}, {"s": "講義は長くない。", "near": true}, {"s": "彼女の声は優しくて落ち着く。", "near": true}, {"s": "旅行は楽しいです。", "near": true}, {"s": "山道は静かな場所だ。", "near": true}]
   },
   "ja-09-invite": {
@@ -100,7 +100,7 @@
     "neg": [{"s": "先に昼ご飯を食べます。", "near": true}, {"s": "先生に相談しませんか。", "near": true}, {"s": "雨が止むまで待ちました。", "near": true}, {"s": "図書館で勉強したいです。", "near": true}, {"s": "駅まで歩くつもりです。", "near": true}]
   },
   "ja-09-desire": {
-    "pos": [{"s":"いつか京都で暮らしたい。","also":["ja-06-particle-de"]},{"s":"今夜は早く寝たいです。","also":["ja-01-copula","ja-08-adj-past","ja-04-iadj"]},{"s":"日本の古い映画を見たい。","also":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s":"来年は資格を取りたいと思っています。","also":["ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-18-opinion"]},{"s":"疲れたので少し休みたい。","also":[]}],
+    "pos": [{"s":"いつか京都で暮らしたい。","also":["ja-06-particle-de"]},{"s":"今夜は早く寝たいです。","also":["ja-01-copula","ja-08-adj-past"]},{"s":"日本の古い映画を見たい。","also":["ja-01-no","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s":"来年は資格を取りたいと思っています。","also":["ja-06-masu","ja-06-particle-wo","ja-10-te","ja-11-progressive","ja-18-opinion"]},{"s":"疲れたので少し休みたい。","also":[]}],
     "neg": [{"s": "いつか京都で暮らします。", "near": true}, {"s": "今夜は早く寝ません。", "near": true}, {"s": "映画を一緒に見ましょう。", "near": true}, {"s": "来年は資格を取るつもりです。", "near": true}, {"s": "疲れたから休みました。", "near": true}]
   },
   "ja-10-verb": {
@@ -132,7 +132,7 @@
     "neg": [{"s": "ここで写真を撮ってください。", "near": true}, {"s": "廊下を走ってはいけません。", "near": true}, {"s": "薬を飲んではいけません。", "near": true}, {"s": "携帯を使いません。", "near": true}, {"s": "箱を開けてもいいですか。", "near": true}]
   },
   "ja-13-obligation": {
-    "pos": [{"s":"毎晩、薬を飲まなければなりません。","also":["ja-06-masu","ja-06-particle-wo","ja-23-cond-ba"]},{"s":"明日までに申込書を出さなければならない。","also":["ja-06-particle-wo","ja-23-cond-ba","ja-16-plain"]},{"s":"学生は図書館で静かにしなければなりません。","also":["ja-06-masu","ja-06-particle-de","ja-23-cond-ba"]},{"s":"早く家に帰らなければなりません。","also":["ja-06-masu","ja-23-cond-ba","ja-04-iadj"]},{"s":"試験の前に十分寝なければなりません。","also":["ja-01-no","ja-06-masu","ja-07-location","ja-14-before","ja-23-cond-ba"]}],
+    "pos": [{"s":"毎晩、薬を飲まなければなりません。","also":["ja-06-masu","ja-06-particle-wo","ja-23-cond-ba"]},{"s":"明日までに申込書を出さなければならない。","also":["ja-06-particle-wo","ja-23-cond-ba","ja-16-plain"]},{"s":"学生は図書館で静かにしなければなりません。","also":["ja-06-masu","ja-06-particle-de","ja-23-cond-ba"]},{"s":"早く家に帰らなければなりません。","also":["ja-06-masu","ja-23-cond-ba"]},{"s":"試験の前に十分寝なければなりません。","also":["ja-01-no","ja-06-masu","ja-07-location","ja-14-before","ja-23-cond-ba"]}],
     "neg": [{"s": "毎晩、薬を飲みます。", "near": true}, {"s": "申込書を出さなくてもいいです。", "near": true}, {"s": "学生は静かにしてください。", "near": true}, {"s": "早く家に帰りました。", "near": true}, {"s": "試験の前に寝たいです。", "near": true}]
   },
   "ja-14-ability": {
@@ -152,7 +152,7 @@
     "neg": [{"s": "週末は掃除をして料理を作る。", "near": true}, {"s": "本を読んでから音楽を聞いた。", "near": true}, {"s": "休みの日は泳ぎます。", "near": true}, {"s": "彼女は歌って踊る。", "near": true}, {"s": "夜は映画を見ましょう。", "near": true}]
   },
   "ja-16-plain": {
-    "pos": [{"s":"猫が窓辺で眠る。","also":["ja-06-particle-de"]},{"s":"この道は駅まで続く。","also":["ja-02-demo-det"]},{"s":"今日は風が強い。","also":["ja-04-iadj"]},{"s":"あの映画は面白い。","also":["ja-02-demo-det","ja-04-iadj"]},{"s":"母が作ったケーキは甘い。","also":["ja-04-iadj"]},"昨日は雨だった。","宿題はまだ終わらなかった。",{"s":"この部屋は広くない。","also":["ja-02-demo-det","ja-04-iadj-neg","ja-04-iadj"]},{"s":"研究員は作業を片付けた。","also":["ja-06-particle-wo"]},{"s":"今夜は月がきれいだ。","also":[]},{"s":"海は冷たかった。","also":["ja-08-adj-past","ja-04-iadj"]},{"s":"職員は所長に報告書を書かせられた。","also":["ja-27-causative","ja-06-particle-wo","ja-27-causative-passive"]}],
+    "pos": [{"s":"猫が窓辺で眠る。","also":["ja-06-particle-de"]},{"s":"この道は駅まで続く。","also":["ja-02-demo-det"]},{"s":"今日は風が強い。","also":["ja-04-iadj"]},{"s":"あの映画は面白い。","also":["ja-02-demo-det","ja-04-iadj"]},{"s":"母が作ったケーキは甘い。","also":["ja-04-iadj"]},"昨日は雨だった。","宿題はまだ終わらなかった。",{"s":"この部屋は広くない。","also":["ja-02-demo-det","ja-04-iadj-neg"]},{"s":"研究員は作業を片付けた。","also":["ja-06-particle-wo"]},{"s":"今夜は月がきれいだ。","also":[]},{"s":"海は冷たかった。","also":["ja-08-adj-past"]},{"s":"職員は所長に報告書を書かせられた。","also":["ja-27-causative","ja-06-particle-wo","ja-27-causative-passive"]}],
     "neg": [{"s": "猫は窓辺で眠ります。", "near": true}, {"s": "この道は駅まで続きます。", "near": true}, {"s": "今日は風が強いです。", "near": true}, {"s": "あの映画は面白かったです。", "near": true}, {"s": "母がケーキを作りました。", "near": true}, {"s": "昨日は雨でした。", "near": true}, {"s": "京都に行ったことがあります。", "near": true}, {"s": "ここで写真を撮らないでください。", "near": true}, {"s": "日が暮れたら、灯台に明かりを点けます。", "near": true}, {"s": "祖母が作ったケーキを販売しています。", "near": true}]
   },
   "ja-16-casual": {
@@ -164,7 +164,7 @@
     "neg": [{"s": "猫は犬より小さい。", "near": true}, {"s": "自転車のほうが早い。", "near": true}, {"s": "春は過ごしやすい。", "near": true}, {"s": "お茶をよく飲む。", "near": true}, {"s": "京都はとても静かです。", "near": true}]
   },
   "ja-17-superlative": {
-    "pos": [{"s":"この町で春がいちばん好きだ。","also":["ja-02-demo-det","ja-05-likes","ja-06-particle-de","ja-16-plain"]},{"s":"三つの中では青い箱が一番大きい。","also":["ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-de","ja-16-plain","ja-01-no"]},{"s":"家族の中で妹がいちばん早く起きる。","also":["ja-01-no","ja-06-particle-de","ja-07-location","ja-16-plain","ja-04-iadj"]},{"s":"一年で一番暑い月は八月です。","also":["ja-01-copula","ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-de","ja-16-plain"]},{"s":"どの料理がいちばん辛いですか。","also":["ja-01-copula","ja-04-iadj"]}],
+    "pos": [{"s":"この町で春がいちばん好きだ。","also":["ja-02-demo-det","ja-05-likes","ja-06-particle-de","ja-16-plain"]},{"s":"三つの中では青い箱が一番大きい。","also":["ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-de","ja-16-plain","ja-01-no"]},{"s":"家族の中で妹がいちばん早く起きる。","also":["ja-01-no","ja-06-particle-de","ja-07-location","ja-16-plain"]},{"s":"一年で一番暑い月は八月です。","also":["ja-01-copula","ja-03-number","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-de","ja-16-plain"]},{"s":"どの料理がいちばん辛いですか。","also":["ja-01-copula","ja-04-iadj"]}],
     "neg": [{"s": "この町では春が好きだ。", "near": true}, {"s": "青い箱は三つの中で大きい。", "near": true}, {"s": "妹は家族の中で早く起きる。", "near": true}, {"s": "八月は暑い月です。", "near": true}, {"s": "この料理はかなり辛いです。", "near": true}]
   },
   "ja-18-opinion": {
@@ -172,7 +172,7 @@
     "neg": [{"s": "明日は雨だそうです。", "near": true}, {"s": "昼定食は安いらしい。", "near": true}, {"s": "彼はもう家に着いたと言った。", "near": true}, {"s": "日本語の発音は難しいです。", "near": true}, {"s": "猫は暗い場所が好きです。", "near": true}]
   },
   "ja-18-quote": {
-    "pos": [{"s":"先生は来週試験をすると言いました。","also":["ja-06-particle-wo","ja-08-past","ja-16-plain","ja-06-masu"]},{"s":"彼女は大丈夫だと言っていた。","also":["ja-10-te","ja-11-progressive","ja-16-plain"]},{"s":"友達が新しい店を見つけたと言う。","also":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s":"母は今日は遅く帰ると言った。","also":["ja-16-plain","ja-04-iadj"]},{"s":"田中さんは休むと言っています。","also":["ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]}],
+    "pos": [{"s":"先生は来週試験をすると言いました。","also":["ja-06-particle-wo","ja-08-past","ja-16-plain","ja-06-masu"]},{"s":"彼女は大丈夫だと言っていた。","also":["ja-10-te","ja-11-progressive","ja-16-plain"]},{"s":"友達が新しい店を見つけたと言う。","also":["ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]},{"s":"母は今日は遅く帰ると言った。","also":["ja-16-plain"]},{"s":"田中さんは休むと言っています。","also":["ja-06-masu","ja-10-te","ja-11-progressive","ja-16-plain"]}],
     "neg": [{"s": "先生は試験をすると思います。", "near": true}, {"s": "彼女は大丈夫です。", "near": true}, {"s": "友達が新しい店を見つけました。", "near": true}, {"s": "母は今日は遅く帰ります。", "near": true}, {"s": "田中さんは休むそうです。", "near": true}]
   },
   "ja-19-relative": {
@@ -200,15 +200,15 @@
     "neg": [{"s": "先に昼ご飯を食べましょう。", "near": true}, {"s": "一度、先生に相談しましょう。", "near": true}, {"s": "雨が止むまで待ちましょう。", "near": true}, {"s": "図書館で一緒に勉強しましょう。", "near": true}, {"s": "駅まで歩きましょうか。", "near": true}]
   },
   "ja-22-plan": {
-    "pos": [{"s":"来年、日本で働くつもりです。","also":["ja-01-copula","ja-06-particle-de"]},{"s":"週末は友達と料理するつもりだ。","also":["ja-16-plain"]},{"s":"今夜は早く寝るつもりです。","also":["ja-01-copula","ja-04-iadj"]},{"s":"駅で先生に会うつもりだった。","also":["ja-06-particle-de","ja-16-plain"]},{"s":"新しい自転車を買うつもりです。","also":["ja-01-copula","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]}],
+    "pos": [{"s":"来年、日本で働くつもりです。","also":["ja-01-copula","ja-06-particle-de"]},{"s":"週末は友達と料理するつもりだ。","also":["ja-16-plain"]},{"s":"今夜は早く寝るつもりです。","also":["ja-01-copula"]},{"s":"駅で先生に会うつもりだった。","also":["ja-06-particle-de","ja-16-plain"]},{"s":"新しい自転車を買うつもりです。","also":["ja-01-copula","ja-04-iadj","ja-04-iadj-mod","ja-06-particle-wo","ja-16-plain"]}],
     "neg": [{"s": "来年、日本で働きます。", "near": true}, {"s": "週末は友達と料理する予定です。", "near": true}, {"s": "今夜は早く寝たいです。", "near": true}, {"s": "駅で先生に会いました。", "near": true}, {"s": "自転車を買いましょう。", "near": true}]
   },
   "ja-23-cond-tara": {
-    "pos": [{"s":"雨が降ったら、試合は中止です。","also":["ja-01-copula"]},{"s":"時間があったら一緒に昼ご飯を食べよう。","also":["ja-06-particle-wo","ja-22-volitional"]},{"s":"安かったらその靴を買います。","also":["ja-02-demo-det","ja-06-masu","ja-06-particle-wo","ja-08-adj-past","ja-04-iadj"]},{"s":"本を読んだら返してください。","also":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},{"s":"泳いだら休みましょう。","also":["ja-09-volitional","ja-06-masu"]}],
+    "pos": [{"s":"雨が降ったら、試合は中止です。","also":["ja-01-copula"]},{"s":"時間があったら一緒に昼ご飯を食べよう。","also":["ja-06-particle-wo","ja-22-volitional"]},{"s":"安かったらその靴を買います。","also":["ja-02-demo-det","ja-06-masu","ja-06-particle-wo","ja-08-adj-past"]},{"s":"本を読んだら返してください。","also":["ja-06-particle-wo","ja-10-te","ja-10-te-request"]},{"s":"泳いだら休みましょう。","also":["ja-09-volitional","ja-06-masu"]}],
     "neg": [{"s": "雨が降れば試合は中止です。", "near": true}, {"s": "時間があるとき昼ご飯を食べよう。", "near": true}, {"s": "安いのでその靴を買います。", "near": true}, {"s": "駅に着く前に電話します。", "near": true}, {"s": "暇だから手伝います。", "near": true}]
   },
   "ja-23-cond-ba": {
-    "pos": [{"s":"時間があれば、あとで電話します。","also":["ja-02-demo","ja-06-masu","ja-06-particle-de"]},{"s":"この靴は安ければ買いたい。","also":["ja-02-demo-det","ja-09-desire","ja-04-iadj"]},{"s":"春になれば桜が咲く。","also":["ja-16-plain"]},{"s":"毎日練習すれば上手になります。","also":["ja-06-masu"]},{"s":"早く寝れば明日は元気だろう。","also":["ja-04-iadj"]}],
+    "pos": [{"s":"時間があれば、あとで電話します。","also":["ja-02-demo","ja-06-masu","ja-06-particle-de"]},{"s":"この靴は安ければ買いたい。","also":["ja-02-demo-det","ja-09-desire"]},{"s":"春になれば桜が咲く。","also":["ja-16-plain"]},{"s":"毎日練習すれば上手になります。","also":["ja-06-masu"]},{"s":"早く寝れば明日は元気だろう。","also":[]}],
     "neg": [{"s": "時間があったら、あとで電話します。", "near": true}, {"s": "この靴が安いので買った。", "near": true}, {"s": "春になると桜が咲く。", "near": true}, {"s": "毎日練習したら上手になった。", "near": true}, {"s": "早く寝る前に水を飲む。", "near": true}]
   },
   "ja-23-cond-to": {
@@ -224,7 +224,7 @@
     "neg": [{"s": "明日は雪のようです。", "near": true}, {"s": "彼は来月引っ越すらしい。", "near": true}, {"s": "この店のケーキは有名だと思う。", "near": true}, {"s": "先生は今日は休みです。", "near": true}, {"s": "あの映画は面白そうです。", "near": true}]
   },
   "ja-25-appearance": {
-    "pos": [{"s":"空が暗くなってきたので雨が降るようです。","also":["ja-01-copula","ja-10-te","ja-04-iadj"]},{"s":"彼は元気なようです。","also":["ja-01-copula"]},{"s":"この店の昼ご飯は安いようだ。","also":["ja-01-no","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},{"s":"猫は眠いようだ。","also":["ja-04-iadj","ja-16-plain"]},{"s":"電車はもう出発したようです。","also":["ja-01-copula"]}],
+    "pos": [{"s":"空が暗くなってきたので雨が降るようです。","also":["ja-01-copula","ja-10-te"]},{"s":"彼は元気なようです。","also":["ja-01-copula"]},{"s":"この店の昼ご飯は安いようだ。","also":["ja-01-no","ja-02-demo-det","ja-04-iadj","ja-16-plain"]},{"s":"猫は眠いようだ。","also":["ja-04-iadj","ja-16-plain"]},{"s":"電車はもう出発したようです。","also":["ja-01-copula"]}],
     "neg": [{"s": "空が暗いから雨が降るそうです。", "near": true}, {"s": "彼は元気らしい。", "near": true}, {"s": "昼ご飯は安いと思う。", "near": true}, {"s": "猫は眠いです。", "near": true}, {"s": "電車はもう出発した。", "near": true}]
   },
   "ja-25-likely": {
@@ -240,7 +240,7 @@
     "neg": [{"s": "先生は学生に立つように言った。", "near": true}, {"s": "母は子どもに野菜を食べてもらった。", "near": true}, {"s": "選手が自分で走った。", "near": true}, {"s": "弟は自分の部屋を掃除した。", "near": true}, {"s": "新人は店長に電話した。", "near": true}]
   },
   "ja-27-causative-passive": {
-    "pos": [{"s":"私は母に野菜を食べさせられた。","also":["ja-06-particle-wo","ja-27-causative","ja-16-plain"]},{"s":"学生は先生に毎朝走らせられました。","also":["ja-08-past","ja-27-causative","ja-06-masu"]},{"s":"子どもは苦手な勉強をさせられた。","also":["ja-05-na-adj","ja-06-particle-wo","ja-27-causative","ja-16-plain"]},{"s":"私は会議の後で長く待たせられた。","also":["ja-01-no","ja-06-particle-de","ja-27-causative","ja-16-plain","ja-04-iadj"]},{"s":"弟は父に部屋を掃除させられた。","also":["ja-06-particle-wo","ja-27-causative","ja-16-plain"]}],
+    "pos": [{"s":"私は母に野菜を食べさせられた。","also":["ja-06-particle-wo","ja-27-causative","ja-16-plain"]},{"s":"学生は先生に毎朝走らせられました。","also":["ja-08-past","ja-27-causative","ja-06-masu"]},{"s":"子どもは苦手な勉強をさせられた。","also":["ja-05-na-adj","ja-06-particle-wo","ja-27-causative","ja-16-plain"]},{"s":"私は会議の後で長く待たせられた。","also":["ja-01-no","ja-06-particle-de","ja-27-causative","ja-16-plain"]},{"s":"弟は父に部屋を掃除させられた。","also":["ja-06-particle-wo","ja-27-causative","ja-16-plain"]}],
     "neg": [{"s": "母は私に野菜を食べさせた。", "near": true}, {"s": "先生は学生を毎朝走らせた。", "near": true}, {"s": "子どもは自分から勉強を始めた。", "near": true}, {"s": "会議の後で長く待った。", "near": true}, {"s": "弟は父に部屋を掃除するよう言われた。", "near": true}]
   },
   "ja-28-honorific": {

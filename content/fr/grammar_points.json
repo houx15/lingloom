@@ -347,7 +347,7 @@
         ],
         [
           {
-            "s_re": ".*(?:ais|ait|ions|iez|aient|ai|as|a|âmes|âtes|èrent)$"
+            "s_re": ".*(?:ais|ait|aient|ai|as|a|âmes|âtes|èrent)$"
           }
         ],
         [
