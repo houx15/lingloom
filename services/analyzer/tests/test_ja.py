@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from services.analyzer.app.ja import (
     _pos,
     load_overrides,
