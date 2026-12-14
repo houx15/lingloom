@@ -103,6 +103,10 @@
       {
         "s": "La rivière est ici.",
         "also": ["fr-01-etre"]
+      },
+      {
+        "s": "Je me lève à l'aube.",
+        "also": ["fr-04-er-present","fr-09-preposition-a","fr-11-reflexive"]
       }
     ],
     "neg": [
@@ -293,6 +297,10 @@
       {
         "s": "Il habite dans une grande maison.",
         "also": ["fr-01-article","fr-04-er-present"]
+      },
+      {
+        "s": "Le vieux Québec reste vivant.",
+        "also": ["fr-01-gender"]
       }
     ],
     "neg": [
@@ -314,6 +322,18 @@
       },
       {
         "s": "Il habite dans une maison immense.",
+        "near": true
+      },
+      {
+        "s": "Le rideau rouge cache la fenêtre.",
+        "near": true
+      },
+      {
+        "s": "Une carte ancienne repose sur la table.",
+        "near": true
+      },
+      {
+        "s": "Le vélo électrique attend dehors.",
         "near": true
       }
     ]
@@ -339,6 +359,10 @@
       {
         "s": "Les enfants jouent dans la cour.",
         "also": ["fr-01-article"]
+      },
+      {
+        "s": "Deux amis discutent dans le jardin.",
+        "also": ["fr-01-article","fr-06-number"]
       }
     ],
     "neg": [
@@ -842,7 +866,7 @@
       },
       {
         "s": "Les enfants aiment prendre des cours de dessin.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article", "fr-04-er-present"]
       },
       {
         "s": "Tu veux prendre ce livre.",
@@ -965,7 +989,7 @@
     "pos": [
       {
         "s": "Ils jouent au basket après l'école.",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present", "fr-01-article"]
       },
       {
         "s": "Je vais au bureau à pied.",
@@ -1015,7 +1039,7 @@
       },
       {
         "s": "Elle passe l'après-midi chez son amie.",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present", "fr-01-article"]
       },
       {
         "s": "Le colis est resté chez le gardien.",
@@ -1292,7 +1316,7 @@
       },
       {
         "s": "Nous avons vendu l'ancien canapé.",
-        "also": ["fr-02-avoir"]
+        "also": ["fr-02-avoir", "fr-01-article"]
       },
       {
         "s": "Les élèves ont compris la consigne.",
@@ -1569,7 +1593,7 @@
       },
       {
         "s": "Tu lui racontes toute l'histoire ?",
-        "also": ["fr-05-question-forms"]
+        "also": ["fr-05-question-forms", "fr-01-article"]
       },
       {
         "s": "Le serveur lui apporte un verre d'eau.",
@@ -1920,7 +1944,7 @@
       },
       {
         "s": "Elle finira ses études l'année prochaine.",
-        "also": []
+        "also": ["fr-01-article"]
       },
       {
         "s": "Nous irons au bord de la mer en août.",

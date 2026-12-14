@@ -88,6 +88,16 @@
             "pos": "NOUN",
             "gap": 2
           }
+        ],
+        [
+          {
+            "s": "l'",
+            "pos": "DET"
+          },
+          {
+            "pos": "NOUN",
+            "gap": 2
+          }
         ]
       ]
     }
@@ -230,7 +240,10 @@
             "opt": true
           },
           {
-            "pos": "NOUN"
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
           }
         ],
         [
@@ -251,7 +264,10 @@
             "opt": true
           },
           {
-            "pos": "NOUN"
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
           }
         ]
       ]
@@ -278,6 +294,27 @@
               "VerbForm": "Fin"
             }
           }
+        ],
+        [
+          {
+            "pos": [
+              "DET",
+              "NUM"
+            ]
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "dep": "nsubj",
+            "gap": 1
+          },
+          {
+            "lemma_re": ".+er",
+            "s_re": ".+ent",
+            "dep": "ROOT"
+          }
         ]
       ],
       "not": [
@@ -298,6 +335,27 @@
               "renvoyer"
             ],
             "s_re": ".*rrons$"
+          }
+        ],
+        [
+          {
+            "pos": [
+              "DET",
+              "NUM"
+            ]
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "dep": "nsubj",
+            "gap": 1
+          },
+          {
+            "lemma": "aller",
+            "s_re": ".+ent",
+            "dep": "ROOT"
           }
         ]
       ]
