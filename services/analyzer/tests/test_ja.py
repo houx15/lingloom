@@ -409,3 +409,31 @@ def test_new_reading_overrides_cover_inflected_辛い() -> None:
     )
     assert [token.extras["reading"] for token in tokens] == ["つらく", "つらかっ"]
     assert ambiguous == [0, 1]
+
+
+@pytest.mark.parametrize(
+    ("number", "counter", "expected"),
+    [
+        ("三", "泊", "さんぱく"),
+        ("三", "発", "さんぱつ"),
+        ("何", "泊", "なんぱく"),
+        ("何", "発", "なんぱつ"),
+    ],
+)
+def test_泊_and_発_use_p_forms_after_three_and_何(
+    number: str,
+    counter: str,
+    expected: str,
+) -> None:
+    number_reading = "ナン" if number == "何" else "サン"
+    number_pos = ("名詞", "代名詞") if number == "何" else ("名詞", "数詞")
+    counter_reading = "ハク" if counter == "泊" else "ハツ"
+    tokens, _ = _tokenize_morphs(
+        FakeMorph(number, number_pos, number_reading),
+        FakeMorph(
+            counter,
+            ("名詞", "接尾辞", "助数詞"),
+            counter_reading,
+        ),
+    )
+    assert "".join(token.extras["reading"] for token in tokens) == expected
