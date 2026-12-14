@@ -330,6 +330,32 @@ def test_contextual_japanese_readings() -> None:
     assert [token.extras["reading"] for token in tokens] == ["よん", "ぶん", "の", "いち"]
 
     tokens, _ = _tokenize_morphs(
+        FakeMorph("五", ("名詞", "数詞"), "ゴ"),
+        FakeMorph("分", ("接尾辞", "名詞的", "サ変可能", "*", "*", "*"), "フン"),
+        FakeMorph("の", ("助詞", "格助詞"), "ノ"),
+        FakeMorph("休憩", ("名詞", "一般"), "キュウケイ"),
+    )
+    assert [token.extras["reading"] for token in tokens] == [
+        "ご",
+        "ふん",
+        "の",
+        "きゅうけい",
+    ]
+
+    tokens, _ = _tokenize_morphs(
+        FakeMorph("四", ("名詞", "数詞"), "ヨン"),
+        FakeMorph("分", ("接尾辞", "名詞的", "サ変可能", "*", "*", "*"), "フン"),
+        FakeMorph("の", ("助詞", "格助詞"), "ノ"),
+        FakeMorph("三", ("名詞", "数詞"), "サン"),
+    )
+    assert [token.extras["reading"] for token in tokens] == [
+        "よん",
+        "ぶん",
+        "の",
+        "さん",
+    ]
+
+    tokens, _ = _tokenize_morphs(
         FakeMorph("お腹", ("名詞", "一般"), "オナカ"),
         FakeMorph("が", ("助詞", "格助詞"), "ガ"),
         FakeMorph("空き", ("動詞", "一般"), "アキ"),

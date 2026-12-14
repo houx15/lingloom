@@ -233,6 +233,7 @@ def _counter_parts(
     counter: str,
     next_surface: str | None,
     after_month: bool,
+    fraction: bool,
 ) -> tuple[str, str] | None:
     base_counter = _COUNTERS.get(counter)
     if base_counter is None:
@@ -242,7 +243,7 @@ def _counter_parts(
         if counter in _H_ROW:
             suffix = _H_ROW[counter][2]
         elif counter == "分":
-            suffix = "ぷん"
+            suffix = "ぶん" if fraction else "ぷん"
         elif counter == "階":
             suffix = "がい"
         elif counter == "足":
@@ -278,7 +279,7 @@ def _counter_parts(
         elif _is_ten_multiple(number, value):
             prefix, suffix = _contract_tens(reading), _H_ROW[counter][1]
     elif counter == "分":
-        if next_surface == "の":
+        if fraction:
             suffix = "ぶん"
         elif hundred_tail:
             prefix, suffix = _contract_hundred(reading), "ぷん"
@@ -421,13 +422,23 @@ def _rewrite_group(
         if next_index is not None and next_index + 1 < len(morphs)
         else None
     )
+    after_next_surface = (
+        morphs[next_index + 2][0]
+        if next_index is not None and next_index + 2 < len(morphs)
+        else None
+    )
+    fraction = (
+        next_surface == "の"
+        and after_next_surface is not None
+        and _NUMERAL_RE.fullmatch(after_next_surface) is not None
+    )
     previous_index = number_indices[0] - 1
     if previous_index >= 0 and morphs[previous_index][0] == "の":
         previous_index -= 1
     previous_surface = morphs[previous_index][0] if previous_index >= 0 else ""
     after_month = previous_surface.endswith("月")
 
-    parts = _counter_parts(number, counter, next_surface, after_month)
+    parts = _counter_parts(number, counter, next_surface, after_month, fraction)
     if parts is None:
         return
     prefix, suffix = parts
