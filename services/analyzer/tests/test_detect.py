@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from services.analyzer.app.detect import find_grammar, point_count
 from services.analyzer.app.tokens import AnalyzedToken
 
@@ -47,6 +50,77 @@ def test_matcher_supports_internal_morphology_and_conjugation() -> None:
     assert "conj" not in tokens[0].public()
     assert "tag" not in tokens[0].public()
     assert "ctype" not in tokens[0].public()
+
+
+def test_french_er_present_fallback_and_past_exclusions() -> None:
+    root = Path(__file__).resolve().parents[3]
+    points = json.loads(
+        (root / "content" / "fr" / "grammar_points.json").read_text(encoding="utf-8")
+    )
+    detector = next(
+        point["detector"] for point in points if point["id"] == "fr-04-er-present"
+    )
+
+    assert point_count(
+        detector,
+        [token("parle", "parler", "VERB", {"VerbForm": "Fin"})],
+    ) == 1
+    assert point_count(detector, [token("parle", "parler", "VERB")]) == 1
+    assert point_count(
+        detector,
+        [token("parlée", "parler", "VERB", {"VerbForm": "Part"})],
+    ) == 0
+    assert point_count(
+        detector,
+        [
+            token(
+                "mangeaient",
+                "manger",
+                "VERB",
+                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+            )
+        ],
+    ) == 0
+    for surface in ("visitais", "visita"):
+        assert point_count(
+            detector,
+            [
+                token(
+                    surface,
+                    "visiter",
+                    "VERB",
+                    {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+                )
+            ],
+        ) == 0
+    assert point_count(
+        detector,
+        [
+            token("payaient", "payer", "VERB"),
+        ],
+    ) == 0
+    assert point_count(
+        detector,
+        [
+            token(
+                "paient",
+                "payer",
+                "VERB",
+                {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+            )
+        ],
+    ) == 1
+    assert point_count(
+        detector,
+        [
+            token(
+                "parlèrent",
+                "parler",
+                "VERB",
+                {"Mood": "Ind", "VerbForm": "Fin"},
+            )
+        ],
+    ) == 0
 
 
 def test_matcher_supports_prefix_tags_conjugation_type_and_lemma_regex() -> None:

@@ -810,6 +810,19 @@
               "AUX"
             ]
           }
+        ],
+        [
+          {
+            "lemma": "costar",
+            "s": [
+              "cuesta",
+              "cuestan",
+              "cuesto",
+              "cuestas",
+              "costáis"
+            ],
+            "pos": "VERB"
+          }
         ]
       ]
     }
@@ -1018,7 +1031,7 @@
               "los",
               "las"
             ],
-            "gap": 1
+            "gap": 0
           }
         ]
       ]
