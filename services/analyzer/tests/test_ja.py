@@ -396,9 +396,16 @@ def test_new_reading_overrides_cover_inflected_辛い() -> None:
     assert ambiguous == [3]
 
     tokens, ambiguous = _tokenize_morphs(
+        FakeMorph("辛い", ("形容詞", "一般"), "ツライ"),
+        overrides=overrides,
+    )
+    assert [token.extras["reading"] for token in tokens] == ["つらい"]
+    assert ambiguous == [0]
+
+    tokens, ambiguous = _tokenize_morphs(
         FakeMorph("辛く", ("形容詞", "一般"), "ツラク", "辛い"),
         FakeMorph("辛かっ", ("形容詞", "一般"), "ツラカッ", "辛い"),
         overrides=overrides,
     )
-    assert [token.extras["reading"] for token in tokens] == ["からく", "からかっ"]
+    assert [token.extras["reading"] for token in tokens] == ["つらく", "つらかっ"]
     assert ambiguous == [0, 1]

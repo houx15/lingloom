@@ -124,21 +124,38 @@ def tokenize(
             if isinstance(lemma_override, dict) and lemma_override.get("ambiguous"):
                 override = lemma_override
         morph_overrides.append(override)
-        reading = override["readings"][0] if isinstance(override, dict) else override
+        sudachi_reading = to_hiragana(
+            reading_form if reading_form and reading_form != "*" else surface
+        )
+        override_readings = (
+            override["readings"] if isinstance(override, dict) else []
+        )
+        ambiguous_override = (
+            isinstance(override, dict) and override.get("ambiguous")
+        )
+        reading = override_readings[0] if isinstance(override, dict) else override
         if reading is None:
-            reading = to_hiragana(
-                reading_form if reading_form and reading_form != "*" else surface
-            )
-        if (
+            reading = sudachi_reading
+        inflected_adjective = (
             isinstance(override, dict)
             and surface != dictionary_form
             and dictionary_form.endswith("い")
             and surface.startswith(dictionary_form[:-1])
-            and reading.endswith("い")
-        ):
+        )
+        if inflected_adjective:
             suffix = to_hiragana(surface[len(dictionary_form) - 1 :])
             if suffix:
-                reading = f"{reading[:-1]}{suffix}"
+                inflected_readings = [
+                    f"{option[:-1]}{suffix}" if option.endswith("い") else option
+                    for option in override_readings
+                ]
+                reading = (
+                    sudachi_reading
+                    if ambiguous_override and sudachi_reading in inflected_readings
+                    else inflected_readings[0]
+                )
+        elif ambiguous_override and sudachi_reading in override_readings:
+            reading = sudachi_reading
         readings.append(reading)
 
     readings = rewrite_readings(morphs, readings, morph_overrides)
