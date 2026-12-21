@@ -24,6 +24,15 @@ describe("Design tokens only (AC-11.2)", () => {
   });
 });
 
+describe("Owner taste: no emoji", () => {
+  it("no emoji in pages, components, library code or interface text", () => {
+    const files = ["app", "components", "lib", "messages"].flatMap((dir) => walk(path.join(ROOT, dir))).filter((f) => /\.(tsx?|json)$/.test(f));
+    const emoji = /\p{Extended_Pictographic}|\uFE0F/u;
+    const offenders = files.filter((f) => emoji.test(fs.readFileSync(f, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("Language packs stay out of core (AC-F16.1)", () => {
   it("lib/core does not import language content", () => {
     const files = walk(path.join(ROOT, "lib/core"));

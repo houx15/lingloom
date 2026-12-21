@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Eye, Lightbulb, Send, Volume2 } from "lucide-react";
+import { Calendar, Check, Coffee, Compass, Eye, Lightbulb, MessageCircle, Palette, Send, Sun, UserRound, Volume2 } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill } from "@/components/ui";
 import { AidedInput } from "@/components/AidedInput";
@@ -17,6 +17,15 @@ import { buildAllowedGrammarPoints, converseTurn, localizeExplanation, type Conv
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
+
+const SCENARIO_ICON: Record<string, typeof UserRound> = {
+  intro: UserRound,
+  hobby: Palette,
+  order: Coffee,
+  way: Compass,
+  plan: Calendar,
+  weekend: Sun,
+};
 
 type Msg = {
   from: "ai" | "me";
@@ -137,7 +146,7 @@ export default function Conversation() {
           <div className="mt-4 grid grid-cols-2 gap-2">
             {SCENARIOS.map((s) => (
               <Card key={s.id} onClick={() => begin(s.id)}>
-                <p className="text-2xl" aria-hidden>{s.emoji}</p>
+                {(() => { const Icon = SCENARIO_ICON[s.id] ?? MessageCircle; return <Icon size={24} className="text-ink-2" aria-hidden />; })()}
                 <p className="mt-2 font-semibold">{L(s.title)}</p>
               </Card>
             ))}

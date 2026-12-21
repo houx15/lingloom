@@ -36,7 +36,21 @@
     "sendFailed": "无法发送登录链接，请重试。",
     "callback": "正在完成登录…",
     "callbackError": "登录链接无效或已过期。",
-    "continue": "返回登录"
+    "continue": "返回登录",
+    "tabLink": "邮件链接",
+    "tabPassword": "密码",
+    "passwordTitle": "用密码登录",
+    "passwordSub": "用邮箱和密码登录。密码需要在浏览器里登录一次后，到“我的”页设置。",
+    "password": "密码",
+    "passwordPlaceholder": "密码",
+    "signIn": "登录",
+    "signingIn": "正在登录…",
+    "noPasswordYet": "还没有密码？在 Safari 里用邮件链接登录，然后到“我的”页设置密码。",
+    "linkInAppNote": "在主屏幕应用里，邮件链接会用 Safari 打开，回不到这里。请改用密码登录。",
+    "usePasswordInstead": "打不开邮件链接？改用密码登录",
+    "invalidCredentials": "邮箱或密码不正确。",
+    "emailNotConfirmed": "这个邮箱还没验证过：请先在浏览器里点一次邮件里的登录链接。",
+    "tooManyAttempts": "尝试次数太多，请几分钟后再试。"
   },
   "sync": {
     "failure": "同步失败，稍后重试"
@@ -144,7 +158,11 @@
     "chatLocked": "完成主题 {n} 后解锁",
     "chatPreview": "预览 AI 对话（原型）",
     "intro": "入门模块",
-    "introSub": "字母、发音与口诀"
+    "introSub": "字母、发音与口诀",
+    "guestNote": "未登录时读的是内置示例文本；登录后可以按你的话题生成新文本。",
+    "sampleDone": "{n} 篇示例文本都已读完。登录后可以按你的话题生成新文本。",
+    "localNote": "这个地址没有连接生成服务，只能读内置示例文本。",
+    "loginToGenerate": "去登录"
   },
   "pipeline": {
     "title": "织织正在写…",
@@ -202,13 +220,12 @@
     "addN": "加入复习（{n}）",
     "outputTitle": "用本周语法说一句",
     "outputPh": "写一两句…",
-    "voice": "语音输入（识别后可确认修改）",
     "submit": "提交批改",
     "skipOutput": "这次先跳过",
     "correct": "正确！",
     "hasErrors": "有 {n} 处可以改进",
     "corrected": "改正后",
-    "errorCard": "已生成 {n} 张纠错卡，会出现在复习中。",
+    "errorCard": "把改正后的句子再读一遍。",
     "likeCorrection": "批改有帮助吗？",
     "finish": "完成本段",
     "doneTitle": "这一段完成了",
@@ -218,7 +235,8 @@
     "doneEx": "练习正确",
     "backHome": "回到今日",
     "continueSeries": "再来一段",
-    "toWords": "下一步：生词"
+    "toWords": "下一步：生词",
+    "fillSample": "填入一句示例"
   },
   "reader": {
     "tip": "点任意一个词查看释义和读音；浅色底的是生词。",
@@ -530,7 +548,19 @@
     "delete": "删除账号",
     "deleteConfirm": "会删除你的全部数据，包括录音，无法恢复。确定吗？",
     "deleteYes": "删除",
-    "deleteFailed": "删除账号失败，请稍后重试。"
+    "deleteFailed": "删除账号失败，请稍后重试。",
+    "setPassword": "设置密码",
+    "setPasswordSub": "设置后，添加到主屏幕的应用也能直接登录，不必等邮件链接。",
+    "newPassword": "新密码",
+    "confirmPassword": "再输一次",
+    "savePassword": "保存密码",
+    "passwordSaved": "密码已设置。",
+    "passwordMismatch": "两次输入不一致。",
+    "passwordShort": "密码至少 8 位。",
+    "passwordFailed": "设置密码失败：{msg}",
+    "cancel": "取消",
+    "installTitle": "添加到主屏幕",
+    "installSub": "在 Safari 底部点“分享”，选“添加到主屏幕”。主屏幕应用和 Safari 的进度各存各的：选一个长期用，登录后两边会同步。"
   },
   "library": {
     "where": "文本库",
