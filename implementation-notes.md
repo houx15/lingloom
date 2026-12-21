@@ -46,3 +46,29 @@ Not changed on purpose: FSRS parameters, page layouts, the sample content, the a
 - Login page with Supabase configured: wrong password against the real project shows "邮箱或密码不正确。"; `/me` shows account, set-password (after sign-in) and the install hint. A real sign-in was not possible (no account).
 
 Not verified: real sign-in, cloud sync, AI generation (needs the owner's account and the function secrets), standalone mode on a real iPhone.
+
+## Round 1 (after the Codex review of 08c4669)
+
+The review found that the account flow could lose progress: a password login pasted the cloud copy over the device, a failed write was forgotten and then overwritten on the next launch, and sign-out reset the device. Root cause in one line: the pull replaced local state, and pending writes lived only in memory and were cleared before the push.
+
+**What changed**
+
+1. **Outbox (`lib/sync.ts`, `outbox` in the store).** Every change to a synced slice is recorded per row key in a persisted outbox and only cleared by `acknowledge` after its write succeeded. A key changed again while its write was in flight stays pending. Slices are written independently, so one failing table does not hold the others back. Retries: 5 s, 15 s, 30 s, 60 s, then every 5 min, and immediately on `online`, `pageshow` and coming back to the foreground.
+2. **Merge instead of replace (`mergeSnapshot`, `initializeUserSync`).** Same account: only outbox keys are kept over the cloud copy, everything else takes the cloud. Guest data: every local row merges into the account (cards: the later `last_review` wins; activity: per-field max and union of kinds; profile only once the guest actually onboarded). Another account's data is set aside under that account. Whatever the device last kept for an account (a sign-out with unsynced work) is overlaid on top. A safety copy of the guest data and of each owner is kept in `lingloom-owner-snapshots`.
+3. **Launch while offline with the account's own data** keeps recording changes; the pull and reconciliation happen when the cloud answers. With guest or someone else's data on the device, the app waits for the cloud before switching.
+4. **Unsynced status** on the account card (`N 项更改还没同步，会自动重试`) and under the home header until acknowledged; the toast now tells the truth.
+5. **Reauthentication** follows auth-js 2.120: on `reauthentication_needed` call `reauthenticate()` (emailed code), show the code field, then `updateUser({ password, nonce })`. Delivery failures are shown with a resend button; a wrong code gets its own message.
+6. **Generation** is keyed to the attempt alone and reads everything else from the store, so session updates from the visible-time clock no longer abort and restart the request.
+7. **Midnight**: `useNow()` re-reads the clock at local midnight, on `visibilitychange`, `pageshow`, `focus` and `online`; stats, streaks and the home page derive their date from it. A card is scheduled from the moment it is rated.
+8. **Model routing** (`routing.ts`): the configured `LLM_MODEL` is used for either API format and every task; hard-coded vendor lists and per-task overrides are gone. Only budgets stay per task.
+9. Nits: the grade buttons show the effective next eligibility (`本轮稍后` for forgot, `明天` for a card that stays in short-term learning, the real interval otherwise); `pickText` offers an unread sample before a reread and labels the reread.
+
+Removed: `lib/loginIntent.ts`, `lib/syncPolicy.ts` (the intent only migrated to a fresh profile; the merge covers every case).
+
+**Verification**
+
+- `pnpm lint` 0 errors / 4 pre-existing warnings; `pnpm typecheck` clean; `pnpm test` 12 files, 154 tests (18 in `tests/unit/sync-outbox.test.ts`: both reviewer blockers, the second-device variants, sign-out with pending work, merge rules, outbox bookkeeping).
+- `deno test` 51 passed; `pytest services/analyzer` 250 passed; reading evals pass.
+- `tests/e2e/sync-flow.mjs` (new) drives the real UI at iPhone size against `tests/e2e/supabase-double.mjs` (a loopback GoTrue + PostgREST stand-in with scripted failures): 26 checks passed in WebKit and in Chromium, 0 page errors. Scenarios: A guest to a set-up account; B writes fail, page killed, relaunch, then retry; C sign-out with pending work; D second device with older data; E reauthentication code; F generation with two background rounds (1 request); G1 home open over midnight; G2 card shown at 23:59 and rated at 00:05. Screenshots: `docs/screenshots-sync/`.
+- `tests/e2e/daily-flow.mjs`: 21 checks passed in WebKit and Chromium on the plain build served at `http://100.109.120.56:3210/`.
+- Not verified: the real Supabase project (no account), a physical iPhone.

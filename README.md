@@ -31,6 +31,17 @@ node tests/e2e/daily-flow.mjs            # WebKit；BROWSER=chromium 换内核
 
 脚本只操作真实界面，把浏览器时钟拨到第二天，每一步截图到 `.e2e-shots/`，并检查进度是否保存、第二天是否有到期复习。
 
+### 账号与同步场景（本地 Supabase 替身）
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:4390 NEXT_PUBLIC_SUPABASE_ANON_KEY=test-anon-key \
+NEXT_PUBLIC_GENERATE_URL=http://127.0.0.1:4390/functions/v1/generate pnpm build
+pnpm serve --host 127.0.0.1 --port 3211 &
+node tests/e2e/sync-flow.mjs        # 自己在 4390 端口起一个 Supabase 替身
+```
+
+复现评审里报告的几条路径：访客进度登录后是否还在、云端写入失败后杀掉页面再打开、同步失败时退出登录、旧数据的第二台设备、设置密码需要邮箱验证码、生成途中切到后台、跨过午夜。截图在 `.e2e-sync-shots/`。
+
 ## 原型覆盖的界面
 
 | 区域 | 路由 | 对应规格 |

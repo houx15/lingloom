@@ -8,12 +8,12 @@
 //
 // Env: BASE (default http://127.0.0.1:3210), BROWSER=webkit|chromium (default webkit, closest to iOS Safari),
 //      OUT (screenshot directory), START (ISO timestamp for day 1, default: 08:00 today).
-import { webkit, chromium, devices } from "playwright";
+import { webkit, chromium } from "playwright";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { WORDS } from "../../lib/content/index.ts";
 import { JA_TEXTS } from "../../lib/content/ja.ts";
+import { PHONE, answerCard as answerOn, bodyText as bodyOf, click as clickOn, dayKey as keyOf, store as storeOf } from "./ui-helpers.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const BASE = process.env.BASE ?? "http://127.0.0.1:3210";
@@ -29,7 +29,6 @@ fs.mkdirSync(OUT, { recursive: true });
 const launcher = { webkit, chromium }[BROWSER];
 if (!launcher) throw new Error(`Unknown browser ${BROWSER}`);
 const browser = await launcher.launch();
-const PHONE = { ...devices["iPhone 13"], deviceScaleFactor: 2, locale: "zh-CN" };
 let context = await browser.newContext(PHONE);
 let page = await context.newPage();
 const problems = [];
@@ -52,17 +51,11 @@ function check(ok, message) {
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${message}`);
   if (!ok) problems.push(`check failed: ${message}`);
 }
-const bodyText = () => page.locator("body").innerText().then((text) => text.replace(/\s+/g, " "));
-async function click(name, exact = false) {
-  const target = page.getByRole("button", { name, exact }).last();
-  await target.scrollIntoViewIfNeeded();
-  await target.click();
-}
-const store = () => page.evaluate(() => JSON.parse(window.localStorage.getItem("lingloom-v1") ?? "null")?.state ?? null);
-const dayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-const findWord = (predicate) => Object.values(WORDS.ja).find(predicate);
-
-const TYPE_LABEL = { 识义: "R1", 听义: "R2", 产出: "R3", 读音: "K", 阴阳性: "G", 纠错: "E" };
+const bodyText = () => bodyOf(page);
+const click = (name, exact = false) => clickOn(page, name, exact);
+const store = () => storeOf(page);
+const dayKey = keyOf;
+const answerCard = (grade, options) => answerOn(page, grade, options);
 
 /** Answers the grammar exercises of a sample text correctly, like a learner who read the explanation. */
 async function doExercises(sampleText, firstShot) {
@@ -82,24 +75,6 @@ async function doExercises(sampleText, firstShot) {
     if (index === 0 && firstShot) await shot(firstShot.replace("exercise", "exercise-feedback"));
     await click("继续", true);
   }
-}
-
-/** Answers one review card, reveals it and rates it. Returns the card type. */
-async function answerCard(grade) {
-  const type = TYPE_LABEL[(await page.locator("span.rounded-chip").first().innerText()).trim()];
-  const typed = type === "R3" || type === "K" || type === "E";
-  if (typed) {
-    const shown = (await page.locator("p.text-4xl, p.text-2xl").first().innerText()).trim();
-    const answer = type === "K"
-      ? findWord((item) => item.lemma === shown)?.reading
-      : type === "R3"
-        ? findWord((item) => item.gloss.zh === shown)?.lemma
-        : (await page.locator("textarea").first().inputValue()).replace("で行きます", "へ行きます");
-    await page.locator("textarea").first().fill(answer ?? "わからない");
-  }
-  if (type !== "G") await click(typed ? "检查" : "显示答案", true);
-  await click(grade);
-  return type;
 }
 
 const day1 = START;
@@ -175,8 +150,8 @@ await shot("15-review-first-card");
 
 for (let index = 0; index < 60 && !(await page.getByText("复习完成").count()); index += 1) {
   const grade = index === 0 ? "忘了" : index === 1 ? "有点难" : "记得";
-  const type = await answerCard(grade);
-  if (index === 0) await shot("16-review-rated");
+  const type = await answerCard(grade, { beforeGrade: index === 0 ? () => shot("review-grade-buttons") : undefined });
+  if (index === 0) await shot("review-rated");
   graded.push(`${type}:${grade}`);
 }
 await page.getByText("复习完成").waitFor();
@@ -281,7 +256,7 @@ const lastPage = (await bodyText().catch(() => "")).slice(0, 300);
 console.log(`  info  cards: ${cards.length}, due again by day 3 noon: ${dueDay3}`);
 await browser.close();
 fs.writeFileSync(path.join(OUT, "summary.txt"), [
-  `browser: ${BROWSER} (${devices["iPhone 13"].viewport.width}x${devices["iPhone 13"].viewport.height})`,
+  `browser: ${BROWSER} (${PHONE.viewport.width}x${PHONE.viewport.height})`,
   `day 1 = ${dayKey(day1)}, day 2 = ${dayKey(day2)}`,
   `day 1 grades: ${graded.join(", ")}`,
   `day 2 cards answered: ${day2Types.join(", ") || "none"}`,
