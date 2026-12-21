@@ -192,7 +192,7 @@ export async function callLLM(
       ["llm_config_invalid"],
     );
   }
-  const route = resolveRoute(options.task, config.format, config.model, env);
+  const route = resolveRoute(options.task, config.model);
   let lastModel = config.model;
   let attempts = 0;
   const failureReasons: string[] = [];

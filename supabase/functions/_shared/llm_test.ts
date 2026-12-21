@@ -162,31 +162,46 @@ Deno.test("requires HTTPS except for local provider endpoints", () => {
   }
 });
 
-Deno.test("falls through to another model on 529", async () => {
+const expectLlmError = async (
+  run: () => Promise<unknown>,
+  code: string,
+  failureReasons: string[],
+) => {
+  try {
+    await run();
+    throw new Error("expected callLLM to reject");
+  } catch (error) {
+    assert(error instanceof LlmCallError, `expected LlmCallError, got ${error}`);
+    assertEquals(error.code, code);
+    assertEquals(error.model, "default-model");
+    assertEquals(error.failureReasons, failureReasons);
+  }
+};
+
+Deno.test("fails on 529 after a single attempt: only the configured model is ever called", async () => {
   let calls = 0;
-  const result = await callLLM(askOptions, {
-    env: envFor(),
-    fetcher: async () => {
-      calls += 1;
-      return calls === 1
-        ? new Response("", { status: 529 })
-        : anthropicResponse(validAsk);
-    },
-  });
-  assertEquals(calls, 2);
-  assertEquals(result.attempts, 2);
-  assertEquals(result.model, "claude-opus-5-5");
-  assertEquals(result.data, validAsk);
+  await expectLlmError(
+    () => callLLM(askOptions, {
+      env: envFor(),
+      fetcher: async () => {
+        calls += 1;
+        return new Response("", { status: 529 });
+      },
+    }),
+    "upstream_rejected",
+    ["http_529"],
+  );
+  assertEquals(calls, 1);
 });
 
-Deno.test("falls through after a timed-out model", async () => {
+Deno.test("fails after a single timed-out attempt", async () => {
   let calls = 0;
-  const result = await callLLM(askOptions, {
-    env: envFor(),
-    timeoutMs: 1,
-    fetcher: async (_input, init) => {
-      calls += 1;
-      if (calls === 1) {
+  await expectLlmError(
+    () => callLLM(askOptions, {
+      env: envFor(),
+      timeoutMs: 1,
+      fetcher: async (_input, init) => {
+        calls += 1;
         return await new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener(
             "abort",
@@ -194,31 +209,32 @@ Deno.test("falls through after a timed-out model", async () => {
             { once: true },
           );
         });
-      }
-      return anthropicResponse(validAsk);
-    },
-  });
-  assertEquals(calls, 2);
-  assertEquals(result.attempts, 2);
+      },
+    }),
+    "upstream_timeout",
+    ["timeout"],
+  );
+  assertEquals(calls, 1);
 });
 
-Deno.test("falls through after invalid JSON or schema", async () => {
-  for (const first of ["{", { unexpected: true }]) {
+Deno.test("fails after invalid JSON or schema without another attempt", async () => {
+  for (const [first, code, reason] of [
+    ["{", "upstream_invalid_json", "invalid_json"],
+    [{ unexpected: true }, "upstream_invalid_shape", "invalid_shape"],
+  ] as const) {
     let calls = 0;
-    const result = await callLLM(askOptions, {
-      env: envFor(),
-      fetcher: async () => {
-        calls += 1;
-        return calls === 1
-          ? anthropicResponse(first)
-          : anthropicResponse(validAsk);
-      },
-    });
-    assertEquals(calls, 2);
-    assertEquals(result.data, validAsk);
-    assertEquals(result.failureReasons, [
-      typeof first === "string" ? "invalid_json" : "invalid_shape",
-    ]);
+    await expectLlmError(
+      () => callLLM(askOptions, {
+        env: envFor(),
+        fetcher: async () => {
+          calls += 1;
+          return anthropicResponse(first);
+        },
+      }),
+      code,
+      [reason],
+    );
+    assertEquals(calls, 1);
   }
 });
 
@@ -307,8 +323,8 @@ Deno.test("retries a truncated Anthropic converse response with a larger token b
   assertEquals(result.attempts, 2);
   assertEquals(result.failureReasons, ["max_tokens"]);
   assertEquals(requests, [
-    { model: "claude-sonnet-5-5", maxTokens: 2000 },
-    { model: "claude-sonnet-5-5", maxTokens: 8000 },
+    { model: "default-model", maxTokens: 2000 },
+    { model: "default-model", maxTokens: 8000 },
   ]);
 });
 
@@ -335,24 +351,20 @@ Deno.test("recovers a single missing outer brace when model text ends after an o
   });
 });
 
-Deno.test("records each failed attempt reason on LlmCallError", async () => {
+Deno.test("records the failure reason of the attempt on LlmCallError", async () => {
   let calls = 0;
-  try {
-    await callLLM(askOptions, {
+  await expectLlmError(
+    () => callLLM(askOptions, {
       env: envFor(),
       fetcher: async () => {
         calls += 1;
-        return anthropicResponse(
-          calls === 1 ? "not JSON" : { unexpected: true },
-        );
+        return anthropicResponse("not JSON");
       },
-    });
-    throw new Error("expected callLLM to reject");
-  } catch (error) {
-    assert(error instanceof LlmCallError);
-    assertEquals(error.failureReasons, ["invalid_json", "invalid_shape"]);
-  }
-  assertEquals(calls, 2);
+    }),
+    "upstream_invalid_json",
+    ["invalid_json"],
+  );
+  assertEquals(calls, 1);
 });
 
 Deno.test("does not fall through on HTTP 400", async () => {
@@ -394,7 +406,7 @@ Deno.test("omits temperature from Anthropic requests", async () => {
   assertEquals(Object.hasOwn(body, "temperature"), false);
 });
 
-Deno.test("uses OpenAI-compatible headers and JSON response format", async () => {
+Deno.test("uses OpenAI-compatible headers, the configured model and JSON response format", async () => {
   let request: { url: string; init: RequestInit } | undefined;
   await callLLM(askOptions, {
     env: envFor({
@@ -420,7 +432,7 @@ Deno.test("uses OpenAI-compatible headers and JSON response format", async () =>
     `Bearer ${key}`,
   );
   const body = JSON.parse(String(request.init.body));
-  assertEquals(body.model, "override-model");
+  assertEquals(body.model, "open-model");
   assertEquals(body.temperature, 0.3);
   assertEquals(body.response_format, { type: "json_object" });
   assertEquals(body.messages.map((message: { role: string }) => message.role), [
