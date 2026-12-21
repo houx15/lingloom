@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -15,6 +15,7 @@ import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
 import { supabase } from "@/lib/supabase";
 import { cancelPendingSync, flushPendingSync, useAuth } from "@/components/SyncProvider";
+import { currentDisplay } from "@/lib/display";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
 
@@ -29,6 +30,14 @@ export default function Me() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [display, setDisplay] = useState({ standalone: false, ios: false });
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pw1, setPw1] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Install and password hints depend on where the app is running (browser tab or Home Screen app).
+  useEffect(() => { setDisplay(currentDisplay()); }, []);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
   const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
   const sinceDate = Object.keys(app.doneByDate).sort()[0];
@@ -53,6 +62,28 @@ export default function Me() {
     }
     app.reset();
     router.replace("/onboarding");
+  };
+
+  // A password lets the installed (Home Screen) app sign in on its own: email links always open in the browser.
+  const savePassword = async () => {
+    if (!supabase || pwSaving) return;
+    if (pw1.length < 8) { setPwMsg({ ok: false, text: t("passwordShort") }); return; }
+    if (pw1 !== pw2) { setPwMsg({ ok: false, text: t("passwordMismatch") }); return; }
+    setPwSaving(true);
+    setPwMsg(null);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: pw1 });
+      if (error) setPwMsg({ ok: false, text: t("passwordFailed", { msg: error.message }) });
+      else {
+        setPwMsg({ ok: true, text: t("passwordSaved") });
+        setPw1("");
+        setPw2("");
+      }
+    } catch (error) {
+      setPwMsg({ ok: false, text: t("passwordFailed", { msg: error instanceof Error ? error.message : "" }) });
+    } finally {
+      setPwSaving(false);
+    }
   };
 
   const exportData = () => {
@@ -91,6 +122,33 @@ export default function Me() {
                 <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
               )}
             </Card>
+            {email && (
+              <Card className="mt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold">{t("setPassword")}</p>
+                  <Button variant="secondary" className="min-h-11" onClick={() => { setPwOpen((open) => !open); setPwMsg(null); }}>
+                    {pwOpen ? tc("cancel") : t("setPassword")}
+                  </Button>
+                </div>
+                <p className="mt-1 text-xs text-ink-3">{t("setPasswordSub")}</p>
+                {pwOpen && (
+                  <form className="mt-3 space-y-2" onSubmit={(event) => { event.preventDefault(); void savePassword(); }}>
+                    <label htmlFor="pw-new" className="sr-only">{t("newPassword")}</label>
+                    <input id="pw-new" type="password" autoComplete="new-password" required value={pw1} onChange={(event) => setPw1(event.target.value)} placeholder={t("newPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    <label htmlFor="pw-confirm" className="sr-only">{t("confirmPassword")}</label>
+                    <input id="pw-confirm" type="password" autoComplete="new-password" required value={pw2} onChange={(event) => setPw2(event.target.value)} placeholder={t("confirmPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    <Button type="submit" block disabled={pwSaving || !pw1 || !pw2}>{t("savePassword")}</Button>
+                  </form>
+                )}
+                {pwMsg && <p role={pwMsg.ok ? "status" : "alert"} className={clsx("mt-2 text-sm", pwMsg.ok ? "text-ok" : "text-bad")}>{pwMsg.text}</p>}
+              </Card>
+            )}
+            {display.ios && !display.standalone && (
+              <Card className="mt-2">
+                <p className="font-semibold">{t("installTitle")}</p>
+                <p className="mt-1 text-sm text-ink-2">{t("installSub")}</p>
+              </Card>
+            )}
           </>
         )}
 

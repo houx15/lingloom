@@ -5,6 +5,7 @@ import { useApp, type AppState, type CustomWord, type DoneByDate, type LibraryEn
 import { supabase } from "./supabase";
 import { consumeLoginIntent } from "./loginIntent";
 import { shouldResetLocal } from "./syncPolicy";
+import { newId } from "./id";
 
 export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
 export type SyncState = ReturnType<typeof useApp.getState>;
@@ -242,9 +243,9 @@ function normalizedLocalIds(state: SyncState): Partial<AppState> {
     if (UUID.test(word.id)) return word;
     const sourceWordId = word.sourceWordId ??
       (word.id.startsWith(`${word.lang}:`) ? word.id.slice(word.lang.length + 1) : word.id);
-    return { ...word, id: crypto.randomUUID(), sourceWordId };
+    return { ...word, id: newId(), sourceWordId };
   });
-  const library = state.library.map((entry) => UUID.test(entry.id) ? entry : { ...entry, id: crypto.randomUUID() });
+  const library = state.library.map((entry) => UUID.test(entry.id) ? entry : { ...entry, id: newId() });
   return {
     ...(customWords.some((word, index) => word.id !== state.customWords[index]?.id) ? { customWords } : {}),
     ...(library.some((entry, index) => entry.id !== state.library[index]?.id) ? { library } : {}),
