@@ -53,7 +53,7 @@
     "tooManyAttempts": "Too many attempts. Try again in a few minutes."
   },
   "sync": {
-    "failure": "Sync failed. We'll retry later."
+    "failure": "Sync failed. Progress is safe on this device and it will retry automatically."
   },
   "nav": {
     "today": "Today",
@@ -128,7 +128,8 @@
     "dueN": "{n} cards due",
     "dueSub": "{n} today (~{m} min); the rest roll over",
     "dueNone": "Reviews done for today",
-    "dueNoneSub": "Try a new text"
+    "dueNoneSub": "Try a new text",
+    "unsynced": "{n} change(s) not synced yet; retrying automatically"
   },
   "learn": {
     "where": "{lang} · Theme {n} · Learn",
@@ -190,7 +191,8 @@
     "fail_error": "The generation request didn't finish. It may be a network problem.",
     "fail_rateLimited": "You've used today's 20 generations. Come back tomorrow.",
     "retry": "Try again",
-    "readSample": "Read a sample text"
+    "readSample": "Read a sample text",
+    "sampleReread": "Sample text · you have read this one before; read it again"
   },
   "session": {
     "autosaved": "Auto-saved",
@@ -332,7 +334,9 @@
     "g_easy": "Easy",
     "doneTitle": "Review complete",
     "doneSub": "{n} cards, {ok} remembered.",
-    "backHome": "Back to Today"
+    "backHome": "Back to Today",
+    "againInRun": "later this run",
+    "untilTomorrow": "tomorrow"
   },
   "askai": {
     "title": "Ask AI",
@@ -561,7 +565,15 @@
     "cancel": "Cancel",
     "installTitle": "Add to Home Screen",
     "installSub": "In Safari tap Share, then Add to Home Screen. The Home Screen app and Safari keep separate progress: pick one for daily use; after signing in both stay in sync.",
-    "passwordReauth": "One more identity check: we emailed a link to this address. Open it, come back and save again. Open the email link in Safari."
+    "unsynced": "{n} change(s) not synced yet; retrying automatically.",
+    "syncing": "Syncing…",
+    "passwordCodeSent": "We emailed a one-time code to this address. Enter it, then save again.",
+    "passwordCodePlaceholder": "Code from the email",
+    "passwordCodeWrong": "That code is wrong or has expired. Enter it again or resend.",
+    "passwordCodeFailed": "Could not send the code: {msg}",
+    "passwordResend": "Resend",
+    "passwordSending": "Sending…",
+    "passwordCodeAgain": "Send the code again"
   },
   "library": {
     "where": "Library",

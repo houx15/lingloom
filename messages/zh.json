@@ -53,7 +53,7 @@
     "tooManyAttempts": "尝试次数太多，请几分钟后再试。"
   },
   "sync": {
-    "failure": "同步失败，稍后重试"
+    "failure": "同步失败，进度已保存在本机，会自动重试"
   },
   "nav": {
     "today": "今日",
@@ -128,7 +128,8 @@
     "dueN": "{n} 张卡片到期",
     "dueSub": "今天复习 {n} 张，约 {m} 分钟，其余顺延",
     "dueNone": "今天的复习做完了",
-    "dueNoneSub": "可以读一段新文本"
+    "dueNoneSub": "可以读一段新文本",
+    "unsynced": "有 {n} 项更改还没同步，会自动重试"
   },
   "learn": {
     "where": "{lang} · 主题 {n} · 学习",
@@ -190,7 +191,8 @@
     "fail_error": "生成请求没能完成，可能是网络问题。",
     "fail_rateLimited": "今天的生成次数已用完（每天 20 次），明天再来。",
     "retry": "再试一次",
-    "readSample": "先读示例文本"
+    "readSample": "先读示例文本",
+    "sampleReread": "示例文本 · 这篇已经读过，再读一遍"
   },
   "session": {
     "autosaved": "已自动保存",
@@ -332,7 +334,9 @@
     "g_easy": "很简单",
     "doneTitle": "复习完成",
     "doneSub": "{n} 张卡片，记得 {ok} 张。",
-    "backHome": "回到今日"
+    "backHome": "回到今日",
+    "againInRun": "本轮稍后",
+    "untilTomorrow": "明天"
   },
   "askai": {
     "title": "问问 AI",
@@ -561,7 +565,15 @@
     "cancel": "取消",
     "installTitle": "添加到主屏幕",
     "installSub": "在 Safari 底部点“分享”，选“添加到主屏幕”。主屏幕应用和 Safari 的进度各存各的：选一个长期用，登录后两边会同步。",
-    "passwordReauth": "需要再确认一次身份：我们给这个邮箱发了一封邮件，点里面的链接后回到这一页再保存一次。邮件链接请在 Safari 里打开。"
+    "unsynced": "{n} 项更改还没同步，会自动重试。",
+    "syncing": "正在同步…",
+    "passwordCodeSent": "我们给这个邮箱发了一个验证码，输入后再保存一次。",
+    "passwordCodePlaceholder": "邮件里的验证码",
+    "passwordCodeWrong": "验证码不正确或已过期，请重新输入或重新发送。",
+    "passwordCodeFailed": "验证码发送失败：{msg}",
+    "passwordResend": "重新发送",
+    "passwordSending": "正在发送…",
+    "passwordCodeAgain": "重发验证码"
   },
   "library": {
     "where": "文本库",

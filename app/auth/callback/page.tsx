@@ -7,6 +7,7 @@ import { Card } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
 import { useApp } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import { syncedOrTimedOut } from "@/lib/syncReady";
 
 export default function AuthCallback() {
   const t = useTranslations("auth");
@@ -51,17 +52,11 @@ export default function AuthCallback() {
 
         if (!active) return;
         if (!sessionUserId) throw new Error("Authentication callback did not return a session");
-        const { data: profile, error: profileError } = await supabase
-          .from("profiles")
-          .select("onboarded")
-          .eq("user_id", sessionUserId)
-          .maybeSingle();
+        // Let the account data and whatever is on this device merge before choosing where to go,
+        // so a set-up account never lands on onboarding and a new one does.
+        await syncedOrTimedOut(sessionUserId);
         if (!active) return;
-        if (profileError) {
-          setFailed(true);
-          return;
-        }
-        router.replace(useApp.getState().onboarded || profile?.onboarded ? "/today" : "/onboarding");
+        router.replace(useApp.getState().onboarded ? "/today" : "/onboarding");
       } catch {
         if (active) setFailed(true);
       }

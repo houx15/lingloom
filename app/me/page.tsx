@@ -24,18 +24,22 @@ export default function Me() {
   const tc = useTranslations("common");
   const app = useApp();
   const router = useRouter();
-  const { email } = useAuth();
+  const { email, unsynced, syncing } = useAuth();
   const [pulse, setPulse] = useState("");
   const [pulseSent, setPulseSent] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [display, setDisplay] = useState({ standalone: false, ios: false });
-  const [pwOpen, setPwOpen] = useState(false);
-  const [pw1, setPw1] = useState("");
-  const [pw2, setPw2] = useState("");
-  const [pwSaving, setPwSaving] = useState(false);
-  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [firstEntry, setFirstEntry] = useState("");
+  const [secondEntry, setSecondEntry] = useState("");
+  const [oneTimeCode, setOneTimeCode] = useState("");
+  // Supabase may insist on a fresh proof of identity before a password is set: it emails a one-time code.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  const [busy, setBusy] = useState<"save" | "send" | null>(null);
+  const [formNote, setFormNote] = useState<{ tone: "ok" | "bad" | "info"; text: string } | null>(null);
   // Install and password hints depend on where the app is running (browser tab or Home Screen app).
   useEffect(() => { setDisplay(currentDisplay()); }, []);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
@@ -65,28 +69,57 @@ export default function Me() {
   };
 
   // A password lets the installed (Home Screen) app sign in on its own: email links always open in the browser.
-  const savePassword = async () => {
-    if (!supabase || pwSaving) return;
-    if (pw1.length < 8) { setPwMsg({ ok: false, text: t("passwordShort") }); return; }
-    if (pw1 !== pw2) { setPwMsg({ ok: false, text: t("passwordMismatch") }); return; }
-    setPwSaving(true);
-    setPwMsg(null);
+  const sendCode = async () => {
+    if (!supabase) return;
+    setBusy("send");
+    setFormNote(null);
     try {
-      const { error } = await supabase.auth.updateUser({ password: pw1 });
-      if (error?.message.toLowerCase().includes("reauthenticat")) {
-        // The project asks for a fresh proof of identity before a password is set: Supabase emails a link.
-        await supabase.auth.reauthenticate().catch(() => undefined);
-        setPwMsg({ ok: false, text: t("passwordReauth") });
-      } else if (error) setPwMsg({ ok: false, text: t("passwordFailed", { msg: error.message }) });
-      else {
-        setPwMsg({ ok: true, text: t("passwordSaved") });
-        setPw1("");
-        setPw2("");
+      const { error } = await supabase.auth.reauthenticate();
+      if (error) {
+        setCodeSent(false);
+        setFormNote({ tone: "bad", text: t("passwordCodeFailed", { msg: error.message }) });
+      } else {
+        setNeedsCode(true);
+        setCodeSent(true);
+        setOneTimeCode("");
+        setFormNote({ tone: "info", text: t("passwordCodeSent") });
       }
     } catch (error) {
-      setPwMsg({ ok: false, text: t("passwordFailed", { msg: error instanceof Error ? error.message : "" }) });
+      setFormNote({ tone: "bad", text: t("passwordCodeFailed", { msg: error instanceof Error ? error.message : "" }) });
     } finally {
-      setPwSaving(false);
+      setBusy(null);
+    }
+  };
+
+  const savePassword = async () => {
+    if (!supabase || busy) return;
+    if (firstEntry.length < 8) { setFormNote({ tone: "bad", text: t("passwordShort") }); return; }
+    if (firstEntry !== secondEntry) { setFormNote({ tone: "bad", text: t("passwordMismatch") }); return; }
+    if (codeSent && !oneTimeCode.trim()) { setFormNote({ tone: "bad", text: t("passwordCodeWrong") }); return; }
+    setBusy("save");
+    setFormNote(null);
+    try {
+      const attributes: { password: string; nonce?: string } = { password: firstEntry };
+      if (codeSent) attributes.nonce = oneTimeCode.trim();
+      const { error } = await supabase.auth.updateUser(attributes);
+      if (!error) {
+        setFormNote({ tone: "ok", text: t("passwordSaved") });
+        setFirstEntry("");
+        setSecondEntry("");
+        setOneTimeCode("");
+        setNeedsCode(false);
+        setCodeSent(false);
+      } else if (error.code === "reauthentication_not_valid") {
+        setFormNote({ tone: "bad", text: t("passwordCodeWrong") });
+      } else if (error.code === "reauthentication_needed" || /reauthenticat/i.test(error.message)) {
+        setNeedsCode(true);
+        setBusy(null);
+        await sendCode();
+      } else setFormNote({ tone: "bad", text: t("passwordFailed", { msg: error.message }) });
+    } catch (error) {
+      setFormNote({ tone: "bad", text: t("passwordFailed", { msg: error instanceof Error ? error.message : "" }) });
+    } finally {
+      setBusy(null);
     }
   };
 
@@ -118,7 +151,9 @@ export default function Me() {
             <Card className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{email ?? tc("loginToSync")}</p>
-                <p className="text-xs text-ink-3">{email ? tc("syncedAccount") : tc("guestAccount")}</p>
+                <p role="status" className={clsx("text-xs", email && unsynced > 0 ? "text-near" : "text-ink-3")}>
+                  {email ? (unsynced > 0 ? t("unsynced", { n: unsynced }) : syncing ? t("syncing") : tc("syncedAccount")) : tc("guestAccount")}
+                </p>
               </div>
               {email ? (
                 <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase?.auth.signOut(); })(); }}>{tc("signOut")}</Button>
@@ -130,21 +165,30 @@ export default function Me() {
               <Card className="mt-2">
                 <div className="flex items-center justify-between gap-2">
                   <p className="font-semibold">{t("setPassword")}</p>
-                  <Button variant="secondary" className="min-h-11" onClick={() => { setPwOpen((open) => !open); setPwMsg(null); }}>
-                    {pwOpen ? tc("cancel") : t("setPassword")}
+                  <Button variant="secondary" className="min-h-11" onClick={() => { setFormOpen((open) => !open); setFormNote(null); setNeedsCode(false); setCodeSent(false); setOneTimeCode(""); }}>
+                    {formOpen ? tc("cancel") : t("setPassword")}
                   </Button>
                 </div>
                 <p className="mt-1 text-xs text-ink-3">{t("setPasswordSub")}</p>
-                {pwOpen && (
+                {formOpen && (
                   <form className="mt-3 space-y-2" onSubmit={(event) => { event.preventDefault(); void savePassword(); }}>
                     <label htmlFor="pw-new" className="sr-only">{t("newPassword")}</label>
-                    <input id="pw-new" type="password" autoComplete="new-password" required value={pw1} onChange={(event) => setPw1(event.target.value)} placeholder={t("newPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    <input id="pw-new" type="password" autoComplete="new-password" required value={firstEntry} onChange={(event) => setFirstEntry(event.target.value)} placeholder={t("newPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
                     <label htmlFor="pw-confirm" className="sr-only">{t("confirmPassword")}</label>
-                    <input id="pw-confirm" type="password" autoComplete="new-password" required value={pw2} onChange={(event) => setPw2(event.target.value)} placeholder={t("confirmPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
-                    <Button type="submit" block disabled={pwSaving || !pw1 || !pw2}>{t("savePassword")}</Button>
+                    <input id="pw-confirm" type="password" autoComplete="new-password" required value={secondEntry} onChange={(event) => setSecondEntry(event.target.value)} placeholder={t("confirmPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    {needsCode && codeSent && (
+                      <label htmlFor="pw-code" className="sr-only">{t("passwordCodePlaceholder")}</label>
+                    )}
+                    {needsCode && codeSent && (
+                      <input id="pw-code" inputMode="numeric" autoComplete="one-time-code" required value={oneTimeCode} onChange={(event) => setOneTimeCode(event.target.value)} placeholder={t("passwordCodePlaceholder")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    )}
+                    <div className="flex gap-2">
+                      <Button type="submit" block className="flex-1" disabled={busy !== null || !firstEntry || !secondEntry || (codeSent && !oneTimeCode.trim())}>{t("savePassword")}</Button>
+                      {needsCode && <Button variant="secondary" className="min-h-13" disabled={busy !== null} onClick={() => { void sendCode(); }}>{busy === "send" ? t("passwordSending") : codeSent ? t("passwordResend") : t("passwordCodeAgain")}</Button>}
+                    </div>
                   </form>
                 )}
-                {pwMsg && <p role={pwMsg.ok ? "status" : "alert"} className={clsx("mt-2 text-sm", pwMsg.ok ? "text-ok" : "text-bad")}>{pwMsg.text}</p>}
+                {formNote && <p role={formNote.tone === "bad" ? "alert" : "status"} className={clsx("mt-2 text-sm", formNote.tone === "ok" ? "text-ok" : formNote.tone === "bad" ? "text-bad" : "text-ink-2")}>{formNote.text}</p>}
               </Card>
             )}
             {display.ios && !display.standalone && (

@@ -25,6 +25,8 @@ export type ActiveSession = {
   /** Study time in ms counted only while the page was visible, plus when the current visible stretch began. */
   activeMs?: number;
   resumedAt?: number;
+  /** The fallback is a sample text the learner has already finished. */
+  reread?: boolean;
   genAttempt?: number;
   exerciseIdx: number;
   correct: number;
@@ -53,6 +55,14 @@ export type CustomWord = {
   sourceSentence?: string;
   addedAt: number;
 };
+
+export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
+/**
+ * Local changes the cloud has not confirmed yet, per sync slice, by row key. It is persisted with the
+ * state and only cleared after a successful write, so a failed write or a killed page never loses work.
+ */
+export type OutboxEntry = { upsert: string[]; remove: string[] };
+export type Outbox = Partial<Record<SyncSlice, OutboxEntry>>;
 
 export type DoneByDate = {
   A?: LangCode[];
@@ -98,6 +108,7 @@ export type AppState = {
   generatedTexts: Record<string, GeneratedText>;
   wordMemoryActive: boolean;
   tipsSeen: Record<string, boolean>;
+  outbox: Outbox;
   set: (p: Partial<AppState>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
@@ -151,6 +162,7 @@ const initial = {
   generatedTexts: {} as Record<string, GeneratedText>,
   wordMemoryActive: false,
   tipsSeen: {},
+  outbox: {},
 };
 
 export function appendGeneratedText(

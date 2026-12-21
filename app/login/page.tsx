@@ -6,10 +6,10 @@ import { KeyRound, Link2 } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Segmented } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
-import { LOGIN_INTENT_KEY } from "@/lib/loginIntent";
 import { supabase } from "@/lib/supabase";
 import { useApp } from "@/lib/store";
 import { currentDisplay, signInErrorKey } from "@/lib/display";
+import { syncedOrTimedOut as waitForSync } from "@/lib/syncReady";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 type Mode = "link" | "password";
@@ -57,19 +57,14 @@ export default function Login() {
     setSending(true);
     setError("");
     const normalizedEmail = email.trim().toLowerCase();
-    window.localStorage.setItem(LOGIN_INTENT_KEY, JSON.stringify({ email: normalizedEmail, at: Date.now() }));
     try {
       const { error: sendError } = await supabase.auth.signInWithOtp({
         email: normalizedEmail,
         options: { emailRedirectTo: `${window.location.origin}${basePath}/auth/callback/` },
       });
-      if (sendError) {
-        window.localStorage.removeItem(LOGIN_INTENT_KEY);
-        setError(sendError.message);
-      }
+      if (sendError) setError(sendError.message);
       else setSent(true);
     } catch (sendError) {
-      window.localStorage.removeItem(LOGIN_INTENT_KEY);
       setError(sendError instanceof Error ? sendError.message : "");
     } finally {
       setSending(false);
@@ -82,20 +77,18 @@ export default function Login() {
     setSending(true);
     setError("");
     const normalizedEmail = email.trim().toLowerCase();
-    window.localStorage.setItem(LOGIN_INTENT_KEY, JSON.stringify({ email: normalizedEmail, at: Date.now() }));
     try {
       const { data: { user }, error: signInError } = await supabase.auth.signInWithPassword({ email: normalizedEmail, password });
       if (signInError || !user) {
-        window.localStorage.removeItem(LOGIN_INTENT_KEY);
         const key = signInError ? signInErrorKey(signInError.message) : null;
         setError(key ? t(key) : (signInError?.message ?? ""));
         return;
       }
-      // The local store now mirrors the cloud (or the pull failed and the guest state stays).
-      await syncedOrTimedOut(user.id);
+      // Whatever is on this device is merged with the account, never dropped; if the cloud does not
+      // answer in time the device's own state decides where to go.
+      await waitForSync(user.id);
       router.replace(useApp.getState().onboarded ? "/today" : "/onboarding");
     } catch (signInError) {
-      window.localStorage.removeItem(LOGIN_INTENT_KEY);
       setError(signInError instanceof Error ? signInError.message : "");
     } finally {
       setSending(false);
@@ -160,18 +153,4 @@ export default function Login() {
       </div>
     </div>
   );
-}
-
-/** Waits until the cloud data for this user has been pulled into the local store (or gives up after 10 s). */
-function syncedOrTimedOut(userId: string): Promise<void> {
-  if (useApp.getState().ownerId === userId) return Promise.resolve();
-  return new Promise((resolve) => {
-    const unsubscribe = useApp.subscribe(() => {
-      if (useApp.getState().ownerId !== userId) return;
-      clearTimeout(timer);
-      unsubscribe();
-      resolve();
-    });
-    const timer = setTimeout(() => { unsubscribe(); resolve(); }, 10_000);
-  });
 }
