@@ -14,7 +14,7 @@ import { sentenceText } from "@/components/Reader";
 import { useApp } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
 import { buildDeck, type DeckCard } from "@/lib/deck";
-import { formatInterval, preview, review, Rating, type Grade } from "@/lib/core/fsrs";
+import { formatInterval, preview, review, Rating, State, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
@@ -62,8 +62,8 @@ export default function ReviewRun() {
     useApp.getState().markDone("B", minutes, code);
   }, [card, deck.length, minutes, code]);
   const shownAt = useRef(Date.now());
-  const now = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  const options = useMemo(() => (card ? preview(card.card, now) : []), [card, now]);
+  const shownNow = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const options = useMemo(() => (card ? preview(card.card, shownNow) : []), [card, shownNow]);
   useEffect(() => {
     shownAt.current = Date.now();
   }, [card?.id]);
@@ -96,13 +96,16 @@ export default function ReviewRun() {
     setFlipped(true);
   };
   const rate = (g: Grade, k: (typeof GRADE_KEYS)[number]) => {
+    // Schedule from the moment of rating, not from when the card was shown: a card opened before
+    // midnight and rated after it must carry the new day's timestamp.
+    const ratedAt = new Date();
     const updatedCard = {
       id: `${code}:${card.type}:${card.word.id}`,
       lang: code,
       wordId: card.word.id,
       type: card.type,
       lapses: card.lapses + (k === "again" ? 1 : 0),
-      card: review(card.card, g, now),
+      card: review(card.card, g, ratedAt),
     };
     const currentCards = useApp.getState().cards;
     useApp.getState().set({
@@ -226,7 +229,13 @@ export default function ReviewRun() {
                 )}
               >
                 {t(`g_${GRADE_KEYS[k]}`)}
-                <span className="text-[11px] font-normal opacity-80">{formatInterval(now, o.due, app.uiLang)}</span>
+                <span className="text-[11px] font-normal opacity-80">
+                  {k === 0
+                    ? t("againInRun")
+                    : o.card.state === State.Learning || o.card.state === State.Relearning
+                      ? t("untilTomorrow")
+                      : formatInterval(shownNow, o.due, app.uiLang)}
+                </span>
               </button>
             ))}
           </div>

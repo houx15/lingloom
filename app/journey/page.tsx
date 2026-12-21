@@ -7,10 +7,11 @@ import { TopBar } from "@/components/TopBar";
 import { Card, Chip, Segmented, SectionTitle, Sheet } from "@/components/ui";
 import { Heatmap, HeatLegend, dayTotal } from "@/components/Heatmap";
 import { Mascot } from "@/components/Mascot";
-import { todayKey, useApp } from "@/lib/store";
+import { useApp } from "@/lib/store";
+import { useNow } from "@/lib/useNow";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { CAN_DO, THEMES } from "@/lib/content/themes";
-import { milestones, streakFor, weeklyMinutes, type DayActivity } from "@/lib/core/stats";
+import { localDateKey, milestones, streakFor, weeklyMinutes, type DayActivity } from "@/lib/core/stats";
 import { LANG_META } from "@/lib/content";
 import { LANG_VAR } from "@/lib/langStyle";
 import { useL } from "@/lib/l10n";
@@ -140,7 +141,7 @@ function Grid() {
   const data = useActivity();
   const [lang, setLang] = useState<LangCode | "all">("all");
   const [day, setDay] = useState<DayActivity | null>(data[data.length - 1]);
-  const streak = streakFor(app.doneByDate, lang, new Date());
+  const streak = streakFor(app.doneByDate, lang, useNow());
   return (
     <div>
       <div className="mb-3 flex gap-2 overflow-x-auto">
@@ -190,13 +191,14 @@ function Data() {
   const { code } = useActive();
   const stats = useStats(code);
   const doneByDate = useApp((s) => s.doneByDate);
-  const today = todayKey();
+  const now = useNow();
+  const today = localDateKey(now);
   const todayDate = useMemo(() => new Date(`${today}T00:00:00.000Z`), [today]);
   const weekly = useMemo(
     () => weeklyMinutes(doneByDate, code, 12, todayDate),
     [code, doneByDate, todayDate],
   );
-  const streak = streakFor(doneByDate, code, new Date());
+  const streak = streakFor(doneByDate, code, now);
   const hasActivity = streak.longest > 0 ||
     stats.mastered > 0 ||
     stats.learning > 0 ||

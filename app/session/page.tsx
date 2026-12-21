@@ -69,64 +69,67 @@ export default function Session() {
       textLookup.id === s.textId && textLookup.status === "missing") router.replace("/learn");
   }, [s, Boolean(text), textLookup, router]);
 
+  // One request per attempt. The effect is keyed to the attempt alone and reads everything else from
+  // the store, so a session update that is not about the generation (a timer tick, the screen turning
+  // off and on) never aborts and restarts an in-flight request.
   useEffect(() => {
-    if (!s || !generationKey || s.generationStatus === "rejected" || s.failureKind) return;
+    if (!generationKey) return;
+    const first = useApp.getState().session;
+    if (!first || first.generationStatus === "rejected" || first.failureKind) return;
     if (activeGenerationRequests.has(generationKey)) return;
     if (!claimGenerationStart(generationStarted, generationKey)) return;
     const controller = new AbortController();
     activeGenerationRequests.set(generationKey, controller);
+    const { startedAt, genAttempt, lang, topic } = first;
     void generateText({
-      lang: s.lang,
-      uiLang: app.uiLang,
-      themeNo: s.themeNo,
-      topic: s.topic,
-      genre: s.genre as "story" | "dialog" | "diary" | "intro" | "any",
-      knownLemmas: buildKnownLemmas(s.lang, app.wordStatus, app.customWords),
-      ...(s.seriesSummary ? { seriesSummary: s.seriesSummary } : {}),
+      lang,
+      uiLang: useApp.getState().uiLang,
+      themeNo: first.themeNo,
+      topic,
+      genre: first.genre as "story" | "dialog" | "diary" | "intro" | "any",
+      knownLemmas: buildKnownLemmas(lang, useApp.getState().wordStatus, useApp.getState().customWords),
+      ...(first.seriesSummary ? { seriesSummary: first.seriesSummary } : {}),
     }, (event) => setProgressBySession((current) => ({
       ...current,
       [generationKey]: [...(current[generationKey] ?? []), event],
     })), controller.signal).then((result) => {
       if (controller.signal.aborted) return;
-      const current = useApp.getState().session;
-      if (
-        !current ||
-        current.startedAt !== s.startedAt ||
-        current.lang !== s.lang ||
-        current.topic !== s.topic ||
-        current.genAttempt !== s.genAttempt
-      ) return;
+      const store = useApp.getState();
+      const current = store.session;
+      if (!current || current.startedAt !== startedAt || current.lang !== lang || current.topic !== topic || current.genAttempt !== genAttempt) return;
       const failureKind = generationFailureKind(result);
       if (failureKind === "unavailable") {
-        const sample = pickText(s.lang, s.topic, doneTextIds(s.lang));
-        app.setSession({
+        const done = doneTextIds(lang);
+        const sample = pickText(lang, topic, done);
+        store.setSession({
           textId: sample.id,
           generationStatus: "unavailable",
           fallbackReason: "unavailable",
           failureKind: undefined,
+          ...(done.includes(sample.id) ? { reread: true } : {}),
         });
         return;
       }
       if (failureKind) {
-        app.setSession({ generationStatus: "failed", failureKind });
+        store.setSession({ generationStatus: "failed", failureKind });
         return;
       }
       if ("error" in result) {
         return;
       }
       if (result.status === "rejected") {
-        app.setSession({ generationStatus: "rejected", fallbackReason: "rejected" });
+        store.setSession({ generationStatus: "rejected", fallbackReason: "rejected" });
         return;
       }
       if (result.text && (result.status === "ok" || result.status === "fallback")) {
-        app.addGeneratedText(result.text);
-        app.setSession({
+        store.addGeneratedText(result.text);
+        store.setSession({
           textId: result.text.id,
           generationStatus: result.status,
         });
         return;
       }
-      app.setSession({ generationStatus: "failed", failureKind: "failed" });
+      store.setSession({ generationStatus: "failed", failureKind: "failed" });
     }).finally(() => {
       if (activeGenerationRequests.get(generationKey) === controller) {
         activeGenerationRequests.delete(generationKey);
@@ -139,7 +142,7 @@ export default function Session() {
         activeGenerationRequests.delete(generationKey);
       }
     };
-  }, [s, generationKey, app]);
+  }, [generationKey]);
   // Study time counts only while the page is visible; the running total is saved with the session,
   // so a session left overnight and resumed the next day does not turn into hours of "study".
   useEffect(() => {
@@ -198,11 +201,11 @@ export default function Session() {
       )}
       {s.fallbackReason && s.fallbackReason !== "rejected" && (
         <p className="mx-5 mb-3 rounded-xl bg-surface p-3 text-sm text-ink-2">
-          {tp("sampleFallback")} · {s.fallbackReason === "unavailable"
+          {s.reread ? tp("sampleReread") : <>{tp("sampleFallback")} · {s.fallbackReason === "unavailable"
             ? tp("reason_unavailable")
             : s.fallbackReason === "failed"
             ? tp("reason_failed")
-            : tp("reason_error")}
+            : tp("reason_error")}</>}
         </p>
       )}
       {s.step !== "generating" && s.step !== "done" && (
@@ -227,11 +230,13 @@ export default function Session() {
           onReadSample={() => {
             const failureKind = s.failureKind;
             if (!failureKind) return;
-            const sample = pickText(s.lang, s.topic, doneTextIds(s.lang));
+            const done = doneTextIds(s.lang);
+            const sample = pickText(s.lang, s.topic, done);
             app.setSession({
               textId: sample.id,
               fallbackReason: failureKind === "rate_limited" ? "error" : failureKind,
               failureKind: undefined,
+              ...(done.includes(sample.id) ? { reread: true } : {}),
             });
           }}
           onRestart={() => {
