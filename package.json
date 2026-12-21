@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "serve": "node scripts/serve.mjs",
     "lint": "eslint",
     "test": "vitest run",
     "test:functions": "deno test --allow-env supabase/functions",
