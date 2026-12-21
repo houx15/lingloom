@@ -41,7 +41,7 @@ Not changed on purpose: FSRS parameters, page layouts, the sample content, the a
 - `pnpm test:functions` (deno 2.9.9 via `npx deno`): 51 passed, 0 failed.
 - `python -m pytest services/analyzer` (Python 3.12): 250 passed.
 - `python evals/run_readings.py`: ja 0.9989 (>= 0.99), es 1.0000 (>= 0.995), fr 0.9989 (>= 0.97), all PASS.
-- `pnpm build`: static export, 22 pages.
+- `pnpm build`: static export, 22 pages. CI on the PR: green. One run failed in `next/font/google` while fetching Noto Sans JP from Google Fonts (a null CSS match in the loader) and passed on re-run with no change; the font is not touched by this PR, but the Pages deploy depends on that fetch.
 - `node tests/e2e/daily-flow.mjs`: WebKit and Chromium, iPhone 13 viewport (390x664), 22 checks passed each, 0 page or console errors. Served over Tailscale at `http://100.109.120.56:3210/` (plain HTTP). Screenshots: `docs/screenshots/` (`summary.txt` has the grades and due dates).
 - Login page with Supabase configured: wrong password against the real project shows "邮箱或密码不正确。"; `/me` shows account, set-password (after sign-in) and the install hint. A real sign-in was not possible (no account).
 
