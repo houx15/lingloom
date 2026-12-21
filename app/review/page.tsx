@@ -29,6 +29,8 @@ export default function Review() {
   const memoryCount = words.filter((item) => item.s === "learning").length + app.customWords.filter((word) => word.lang === code && word.gloss?.trim()).length;
   const shown = words.filter((x) => filter === "all" || x.s === filter);
   const light = st.mode === "light";
+  // Error cards have no generator yet; only learners who already have one see the type.
+  const hasErrorCards = app.cards.some((card) => card.lang === code && card.type === "E");
 
   return (
     <div>
@@ -63,7 +65,7 @@ export default function Review() {
 
         <SectionTitle>{t("types")}</SectionTitle>
         <div className="flex flex-wrap gap-1.5">
-          {(["R1", "R2", "R3", ...(code === "ja" ? ["K"] : ["G"]), "E"] as const).map((k) => (
+          {(["R1", "R2", "R3", ...(code === "ja" ? ["K"] : ["G"]), ...(hasErrorCards ? ["E"] : [])] as const).map((k) => (
             <Pill key={k} tone={k === "E" ? "output" : k === "R2" ? "sound" : "vocab"}>{t(`type_${k}`)}</Pill>
           ))}
         </div>

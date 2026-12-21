@@ -13,7 +13,7 @@ import { Mascot } from "@/components/Mascot";
 import { sentenceText } from "@/components/Reader";
 import { useApp } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
-import { buildDeck } from "@/lib/deck";
+import { buildDeck, type DeckCard } from "@/lib/deck";
 import { formatInterval, preview, review, Rating, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
@@ -22,6 +22,10 @@ import { speak } from "@/lib/speech";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import { supabase } from "@/lib/supabase";
 import { reportSyncError, syncReviewedCard } from "@/lib/sync";
+import { clockElapsed, clockMinutes, clockStarted, clockTick } from "@/lib/core/activeTime";
+
+/** A card rated "again" comes back once at the end of the same run, with its updated schedule. */
+type QueueCard = DeckCard & { requeued?: boolean };
 
 const GRADE_KEYS = ["again", "hard", "good", "easy"] as const;
 
@@ -33,15 +37,30 @@ export default function ReviewRun() {
   const { code, langName } = useActive();
   const stats = useStats(code);
   const [deck] = useState(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards)), new Date(), app.cards, app.customWords));
+  const [queue, setQueue] = useState<QueueCard[]>(deck);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [typed, setTyped] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [showMn, setShowMn] = useState(false);
-  const [started] = useState(Date.now());
   const [tally, setTally] = useState({ again: 0, ok: 0 });
 
-  const card = deck[i];
+  const card = queue[i];
+  const clock = useRef(clockStarted(Date.now()));
+  const marked = useRef(false);
+  // Count study time only while the page is visible.
+  useEffect(() => {
+    const onVisibility = () => { clock.current = clockTick(clock.current, document.visibilityState === "visible", Date.now()); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+  const minutes = clockMinutes(clockElapsed(clock.current, Date.now()));
+  // The session counts as done as soon as the last card is rated, even if the page is closed right there.
+  useEffect(() => {
+    if (card || marked.current || !deck.length) return;
+    marked.current = true;
+    useApp.getState().markDone("B", minutes, code);
+  }, [card, deck.length, minutes, code]);
   const shownAt = useRef(Date.now());
   const now = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
   const options = useMemo(() => (card ? preview(card.card, now) : []), [card, now]);
@@ -53,14 +72,14 @@ export default function ReviewRun() {
   }, [card?.id, card?.type, card?.error]);
 
   if (!card) {
-    const minutes = Math.max(1, Math.round((Date.now() - started) / 60000));
+    const empty = deck.length === 0;
     return (
       <div className="flex min-h-dvh flex-col items-center px-5 pb-8 pt-16 text-center">
-        <Mascot mood="celebrate" size={112} accent={LANG_VAR[code]} />
-        <h1 className="mt-4 text-2xl font-bold">{t("doneTitle")}</h1>
-        <p className="mt-1 text-ink-2">{t("doneSub", { n: deck.length, ok: tally.ok })}</p>
+        <Mascot mood={empty ? "rest" : "celebrate"} size={112} accent={LANG_VAR[code]} />
+        <h1 className="mt-4 text-2xl font-bold">{empty ? t("noneTitle") : t("doneTitle")}</h1>
+        <p className="mt-1 text-ink-2">{empty ? t("noneSub") : t("doneSub", { n: deck.length, ok: tally.ok })}</p>
         <div className="flex-1" />
-        <Button block onClick={() => { app.markDone("B", minutes, code); router.push("/today"); }}>{t("backHome")}</Button>
+        <Button block onClick={() => router.push(empty ? "/review" : "/today")}>{t("backHome")}</Button>
       </div>
     );
   }
@@ -98,6 +117,9 @@ export default function ReviewRun() {
       }).catch(reportSyncError);
     }
     setTally((x) => ({ again: x.again + (k === "again" ? 1 : 0), ok: x.ok + (k === "again" ? 0 : 1) }));
+    if (k === "again" && !card.requeued) {
+      setQueue((q) => [...q, { ...card, lapses: updatedCard.lapses, card: updatedCard.card, requeued: true }]);
+    }
     setI(i + 1);
     setFlipped(false);
     setTyped("");
@@ -110,8 +132,8 @@ export default function ReviewRun() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar where={t("runWhere", { lang: langName, i: i + 1, n: deck.length })} close={() => router.push("/review")} right={<span className="pr-3 text-xs text-ink-3">{t("autosaved")}</span>} />
-      <div className="px-5"><Progress value={i / deck.length} tone="sound" /></div>
+      <TopBar where={t("runWhere", { lang: langName, i: i + 1, n: queue.length })} close={() => router.push("/review")} right={<span className="pr-3 text-xs text-ink-3">{t("autosaved")}</span>} />
+      <div className="px-5"><Progress value={i / queue.length} tone="sound" /></div>
       <div className="flex flex-1 flex-col px-5 pb-6 pt-4">
         <div className="flex items-center gap-2">
           <Pill tone={card.type === "E" ? "output" : "sound"}>{t(`type_${card.type}`)}</Pill>

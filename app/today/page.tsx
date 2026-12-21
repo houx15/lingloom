@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, MessageCircle, Pin, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Check, MessageCircle, Minus, Pin, RotateCcw, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { Button, Card, Pill, Progress, Ring, SectionTitle } from "@/components/ui";
 import { WeekStrip } from "@/components/Heatmap";
@@ -32,7 +32,7 @@ export default function Today() {
   const mains = app.langs.filter((l) => l.mode === "main").map((l) => l.code);
   const dayIndex = Math.floor(Date.now() / 86400000);
   const suggested = suggestLanguage(mains, dayIndex, app.pinnedLang);
-  const rec = recommendSession({ dueReviewMinutes: stats.dueMinutes, anchorMinutes: app.anchor, doneToday: { A: !!stats.done.A, B: !!stats.done.B } });
+  const rec = recommendSession({ dueReviewMinutes: stats.dueMinutes, anchorMinutes: app.anchor, doneToday: { A: !!stats.done.A, B: !!stats.done.B }, dueRemaining: stats.due });
   const today = todayKey();
   const prog = useMemo(() => themeProgress(code, {
     cards: app.cards,
@@ -178,7 +178,7 @@ function Cond({ label, ok, v }: { label: string; ok: boolean; v: number }) {
     <div>
       <div className="mb-1 flex justify-between">
         <span className="text-ink-2">{label}</span>
-        <span className={ok ? "text-ok" : "text-ink-3"}>{ok ? "✓" : "…"}</span>
+        <span className={ok ? "text-ok" : "text-ink-3"}>{ok ? <Check size={14} /> : <Minus size={14} />}</span>
       </div>
       <Progress value={v} tone="grammar" />
     </div>

@@ -12,11 +12,16 @@ export function findText(id: string): SampleText | undefined {
   return ALL_TEXTS.find((t) => t.id === id);
 }
 
-/** Prototype stand-in for the generation pipeline: choose the sample that best matches the topic. */
-export function pickText(lang: LangCode, topic: string): SampleText {
+/**
+ * Stand-in for the generation pipeline: choose the sample that best matches the topic.
+ * Texts listed in `done` (already finished by the learner) are skipped unless nothing else is left.
+ */
+export function pickText(lang: LangCode, topic: string, done: string[] = []): SampleText {
   const q = topic.toLowerCase();
   const list = TEXTS[lang];
-  return list.find((t) => t.keywords.some((k) => q.includes(k.toLowerCase()))) ?? list[0];
+  const matches = (t: SampleText) => t.keywords.some((k) => q.includes(k.toLowerCase()));
+  const unread = list.filter((t) => !done.includes(t.id));
+  return unread.find(matches) ?? list.find(matches) ?? unread[0] ?? list[0];
 }
 
 export const LANG_META: Record<LangCode, { name: { zh: string; en: string }; native: string; framework: string; flagText: string }> = {

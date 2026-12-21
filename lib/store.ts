@@ -7,6 +7,7 @@ import { CURRENT_THEME } from "./content/themes";
 import { localDateKey } from "./core/stats";
 import type { Card } from "./core/fsrs";
 import type { L10n } from "./types";
+import { newId } from "./id";
 
 export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme: number; accent?: "latam" | "spain" };
 
@@ -21,6 +22,9 @@ export type ActiveSession = {
   genre: string;
   step: SessionStep;
   startedAt: number;
+  /** Study time in ms counted only while the page was visible, plus when the current visible stretch began. */
+  activeMs?: number;
+  resumedAt?: number;
   genAttempt?: number;
   exerciseIdx: number;
   correct: number;
@@ -124,7 +128,7 @@ const initial = {
   activeLang: "ja" as LangCode,
   pinnedLang: undefined,
   anchor: 10 as Anchor,
-  sessionsPerDay: 2,
+  sessionsPerDay: 1,
   silent: false,
   autoAdjust: true,
   reminder: false,
@@ -265,7 +269,7 @@ export const useApp = create<AppState>()(
       addCustomWord: (word) => set((s) => ({
         customWords: [
           ...s.customWords,
-          { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
+          { ...word, id: newId(), addedAt: Date.now() },
         ],
       })),
       upsertGeneratedWord: (word) => set((s) => {
@@ -286,7 +290,7 @@ export const useApp = create<AppState>()(
         return {
           customWords: [
             ...s.customWords,
-            { ...word, origin: "generated", id: crypto.randomUUID(), addedAt: Date.now() },
+            { ...word, origin: "generated", id: newId(), addedAt: Date.now() },
           ],
         };
       }),
@@ -295,7 +299,7 @@ export const useApp = create<AppState>()(
       })),
       updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
       removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),
-      addLibrary: (e) => set((s) => ({ library: [{ ...e, id: crypto.randomUUID() }, ...s.library] })),
+      addLibrary: (e) => set((s) => ({ library: [{ ...e, id: newId() }, ...s.library] })),
       addTopic: (t) => set((s) => ({ recentTopics: [t, ...s.recentTopics.filter((x) => x !== t)].slice(0, 20) })),
       rate: (key, v) => set((s) => ({ feedback: { ...s.feedback, [key]: v } })),
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),

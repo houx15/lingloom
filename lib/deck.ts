@@ -1,4 +1,4 @@
-import { createEmptyCard, type Card } from "./core/fsrs";
+import { createEmptyCard, State, type Card } from "./core/fsrs";
 import { TEXTS, WORDS } from "./content";
 import { posLabelsOverlap } from "./content/pos";
 import type { LangCode, Sentence, Word, WordStatus } from "./types";
@@ -26,7 +26,7 @@ export function sourceSentence(lang: LangCode, wordId: string, customWords: Cust
 
 const HAS_KANJI = /[\u4e00-\u9faf]/;
 
-/** Prototype deck: a mix of every card type the spec defines, trimmed to `limit`. */
+/** Review deck: every card type the spec defines for the learner's own words, trimmed to `limit`. */
 function reviveCard(card: Card): Card {
   const value = card as Card & { due: Date | string; last_review?: Date | string };
   return {
@@ -38,15 +38,26 @@ function reviveCard(card: Card): Card {
 
 export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, silent: boolean, limit: number, now = new Date(), storedCards: StoredCard[] = [], customWords: CustomWord[] = []): DeckCard[] {
   const dictionaryWords = Object.values(WORDS[lang]);
-  const wordIsInDeck = (word: Word) =>
-    (statuses[`${lang}:${word.sourceWordId ?? word.id}`] ?? word.status) !== "new";
+  const statusKey = (word: Pick<Word, "id" | "sourceWordId">) => `${lang}:${word.sourceWordId ?? word.id}`;
+  /**
+   * The statuses shipped with the sample dictionary are demo defaults, not a study history.
+   * A dictionary word is only reviewed once the learner has met it: they set its status,
+   * or it already has a scheduled card (so earlier reviews are never dropped).
+   */
+  const dictionaryIsInDeck = (word: Word) => {
+    const explicit = statuses[statusKey(word)];
+    return explicit !== undefined
+      ? explicit !== "new"
+      : storedCards.some((item) => item.lang === lang && item.wordId === word.id && item.type !== "E");
+  };
+  const customIsInDeck = (word: Word) => (statuses[statusKey(word)] ?? word.status) !== "new";
   const custom: Word[] = customWords
     .filter((word) => word.lang === lang && word.gloss?.trim())
     .filter((word) => !dictionaryWords.some((dictionaryWord) => {
       const sameLemma =
         (dictionaryWord.lemma ?? dictionaryWord.id).normalize("NFC").toLowerCase() ===
           (word.lemma ?? word.s).normalize("NFC").toLowerCase();
-      return sameLemma && wordIsInDeck(dictionaryWord) &&
+      return sameLemma && dictionaryIsInDeck(dictionaryWord) &&
         (!word.pos || posLabelsOverlap(dictionaryWord.pos, word.pos));
     }))
     .map((word) => {
@@ -64,9 +75,9 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
       };
     });
   const words = [
-    ...dictionaryWords,
-    ...custom,
-  ].filter(wordIsInDeck);
+    ...dictionaryWords.filter(dictionaryIsInDeck),
+    ...custom.filter(customIsInDeck),
+  ];
   const out: DeckCard[] = [];
   const mk = (type: CardType, w: Word, lapses = 0): DeckCard => {
     const stored = storedCards.find((item) => item.lang === lang
@@ -90,13 +101,23 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
     else out.push(mk("R1", w, i === 0 ? 3 : 0));
   });
   const err: { wrong: string; right: string; w: string; accept?: string[] } = { ja: { wrong: "喫茶店で行きます。", right: "喫茶店へ行きます。", w: "kissaten", accept: ["喫茶店に行きます。"] }, es: { wrong: "Me gusta los pasteles.", right: "Me gustan los pasteles.", w: "pastel" }, fr: { wrong: "J'aime du café.", right: "J'aime le café.", w: "cafe" } }[lang];
-  const ew = WORDS[lang][err.w];
-  const e = { ...mk("E", ew), id: `${lang}:E:1`, error: { wrong: err.wrong, right: err.right, ...(err.accept ? { accept: err.accept } : {}) } };
   const candidates = [...out];
-  candidates.splice(Math.min(2, candidates.length), 0, e);
+  // Error (E) cards have no generator yet. The prototype sample is only served to learners
+  // who already scheduled it, so nobody is quizzed on a sentence they never wrote.
+  if (storedCards.some((item) => item.lang === lang && item.type === "E" && item.wordId === err.w)) {
+    const e = { ...mk("E", WORDS[lang][err.w]), id: `${lang}:E:1`, error: { wrong: err.wrong, right: err.right, ...(err.accept ? { accept: err.accept } : {}) } };
+    candidates.splice(Math.min(2, candidates.length), 0, e);
+  }
+  const dayStart = new Date(now);
+  dayStart.setHours(0, 0, 0, 0);
+  // FSRS puts a freshly rated card into short-term learning (due again after ~10 minutes). The daily
+  // session shows every card once a day, so a learning card already seen today waits until tomorrow.
+  const seenTodayInLearning = (card: Card) =>
+    (card.state === State.Learning || card.state === State.Relearning) &&
+    card.last_review !== undefined && card.last_review.getTime() >= dayStart.getTime();
   const deck = candidates.filter((card) => {
     const stored = storedCards.some((item) => item.lang === lang && item.type === card.type && item.wordId === card.word.id);
-    return !stored || card.card.due.getTime() <= now.getTime();
+    return !stored || (card.card.due.getTime() <= now.getTime() && !seenTodayInLearning(card.card));
   });
   deck.sort((a, b) => a.card.due.getTime() - b.card.due.getTime());
   return deck.slice(0, limit);

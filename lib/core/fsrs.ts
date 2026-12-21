@@ -1,7 +1,7 @@
-import { createEmptyCard, fsrs, generatorParameters, Rating, type Card, type Grade } from "ts-fsrs";
+import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Card, type Grade } from "ts-fsrs";
 
 export const scheduler = fsrs(generatorParameters({ request_retention: 0.9, enable_fuzz: false }));
-export { Rating, createEmptyCard };
+export { Rating, State, createEmptyCard };
 export type { Card, Grade };
 
 export const GRADES: Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy];

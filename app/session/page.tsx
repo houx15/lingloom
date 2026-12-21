@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Mic, Pause, Play, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
+import { Check, Pause, Play, TextCursorInput, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Progress, Segmented, Toggle } from "@/components/ui";
 import { Reader, sentenceText } from "@/components/Reader";
@@ -24,10 +24,11 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
+import { clockElapsed, clockMinutes, clockTick } from "@/lib/core/activeTime";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import { buildKnownLemmas, claimGenerationStart, dictionaryMatch, fetchGeneratedText, generatedWordToCustomWord, generateText, generationFailureKind, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
-import type { Word } from "@/lib/types";
+import type { LangCode, Word } from "@/lib/types";
 
 const STEPS: SessionStep[] = ["reading", "grammar", "words", "output", "done"];
 const activeGenerationRequests = new Map<string, AbortController>();
@@ -97,7 +98,7 @@ export default function Session() {
       ) return;
       const failureKind = generationFailureKind(result);
       if (failureKind === "unavailable") {
-        const sample = pickText(s.lang, s.topic);
+        const sample = pickText(s.lang, s.topic, doneTextIds(s.lang));
         app.setSession({
           textId: sample.id,
           generationStatus: "unavailable",
@@ -139,6 +140,33 @@ export default function Session() {
       }
     };
   }, [s, generationKey, app]);
+  // Study time counts only while the page is visible; the running total is saved with the session,
+  // so a session left overnight and resumed the next day does not turn into hours of "study".
+  useEffect(() => {
+    const syncClock = () => {
+      const current = useApp.getState().session;
+      if (!current || current.step === "done") return;
+      const next = clockTick({ activeMs: current.activeMs ?? 0, resumedAt: current.resumedAt ?? null }, document.visibilityState === "visible", Date.now());
+      useApp.getState().setSession({ activeMs: next.activeMs, resumedAt: next.resumedAt ?? undefined });
+    };
+    const pauseClock = () => {
+      const current = useApp.getState().session;
+      if (!current?.resumedAt) return;
+      useApp.getState().setSession({
+        activeMs: clockElapsed({ activeMs: current.activeMs ?? 0, resumedAt: current.resumedAt }, Date.now()),
+        resumedAt: undefined,
+      });
+    };
+    // A stretch still marked as running was left behind by a page that was killed without a
+    // visibility event; its end is unknown, so it is dropped rather than counted up to now.
+    if (useApp.getState().session?.resumedAt !== undefined) useApp.getState().setSession({ resumedAt: undefined });
+    document.addEventListener("visibilitychange", syncClock);
+    syncClock();
+    return () => {
+      document.removeEventListener("visibilitychange", syncClock);
+      pauseClock();
+    };
+  }, []);
   if (!s) return null;
   if (s.step !== "generating" && !text) {
     return <div className="flex min-h-dvh items-center justify-center text-sm text-ink-2">
@@ -199,7 +227,7 @@ export default function Session() {
           onReadSample={() => {
             const failureKind = s.failureKind;
             if (!failureKind) return;
-            const sample = pickText(s.lang, s.topic);
+            const sample = pickText(s.lang, s.topic, doneTextIds(s.lang));
             app.setSession({
               textId: sample.id,
               fallbackReason: failureKind === "rate_limited" ? "error" : failureKind,
@@ -219,6 +247,11 @@ export default function Session() {
       {s.step === "done" && <DoneStep />}
     </div>
   );
+}
+
+/** Sample texts the learner has already finished, so the fallback picks an unread one first. */
+function doneTextIds(lang: LangCode) {
+  return useApp.getState().library.filter((entry) => entry.lang === lang).map((entry) => entry.textId);
 }
 
 function useSessionText() {
@@ -622,9 +655,9 @@ function OutputStep({ onNext }: { onNext: () => void }) {
       <div className="mt-4">
         <AidedInput lang={lang} value={value} onChange={(v) => { requestId.current += 1; setChecking(false); setValue(v); setRes(null); setLive(false); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
       </div>
-      {!app.silent && (
+      {text.focus.outputSample && (
         <button className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm text-ink-2" onClick={() => setValue(text.focus.outputSample)}>
-          <Mic size={16} /> {t("voice")}
+          <TextCursorInput size={16} /> {t("fillSample")}
         </button>
       )}
       {res && (
@@ -674,7 +707,7 @@ function DoneStep() {
   const app = useApp();
   const { s, text, lang } = useSessionText();
   const [celebrate, setCelebrate] = useState(true);
-  const minutes = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
+  const minutes = clockMinutes(clockElapsed({ activeMs: s.activeMs ?? 0, resumedAt: s.resumedAt ?? null }, Date.now()));
   const newCount = s.newCount ?? 0;
   const saved = useRef(false);
   useEffect(() => {
