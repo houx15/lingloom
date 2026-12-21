@@ -73,7 +73,11 @@ export default function Me() {
     setPwMsg(null);
     try {
       const { error } = await supabase.auth.updateUser({ password: pw1 });
-      if (error) setPwMsg({ ok: false, text: t("passwordFailed", { msg: error.message }) });
+      if (error?.message.toLowerCase().includes("reauthenticat")) {
+        // The project asks for a fresh proof of identity before a password is set: Supabase emails a link.
+        await supabase.auth.reauthenticate().catch(() => undefined);
+        setPwMsg({ ok: false, text: t("passwordReauth") });
+      } else if (error) setPwMsg({ ok: false, text: t("passwordFailed", { msg: error.message }) });
       else {
         setPwMsg({ ok: true, text: t("passwordSaved") });
         setPw1("");

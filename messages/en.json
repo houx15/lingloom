@@ -560,7 +560,8 @@
     "passwordFailed": "Could not set the password: {msg}",
     "cancel": "Cancel",
     "installTitle": "Add to Home Screen",
-    "installSub": "In Safari tap Share, then Add to Home Screen. The Home Screen app and Safari keep separate progress: pick one for daily use; after signing in both stay in sync."
+    "installSub": "In Safari tap Share, then Add to Home Screen. The Home Screen app and Safari keep separate progress: pick one for daily use; after signing in both stay in sync.",
+    "passwordReauth": "One more identity check: we emailed a link to this address. Open it, come back and save again. Open the email link in Safari."
   },
   "library": {
     "where": "Library",

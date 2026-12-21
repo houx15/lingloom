@@ -560,7 +560,8 @@
     "passwordFailed": "设置密码失败：{msg}",
     "cancel": "取消",
     "installTitle": "添加到主屏幕",
-    "installSub": "在 Safari 底部点“分享”，选“添加到主屏幕”。主屏幕应用和 Safari 的进度各存各的：选一个长期用，登录后两边会同步。"
+    "installSub": "在 Safari 底部点“分享”，选“添加到主屏幕”。主屏幕应用和 Safari 的进度各存各的：选一个长期用，登录后两边会同步。",
+    "passwordReauth": "需要再确认一次身份：我们给这个邮箱发了一封邮件，点里面的链接后回到这一页再保存一次。邮件链接请在 Safari 里打开。"
   },
   "library": {
     "where": "文本库",
