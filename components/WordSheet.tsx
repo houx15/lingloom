@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookmarkPlus, BookmarkCheck, Sparkles, ThumbsDown, ThumbsUp, Volume2 } from "lucide-react";
+import { BookmarkPlus, BookmarkCheck, Sparkles, ThumbsDown, ThumbsUp } from "lucide-react";
 import clsx from "clsx";
 import { Pill, Sheet } from "./ui";
 import type { LangCode, Word, WordStatus } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { generatedWordToCustomWord } from "@/lib/generate";
 import { useL } from "@/lib/l10n";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { LANG_FONT } from "@/lib/langStyle";
 
 const SMALL = new Set(["ゃ", "ゅ", "ょ", "ぁ", "ぃ", "ぅ", "ぇ", "ぉ"]);
@@ -94,9 +94,7 @@ export function WordSheet({ word, lang, onClose, sourceSentence }: { word: Word 
           )}
         </div>
         {!silent && (
-          <button aria-label={t("listen")} onClick={() => speak(word.lemma, lang)} className="flex h-12 w-12 items-center justify-center rounded-full bg-sound-soft text-sound-ink">
-            <Volume2 size={22} />
-          </button>
+          <SpeechButton text={word.lemma} lang={lang} reading={word.reading} label={t("listen")} size={22} className="flex h-12 w-12 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">

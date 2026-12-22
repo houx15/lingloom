@@ -1,13 +1,14 @@
 "use client";
 import { Fragment, useState } from "react";
 import clsx from "clsx";
-import { Eye, EyeOff, Flag, Play } from "lucide-react";
+import { Eye, EyeOff, Flag } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { LangCode, Sentence, Token, Word } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { useL } from "@/lib/l10n";
 import { LANG_FONT } from "@/lib/langStyle";
 import { resolveTokenWord } from "@/lib/generate";
+import { SpeechControl, type useSpeechPlayback } from "./SpeechButton";
 import { activeTokenIndexes, sentenceText, tokenCharRanges } from "@/components/readerText";
 
 export { activeTokenIndexes, sentenceText, tokenCharRanges };
@@ -65,8 +66,8 @@ export function Reader({
   onUnknown,
   highlightGrammar,
   words = {},
-  playing,
-  activeRange,
+  playback,
+  spoken,
   onPlay,
   textKey,
 }: {
@@ -76,8 +77,8 @@ export function Reader({
   onUnknown?: (surface: string) => void;
   highlightGrammar?: boolean;
   words?: Record<string, Word>;
-  playing?: number | null;
-  activeRange?: [number, number] | null;
+  playback?: ReturnType<typeof useSpeechPlayback>;
+  spoken?: Sentence[];
   onPlay?: (i: number) => void;
   textKey: string;
 }) {
@@ -89,11 +90,12 @@ export function Reader({
     <div className="space-y-2">
       {sentences.map((s, si) => {
         const fkey = `${textKey}:${si}`;
-        const activeTokens = playing === si && activeRange
-          ? activeTokenIndexes(s, lang, activeRange)
+        const phase = playback?.index === si ? playback.phase : "idle";
+        const activeTokens = phase === "playing" && playback?.range
+          ? activeTokenIndexes(spoken?.[si] ?? s, lang, playback.range)
           : [];
         return (
-          <div key={si} className={clsx("rounded-2xl p-3 transition", playing === si ? "bg-sound-soft" : "bg-surface")}>
+          <div key={si} className={clsx("rounded-2xl p-3 transition", phase === "playing" ? "bg-sound-soft" : "bg-surface")}>
             <p className={clsx("text-[20px] leading-[2.3]", LANG_FONT[lang])}>
               {s.tokens.map((tok, ti) => {
                 const w = resolveTokenWord(tok, lang, words, customWords);
@@ -128,9 +130,8 @@ export function Reader({
             {shown[si] && <p className="mt-1 animate-fade text-sm text-ink-2">{L(s.tr)}</p>}
             <div className="mt-1 flex items-center gap-1 text-ink-3">
               {onPlay && !silent && (
-                <button aria-label={t("playSentence")} onClick={() => onPlay(si)} className="flex h-9 w-9 items-center justify-center rounded-full">
-                  <Play size={15} />
-                </button>
+                <SpeechControl phase={phase} label={t("playSentence")} onClick={() => onPlay(si)}
+                  size={16} playIcon className="flex h-11 w-11 items-center justify-center rounded-full text-sound-ink" />
               )}
               <button aria-label={t("translation")} onClick={() => setShown((x) => ({ ...x, [si]: !x[si] }))} className="flex h-9 items-center gap-1 rounded-full px-2 text-xs">
                 {shown[si] ? <EyeOff size={15} /> : <Eye size={15} />} {t("translation")}

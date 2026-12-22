@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Mic, Play, Square, Volume2, X } from "lucide-react";
+import { Check, Mic, Play, Square, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Segmented } from "@/components/ui";
 import { AidedInput } from "@/components/AidedInput";
@@ -16,7 +16,9 @@ import { MINIMAL_PAIRS } from "@/lib/content/intro";
 import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { useL } from "@/lib/l10n";
-import { speak, transcribe } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
+import { spokenSentence } from "@/components/readerText";
+import { transcribe } from "@/lib/speech";
 import { alignPronunciation, PRON_SCORE_LANGS } from "@/lib/core/pronounce";
 import { supabase } from "@/lib/supabase";
 import { LANG_FONT } from "@/lib/langStyle";
@@ -138,6 +140,7 @@ function SoundPractice() {
   useEffect(() => release, [release]);
   const s = sentences[si];
   const text = sentenceText(s, code);
+  const spoken = sentenceText(spokenSentence(s, code), code);
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   const recognize = async (
@@ -227,7 +230,7 @@ function SoundPractice() {
         <p className={clsx("text-xl leading-relaxed", LANG_FONT[code])}>{text}</p>
         <p className="mt-1 text-sm text-ink-2">{L(s.tr)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button onClick={() => speak(text, code, 0.9)} className="flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 text-sm"><Volume2 size={16} />{t("original")}</button>
+          <SpeechButton text={spoken} lang={code} rate={0.9} showLabel label={t("original")} size={16} className="flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-4 text-sm" />
           {rec !== "recording" ? (
             <button onClick={start} className="flex min-h-11 items-center gap-2 rounded-2xl bg-sound-ink px-4 text-sm text-surface"><Mic size={16} />{t("record")}</button>
           ) : (
@@ -271,7 +274,6 @@ function PairsPractice({ silent }: { silent?: boolean }) {
   const [target, setTarget] = useState<"a" | "b">("a");
   const [picked, setPicked] = useState<"a" | "b" | null>(null);
   const p = pairs[i % pairs.length];
-  const play = () => speak(target === "a" ? p.a : p.b, code, 0.85);
   const next = () => { setI(i + 1); setTarget(Math.random() > 0.5 ? "a" : "b"); setPicked(null); };
   return (
     <>
@@ -282,7 +284,7 @@ function PairsPractice({ silent }: { silent?: boolean }) {
         {silent ? (
           <p className="mt-3 text-lg">{t("whichMeans", { g: L(target === "a" ? p.ga : p.gb) })}</p>
         ) : (
-          <button onClick={play} aria-label={t("play")} className="mx-auto mt-3 flex h-16 w-16 items-center justify-center rounded-full bg-sound-soft text-sound-ink"><Volume2 size={28} /></button>
+          <SpeechButton text={target === "a" ? p.a : p.b} lang={code} rate={0.85} label={t("play")} size={28} className="mx-auto mt-3 flex h-16 w-16 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {(["a", "b"] as const).map((k) => (
