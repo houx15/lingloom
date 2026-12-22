@@ -1,162 +1,64 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { initializeUserSync, changedSyncSlices, pushChangedSlices, reportSyncError, SYNC_ERROR_EVENT, type SyncSlice, type SyncState } from "@/lib/sync";
+import { SYNC_ERROR_EVENT } from "@/lib/sync";
 import { supabase } from "@/lib/supabase";
-import { useApp } from "@/lib/store";
+import { createSyncEngine, type SyncStatus } from "@/lib/syncEngine";
 
-const AuthContext = createContext<{ email: string | null }>({ email: null });
-let cancelPendingSyncHandle: (() => void) | null = null;
-let flushPendingSyncHandle: (() => Promise<void>) | null = null;
+const IDLE: SyncStatus = { phase: "hydrating", email: null, unsynced: 0, syncing: false };
+const AuthContext = createContext<SyncStatus>(IDLE);
+let flushBeforeLeaving: (() => Promise<void>) | null = null;
+let stopEngine: (() => void) | null = null;
 
 export const useAuth = () => useContext(AuthContext);
 
+/** Writes everything pending if the cloud is reachable; resolves even when some of it is still unsynced. */
 export async function flushPendingSync() {
-  await flushPendingSyncHandle?.();
+  await flushBeforeLeaving?.();
 }
 
+/** Stops journaling and writing (used before the account is deleted). */
 export function cancelPendingSync() {
-  cancelPendingSyncHandle?.();
+  stopEngine?.();
 }
 
+/**
+ * Binds the sync engine to React: one engine per mounted app, its status in context. All decisions live
+ * in lib/syncEngine.ts and lib/sync.ts so they can be tested without a browser.
+ */
 export function SyncProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("sync");
-  const [email, setEmail] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const userId = useRef<string | null>(null);
-  const ready = useRef(false);
-  const generation = useRef(0);
+  const [status, setStatus] = useState<SyncStatus>(IDLE);
+  const [failedUntil, setFailedUntil] = useState(0);
 
   useEffect(() => {
-    if (!supabase) return;
-    let active = true;
-    let debounce: ReturnType<typeof setTimeout> | undefined;
-    let hideToast: ReturnType<typeof setTimeout> | undefined;
-    let previous: SyncState | null = null;
-    const pending = new Set<SyncSlice>();
-    const cancelPending = () => {
-      if (debounce) clearTimeout(debounce);
-      debounce = undefined;
-      previous = null;
-      pending.clear();
-      userId.current = null;
-      ready.current = false;
-      generation.current++;
-    };
-    cancelPendingSyncHandle = cancelPending;
-
-    const showFailure = () => {
-      if (!active) return;
-      setFailed(true);
-      if (hideToast) clearTimeout(hideToast);
-      hideToast = setTimeout(() => setFailed(false), 4500);
-    };
-
-    const handleErrorEvent = () => showFailure();
+    const engine = createSyncEngine({
+      auth: (supabase?.auth ?? null) as unknown as Parameters<typeof createSyncEngine>[0]["auth"],
+      onStatus: setStatus,
+      onError: () => setFailedUntil(Date.now() + 6000),
+    });
+    const flush = () => engine.flush();
+    const stop = () => engine.stop();
+    flushBeforeLeaving = flush;
+    stopEngine = stop;
+    const handleErrorEvent = () => setFailedUntil(Date.now() + 6000);
     window.addEventListener(SYNC_ERROR_EVENT, handleErrorEvent);
-
-    const syncUser = async (id: string, email: string | null | undefined) => {
-      if (userId.current === id) return;
-      const seq = ++generation.current;
-      userId.current = id;
-      ready.current = false;
-      try {
-        await initializeUserSync(id, email);
-        if (!active || seq !== generation.current) return;
-        ready.current = true;
-        setFailed(false);
-      } catch (error) {
-        if (!active || seq !== generation.current) return;
-        userId.current = null;
-        reportSyncError(error);
-      }
-    };
-
-    const flush = async () => {
-      const id = userId.current;
-      const before = previous;
-      const slices = new Set(pending);
-      previous = null;
-      pending.clear();
-      if (!id || !before || !slices.size || !ready.current) return;
-      try {
-        await pushChangedSlices(id, useApp.getState(), before, slices);
-        setFailed(false);
-      } catch (error) {
-        reportSyncError(error);
-      }
-    };
-    flushPendingSyncHandle = flush;
-
-    const flushWhenHidden = () => {
-      if (document.visibilityState === "hidden") void flush();
-    };
-    const flushOnPageHide = () => { void flush(); };
-    document.addEventListener("visibilitychange", flushWhenHidden);
-    window.addEventListener("pagehide", flushOnPageHide);
-
-    const unsubscribeStore = useApp.subscribe((state, oldState) => {
-      if (!userId.current || !ready.current) return;
-      const changed = changedSyncSlices(oldState, state);
-      if (!changed.size) return;
-      if (!previous) previous = oldState;
-      changed.forEach((slice) => pending.add(slice));
-      if (debounce) clearTimeout(debounce);
-      debounce = setTimeout(() => { void flush(); }, 800);
-    });
-
-    const signOut = () => {
-      generation.current++;
-      userId.current = null;
-      ready.current = false;
-      pending.clear();
-      previous = null;
-      if (debounce) clearTimeout(debounce);
-      useApp.getState().reset();
-      setFailed(false);
-    };
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      setEmail(session?.user.email ?? null);
-      if (event === "SIGNED_OUT") {
-        signOut();
-      } else if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        setTimeout(() => { void syncUser(session.user.id, session.user.email); }, 0);
-      }
-    });
-
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) {
-        reportSyncError(error);
-        return;
-      }
-      const session = data.session;
-      setEmail(session?.user.email ?? null);
-      if (session) void syncUser(session.user.id, session.user.email);
-    }).catch((error: unknown) => {
-      if (active) reportSyncError(error);
-    });
-
+    void engine.start();
+    const timer = window.setInterval(() => setFailedUntil((until) => (until && until <= Date.now() ? 0 : until)), 1000);
     return () => {
-      active = false;
-      subscription.unsubscribe();
-      unsubscribeStore();
+      window.clearInterval(timer);
       window.removeEventListener(SYNC_ERROR_EVENT, handleErrorEvent);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
-      window.removeEventListener("pagehide", flushOnPageHide);
-      cancelPending();
-      if (cancelPendingSyncHandle === cancelPending) cancelPendingSyncHandle = null;
-      if (flushPendingSyncHandle === flush) flushPendingSyncHandle = null;
-      if (hideToast) clearTimeout(hideToast);
+      stop();
+      if (flushBeforeLeaving === flush) flushBeforeLeaving = null;
+      if (stopEngine === stop) stopEngine = null;
     };
   }, []);
 
   return (
-    <AuthContext.Provider value={{ email }}>
+    <AuthContext.Provider value={status}>
       {children}
-      {supabase && failed && (
-        <div role="status" className="fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-output-soft px-4 py-3 text-center text-sm text-output-ink shadow-card">
+      {supabase && failedUntil > Date.now() && status.phase !== "guest" && (
+        <div role="status" className="pointer-events-none fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-[390px] -translate-x-1/2 rounded-2xl bg-output-soft px-4 py-3 text-center text-sm text-output-ink shadow-card">
           {t("failure")}
         </div>
       )}

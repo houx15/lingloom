@@ -1,0 +1,9 @@
+browser: webkit (390x664)
+day 1 = 2026-12-21, day 2 = 2026-12-22
+day 1 grades: K:忘了, R2:有点难, R3:记得, K:记得, R1:记得, K:记得
+day 2 cards answered: R2, K, R3, K, R1, R2, K, R3, R1
+cards scheduled: 9, due again by day 3 noon: 5
+activity: {"2026-12-21":{"A":["ja"],"minutes":2,"minutesByLang":{"ja":2},"newWordsByLang":{"ja":5},"reviewsByLang":{"ja":6},"reviewsOkByLang":{"ja":5},"B":["ja"]},"2026-12-22":{"A":["ja"],"minutes":3,"minutesByLang":{"ja":3},"newWordsByLang":{"ja":4},"reviewsByLang":{"ja":9},"reviewsOkByLang":{"ja":9},"B":["ja"]}}
+card due dates: mise=2026-12-22T13:10, chikaku=2026-12-24T13:00, kissaten=2026-12-29T13:00, yomu=2026-12-29T13:00, daisuki=2026-12-29T13:00, takusan=2026-12-22T13:10, neru=2026-12-22T13:10, daidokoro=2026-12-22T13:10, heya=2026-12-22T13:10
+last page text: 日语 · 今日 今天学一点？ 3/10 输出 约 10 分钟 用学过的说几句 造句批改、跟读或情景对话。 开始 新文本 复习 入门 单词记忆 当前语法主题 看旅程 主题 6 · N5 动词ます形 〜ます／〜ません；を；で；へ／に 已完成文本 2/3 最近 10 题正确率 93%（需 80%） 新词已复习 100%（需 70%） 本周 三 四 五 六 日 一 二 连续 2 天 0 已掌握词 5 完成主题 3 交流任务 复习 今天的复习做完了 可以读一段新文本 每日新词上限 10 今日 学习 复习 旅程 我的
+problems: 0

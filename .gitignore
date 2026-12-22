@@ -25,6 +25,9 @@ __pycache__/
 
 # misc
 .DS_Store
+/.e2e-shots/
+/.e2e-sync-shots/
+/.e2e-sync-shots-2/
 *.pem
 
 # debug

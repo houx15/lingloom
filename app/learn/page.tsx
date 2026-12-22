@@ -12,6 +12,9 @@ import { buildSeriesSummary } from "@/lib/generate";
 import { useActive } from "@/lib/hooks";
 import { checkTopic } from "@/lib/safety";
 import { useL } from "@/lib/l10n";
+import { TEXTS } from "@/lib/content";
+import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/components/SyncProvider";
 
 const GENRES = ["any", "story", "dialog", "diary", "intro"] as const;
 const RANDOM = { zh: ["咖啡", "我的猫", "周末去公园", "做饭", "下雨天", "电子游戏"], en: ["coffee", "my cat", "a weekend in the park", "cooking", "rainy days", "video games"] };
@@ -28,6 +31,10 @@ export default function Learn() {
   const [genre, setGenre] = useState<(typeof GENRES)[number]>("any");
   const [blocked, setBlocked] = useState(false);
   const series = app.library.filter((e) => e.lang === code).slice(0, 2);
+  // Signed out (or without a backend) the pipeline can only hand out the built-in sample texts.
+  const { email } = useAuth();
+  const samplesLeft = TEXTS[code].filter((text) => !app.library.some((e) => e.lang === code && e.textId === text.id)).length;
+  const sampleNotice = !supabase ? "localNote" : !email && samplesLeft === 0 ? "sampleDone" : !email ? "guestNote" : null;
 
   const go = (raw: string, seriesEntry?: (typeof app.library)[number]) => {
     const tp = raw.trim();
@@ -76,7 +83,7 @@ export default function Learn() {
               <span>{topic.length}/50</span>
             </div>
           </div>
-          {blocked && <p role="alert" className="mt-2 rounded-xl bg-bad-soft p-2 text-sm text-bad">⚠ {t("blocked")}</p>}
+          {blocked && <p role="alert" className="mt-2 rounded-xl bg-bad-soft p-2 text-sm text-bad">{t("blocked")}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {GENRES.map((g) => (
               <Chip key={g} active={genre === g} onClick={() => setGenre(g)}>{t(`genre_${g}`)}</Chip>
@@ -88,6 +95,14 @@ export default function Learn() {
           <button onClick={() => go(RANDOM[app.uiLang][Math.floor(Math.random() * 6)])} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 text-sm text-ink-2">
             <Dices size={16} /> {t("random")}
           </button>
+          {sampleNotice && (
+            <div role="note" className="mt-2 rounded-2xl bg-surface p-3 text-sm text-ink-2">
+              <p>{t(sampleNotice, { n: TEXTS[code].length })}</p>
+              {sampleNotice !== "localNote" && (
+                <Link href="/login" className="mt-2 flex min-h-11 items-center justify-center rounded-xl bg-ink px-4 font-semibold text-surface">{t("loginToGenerate")}</Link>
+              )}
+            </div>
+          )}
         </div>
 
         {series.length > 0 && (

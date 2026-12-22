@@ -36,10 +36,24 @@
     "sendFailed": "无法发送登录链接，请重试。",
     "callback": "正在完成登录…",
     "callbackError": "登录链接无效或已过期。",
-    "continue": "返回登录"
+    "continue": "返回登录",
+    "tabLink": "邮件链接",
+    "tabPassword": "密码",
+    "passwordTitle": "用密码登录",
+    "passwordSub": "用邮箱和密码登录。密码需要在浏览器里登录一次后，到“我的”页设置。",
+    "password": "密码",
+    "passwordPlaceholder": "密码",
+    "signIn": "登录",
+    "signingIn": "正在登录…",
+    "noPasswordYet": "还没有密码？在 Safari 里用邮件链接登录，然后到“我的”页设置密码。",
+    "linkInAppNote": "在主屏幕应用里，邮件链接会用 Safari 打开，回不到这里。请改用密码登录。",
+    "usePasswordInstead": "打不开邮件链接？改用密码登录",
+    "invalidCredentials": "邮箱或密码不正确。",
+    "emailNotConfirmed": "这个邮箱还没验证过：请先在浏览器里点一次邮件里的登录链接。",
+    "tooManyAttempts": "尝试次数太多，请几分钟后再试。"
   },
   "sync": {
-    "failure": "同步失败，稍后重试"
+    "failure": "同步失败，进度已保存在本机，会自动重试"
   },
   "nav": {
     "today": "今日",
@@ -114,7 +128,8 @@
     "dueN": "{n} 张卡片到期",
     "dueSub": "今天复习 {n} 张，约 {m} 分钟，其余顺延",
     "dueNone": "今天的复习做完了",
-    "dueNoneSub": "可以读一段新文本"
+    "dueNoneSub": "可以读一段新文本",
+    "unsynced": "有 {n} 项更改还没同步，会自动重试"
   },
   "learn": {
     "where": "{lang} · 主题 {n} · 学习",
@@ -144,7 +159,11 @@
     "chatLocked": "完成主题 {n} 后解锁",
     "chatPreview": "预览 AI 对话（原型）",
     "intro": "入门模块",
-    "introSub": "字母、发音与口诀"
+    "introSub": "字母、发音与口诀",
+    "guestNote": "未登录时读的是内置示例文本；登录后可以按你的话题生成新文本。",
+    "sampleDone": "{n} 篇示例文本都已读完。登录后可以按你的话题生成新文本。",
+    "localNote": "这个地址没有连接生成服务，只能读内置示例文本。",
+    "loginToGenerate": "去登录"
   },
   "pipeline": {
     "title": "织织正在写…",
@@ -172,7 +191,8 @@
     "fail_error": "生成请求没能完成，可能是网络问题。",
     "fail_rateLimited": "今天的生成次数已用完（每天 20 次），明天再来。",
     "retry": "再试一次",
-    "readSample": "先读示例文本"
+    "readSample": "先读示例文本",
+    "sampleReread": "示例文本 · 这篇已经读过，再读一遍"
   },
   "session": {
     "autosaved": "已自动保存",
@@ -202,13 +222,12 @@
     "addN": "加入复习（{n}）",
     "outputTitle": "用本周语法说一句",
     "outputPh": "写一两句…",
-    "voice": "语音输入（识别后可确认修改）",
     "submit": "提交批改",
     "skipOutput": "这次先跳过",
     "correct": "正确！",
     "hasErrors": "有 {n} 处可以改进",
     "corrected": "改正后",
-    "errorCard": "已生成 {n} 张纠错卡，会出现在复习中。",
+    "errorCard": "把改正后的句子再读一遍。",
     "likeCorrection": "批改有帮助吗？",
     "finish": "完成本段",
     "doneTitle": "这一段完成了",
@@ -218,7 +237,8 @@
     "doneEx": "练习正确",
     "backHome": "回到今日",
     "continueSeries": "再来一段",
-    "toWords": "下一步：生词"
+    "toWords": "下一步：生词",
+    "fillSample": "填入一句示例"
   },
   "reader": {
     "tip": "点任意一个词查看释义和读音；浅色底的是生词。",
@@ -314,7 +334,9 @@
     "g_easy": "很简单",
     "doneTitle": "复习完成",
     "doneSub": "{n} 张卡片，记得 {ok} 张。",
-    "backHome": "回到今日"
+    "backHome": "回到今日",
+    "againInRun": "本轮稍后",
+    "untilTomorrow": "明天"
   },
   "askai": {
     "title": "问问 AI",
@@ -530,7 +552,36 @@
     "delete": "删除账号",
     "deleteConfirm": "会删除你的全部数据，包括录音，无法恢复。确定吗？",
     "deleteYes": "删除",
-    "deleteFailed": "删除账号失败，请稍后重试。"
+    "deleteFailed": "删除账号失败，请稍后重试。",
+    "setPassword": "设置密码",
+    "setPasswordSub": "设置后，添加到主屏幕的应用也能直接登录，不必等邮件链接。",
+    "newPassword": "新密码",
+    "confirmPassword": "再输一次",
+    "savePassword": "保存密码",
+    "passwordSaved": "密码已设置。",
+    "passwordMismatch": "两次输入不一致。",
+    "passwordShort": "密码至少 8 位。",
+    "passwordFailed": "设置密码失败：{msg}",
+    "cancel": "取消",
+    "installTitle": "添加到主屏幕",
+    "installSub": "在 Safari 底部点“分享”，选“添加到主屏幕”。主屏幕应用和 Safari 的进度各存各的：选一个长期用，登录后两边会同步。",
+    "unsynced": "{n} 项更改还没同步，会自动重试。",
+    "syncing": "正在同步…",
+    "passwordCodeSent": "我们给这个邮箱发了一个验证码，输入后再保存一次。",
+    "passwordCodePlaceholder": "邮件里的验证码",
+    "passwordCodeWrong": "验证码不正确或已过期，请重新输入或重新发送。",
+    "passwordCodeFailed": "验证码发送失败：{msg}",
+    "passwordResend": "重新发送",
+    "passwordSending": "正在发送…",
+    "passwordCodeAgain": "重发验证码",
+    "connecting": "正在连接账号…",
+    "offline": "账号暂时连不上，进度保存在本机，恢复后会自动同步。",
+    "keptOwnerData": "已退出登录。这份账号进度还有没同步的内容，而副本没能写进本机存储，所以暂时保留在这台设备上。",
+    "settingsChoiceTitle": "保留了账号的设置",
+    "settingsChoiceBody": "登录前在这台设备上改过的偏好（比如每段时长、每日新词上限）和账号里的不一样，没有覆盖账号的。想用这台设备的也可以。",
+    "keepAccountSettings": "保留账号的设置",
+    "useDeviceSettings": "改用这台设备的设置",
+    "ownerWithoutSession": "已退出登录，这台设备上还留着这个账号的进度；重新登录后会继续同步。"
   },
   "library": {
     "where": "文本库",

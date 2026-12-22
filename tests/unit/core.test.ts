@@ -12,8 +12,9 @@ import { mockCorrect } from "@/lib/correct";
 import { buildGeneratedFocus } from "@/lib/generate";
 import { WORDS } from "@/lib/content";
 import type { LangState, StoredCard } from "@/lib/store";
+import type { WordStatus } from "@/lib/types";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
-import { review, scheduler } from "@/lib/core/fsrs";
+import { preview, review, scheduler } from "@/lib/core/fsrs";
 
 describe("§4.2 recommendation (AC-F2.2)", () => {
   it("recommends B when due reviews take ≥ 60% of the anchor", () => {
@@ -24,6 +25,11 @@ describe("§4.2 recommendation (AC-F2.2)", () => {
   });
   it("recommends C once A and B are done", () => {
     expect(recommendSession({ dueReviewMinutes: 9, anchorMinutes: 10, doneToday: { A: true, B: true } })).toBe("C");
+    expect(recommendSession({ dueReviewMinutes: 0, anchorMinutes: 10, doneToday: { A: true, B: false } })).toBe("C");
+  });
+  it("keeps recommending the review while cards are still due", () => {
+    expect(recommendSession({ dueReviewMinutes: 0, anchorMinutes: 10, doneToday: { A: true, B: true }, dueRemaining: 1 })).toBe("B");
+    expect(recommendSession({ dueReviewMinutes: 0, anchorMinutes: 10, doneToday: { A: true, B: false }, dueRemaining: 3 })).toBe("B");
   });
   it("rotates languages by day unless pinned", () => {
     expect(suggestLanguage(["ja", "es"], 0)).toBe("ja");
@@ -88,9 +94,33 @@ describe("F7 accent judging (AC-F7.5)", () => {
   it("exact is correct (case/punct-insensitive)", () => expect(judgeTyped("No me gusta el té", "No me gusta el té.")).toBe("correct"));
 });
 
-describe("review error cards", () => {
-  it("keeps the accepted Japanese alternative on the E card", () => {
-    const errorCard = buildDeck("ja", {}, true, 8).find((card) => card.type === "E");
+describe("review deck membership", () => {
+  const studied: Record<string, WordStatus> = { "ja:nomu": "learning", "ja:maiasa": "learning", "ja:ie": "learning", "ja:kau": "learning" };
+
+  it("does not quiz words the learner has not met, even when the sample dictionary calls them known", () => {
+    expect(buildDeck("ja", {}, true, 8)).toEqual([]);
+  });
+
+  it("reviews words the learner marked and hides the ones marked new", () => {
+    const deck = buildDeck("ja", { ...studied, "ja:nomu": "new" }, true, 100);
+    expect(new Set(deck.map((card) => card.word.id))).toEqual(new Set(["maiasa", "ie", "kau"]));
+  });
+
+  it("keeps words that already have a scheduled card when their status is cleared", () => {
+    const now = new Date("2026-12-06T12:00:00.000Z");
+    const stored: StoredCard = { id: "ja:R1:nomu", lang: "ja", wordId: "nomu", type: "R1", lapses: 0, card: createEmptyCard(now) };
+    const deck = buildDeck("ja", {}, true, 100, now, [stored]);
+    expect(new Set(deck.map((card) => card.word.id))).toEqual(new Set(["nomu"]));
+  });
+
+  it("does not fabricate an error card for a sentence the learner never wrote", () => {
+    expect(buildDeck("ja", { "ja:kissaten": "learning" }, true, 8).some((card) => card.type === "E")).toBe(false);
+  });
+
+  it("keeps serving an already scheduled error card with its accepted alternative", () => {
+    const now = new Date("2026-12-06T12:00:00.000Z");
+    const stored: StoredCard = { id: "ja:E:kissaten", lang: "ja", wordId: "kissaten", type: "E", lapses: 0, card: createEmptyCard(now) };
+    const errorCard = buildDeck("ja", {}, true, 8, now, [stored]).find((card) => card.type === "E");
     expect(errorCard?.error).toEqual({
       wrong: "喫茶店で行きます。",
       right: "喫茶店へ行きます。",
@@ -152,7 +182,7 @@ describe("review error cards", () => {
     };
     const deck = buildDeck(
       "es",
-      { "es:mañana": "learning", "es:cerca": "learning" },
+      { "es:manana": "learning", "es:cerca": "learning" },
       true,
       100,
       new Date("2026-12-06T12:00:00.000Z"),
@@ -215,7 +245,7 @@ describe("review deck stored due state", () => {
   const now = new Date("2026-12-06T12:00:00.000Z");
 
   it("uses stored FSRS state and puts overdue cards before new cards", () => {
-    const target = buildDeck("ja", {}, true, 8, now).find((card) => card.type !== "E")!;
+    const target = buildDeck("ja", { "ja:nomu": "learning", "ja:kissaten": "learning" }, true, 8, now).find((card) => card.type !== "E")!;
     const storedState = { ...createEmptyCard(now), due: new Date(now.getTime() - 1000), stability: 4 };
     const stored: StoredCard = {
       id: `${target.id}`,
@@ -225,14 +255,15 @@ describe("review deck stored due state", () => {
       lapses: 2,
       card: storedState,
     };
-    const deck = buildDeck("ja", {}, true, 8, now, [stored]);
+    const deck = buildDeck("ja", { "ja:nomu": "learning", "ja:kissaten": "learning" }, true, 8, now, [stored]);
     expect(deck[0].word.id).toBe(target.word.id);
     expect(deck[0].card.due).toEqual(storedState.due);
     expect(deck[0].lapses).toBe(2);
   });
 
   it("excludes stored cards that are not due yet", () => {
-    const target = buildDeck("ja", {}, true, 8, now).find((card) => card.type !== "E")!;
+    const statuses: Record<string, WordStatus> = { "ja:nomu": "learning", "ja:kissaten": "learning" };
+    const target = buildDeck("ja", statuses, true, 8, now).find((card) => card.type !== "E")!;
     const futureState = review(createEmptyCard(now), Rating.Good, now);
     const stored: StoredCard = {
       id: target.id,
@@ -242,8 +273,20 @@ describe("review deck stored due state", () => {
       lapses: 0,
       card: futureState,
     };
-    const deck = buildDeck("ja", {}, true, 8, now, [stored]);
+    const deck = buildDeck("ja", statuses, true, 8, now, [stored]);
     expect(deck.some((card) => card.word.id === target.word.id && card.type === target.type)).toBe(false);
+  });
+
+  it("shows a freshly learned card once a day: not again today, but again tomorrow", () => {
+    // FSRS puts a card rated Good into short-term learning (due again after ~10 minutes).
+    const statuses: Record<string, WordStatus> = { "ja:nomu": "learning" };
+    const first = buildDeck("ja", statuses, true, 8, now).find((card) => card.type !== "E")!;
+    const learning = review(createEmptyCard(now), Rating.Good, now);
+    const scheduled: StoredCard = { id: first.id, lang: "ja", wordId: first.word.id, type: first.type, lapses: 0, card: learning };
+    const anHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+    expect(buildDeck("ja", statuses, true, 8, anHourLater, [scheduled]).some((card) => card.word.id === first.word.id)).toBe(false);
+    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    expect(buildDeck("ja", statuses, true, 8, tomorrow, [scheduled]).some((card) => card.word.id === first.word.id)).toBe(true);
   });
 
   it("keeps a stored card type when an earlier word is added", () => {
@@ -327,4 +370,15 @@ describe("FSRS wrapper matches ts-fsrs reference (AC-F7.1)", () => {
     }
     expect(scheduler.parameters.request_retention).toBe(0.9);
   });
+});
+
+it("previews and rates a card from a faster clock without a negative FSRS interval", () => {
+  const now = new Date("2026-12-01T01:00:00Z");
+  const future = new Date("2026-12-26T01:00:00Z");
+  const previous = review(createEmptyCard(future), Rating.Easy, future);
+  expect(preview(previous, now)).toHaveLength(4);
+  const updated = review(previous, Rating.Good, now);
+  expect(updated.reps).toBe(previous.reps + 1);
+  expect(updated.last_review).toEqual(now);
+  expect(previous.last_review).toEqual(future);
 });

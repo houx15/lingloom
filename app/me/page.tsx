@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
@@ -15,6 +15,8 @@ import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
 import { supabase } from "@/lib/supabase";
 import { cancelPendingSync, flushPendingSync, useAuth } from "@/components/SyncProvider";
+import { loadOwnerSnapshot } from "@/lib/ownerSnapshot";
+import { currentDisplay } from "@/lib/display";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
 
@@ -23,13 +25,61 @@ export default function Me() {
   const tc = useTranslations("common");
   const app = useApp();
   const router = useRouter();
-  const { email } = useAuth();
+  const { phase, email, unsynced, syncing } = useAuth();
   const [pulse, setPulse] = useState("");
   const [pulseSent, setPulseSent] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [display, setDisplay] = useState({ standalone: false, ios: false });
+  const [formOpen, setFormOpen] = useState(false);
+  const [firstEntry, setFirstEntry] = useState("");
+  const [secondEntry, setSecondEntry] = useState("");
+  const [oneTimeCode, setOneTimeCode] = useState("");
+  // Supabase may insist on a fresh proof of identity before a password is set: it emails a one-time code.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  const [busy, setBusy] = useState<"save" | "send" | null>(null);
+  const [formNote, setFormNote] = useState<{ tone: "ok" | "bad" | "info"; text: string } | null>(null);
+  // Install and password hints depend on where the app is running (browser tab or Home Screen app).
+  useEffect(() => { setDisplay(currentDisplay()); }, []);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
+  // The status never claims more than is true: an account that is still being reconciled, or could not be
+  // reached, says so instead of "synced".
+  const accountStatus = !email && (phase === "guest" || phase === "hydrating") ? tc("guestAccount")
+    : phase === "connecting" ? t("connecting")
+      : phase === "offline" ? (email ? t("offline") : unsynced > 0 ? t("keptOwnerData") : t("ownerWithoutSession"))
+        : unsynced > 0 ? t("unsynced", { n: unsynced })
+          : syncing ? t("syncing") : tc("syncedAccount");
+  const accountTone = phase === "ready" && unsynced === 0 ? "text-ink-3" : "text-near";
+  const useDeviceSettings = () => {
+    const saved = loadOwnerSnapshot("guest");
+    const guest = saved?.state;
+    if (guest) {
+      app.set({
+        displayName: String(guest.displayName || app.displayName),
+        uiLang: guest.uiLang === "en" ? "en" : "zh",
+        anchor: guest.anchor as typeof app.anchor,
+        sessionsPerDay: Number(guest.sessionsPerDay),
+        silent: Boolean(guest.silent),
+        autoAdjust: Boolean(guest.autoAdjust),
+        reminder: Boolean(guest.reminder),
+        reminderTime: String(guest.reminderTime ?? "20:30"),
+        furigana: guest.furigana as typeof app.furigana,
+        showStress: guest.showStress !== false,
+        showSilent: guest.showSilent !== false,
+        showGender: guest.showGender !== false,
+        fontScale: Number(guest.fontScale ?? 1),
+        langs: app.langs.map((lang) => {
+          const preference = (guest.langs as typeof app.langs | undefined)?.find((item) => item.code === lang.code);
+          if (!preference) return lang;
+          const { mode, dailyLimit, accent } = preference;
+          return { ...lang, mode, dailyLimit, accent };
+        }),
+      });
+    }
+    app.set({ settingsChoice: false });
+  };
   const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
   const sinceDate = Object.keys(app.doneByDate).sort()[0];
 
@@ -48,11 +98,67 @@ export default function Me() {
       cancelPendingSync();
       await supabase.auth.signOut().catch(() => undefined);
       useApp.getState().reset();
-      router.replace("/onboarding");
+      // A full navigation gives the page a fresh sync engine; the old one was stopped on purpose.
+      window.location.assign(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/onboarding/`);
       return;
     }
     app.reset();
     router.replace("/onboarding");
+  };
+
+  // A password lets the installed (Home Screen) app sign in on its own: email links always open in the browser.
+  const sendCode = async () => {
+    if (!supabase) return;
+    setBusy("send");
+    setFormNote(null);
+    try {
+      const { error } = await supabase.auth.reauthenticate();
+      if (error) {
+        setCodeSent(false);
+        setFormNote({ tone: "bad", text: t("passwordCodeFailed", { msg: error.message }) });
+      } else {
+        setNeedsCode(true);
+        setCodeSent(true);
+        setOneTimeCode("");
+        setFormNote({ tone: "info", text: t("passwordCodeSent") });
+      }
+    } catch (error) {
+      setFormNote({ tone: "bad", text: t("passwordCodeFailed", { msg: error instanceof Error ? error.message : "" }) });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const savePassword = async () => {
+    if (!supabase || busy) return;
+    if (firstEntry.length < 8) { setFormNote({ tone: "bad", text: t("passwordShort") }); return; }
+    if (firstEntry !== secondEntry) { setFormNote({ tone: "bad", text: t("passwordMismatch") }); return; }
+    if (codeSent && !oneTimeCode.trim()) { setFormNote({ tone: "bad", text: t("passwordCodeWrong") }); return; }
+    setBusy("save");
+    setFormNote(null);
+    try {
+      const attributes: { password: string; nonce?: string } = { password: firstEntry };
+      if (codeSent) attributes.nonce = oneTimeCode.trim();
+      const { error } = await supabase.auth.updateUser(attributes);
+      if (!error) {
+        setFormNote({ tone: "ok", text: t("passwordSaved") });
+        setFirstEntry("");
+        setSecondEntry("");
+        setOneTimeCode("");
+        setNeedsCode(false);
+        setCodeSent(false);
+      } else if (error.code === "reauthentication_not_valid") {
+        setFormNote({ tone: "bad", text: t("passwordCodeWrong") });
+      } else if (error.code === "reauthentication_needed" || /reauthenticat/i.test(error.message)) {
+        setNeedsCode(true);
+        setBusy(null);
+        await sendCode();
+      } else setFormNote({ tone: "bad", text: t("passwordFailed", { msg: error.message }) });
+    } catch (error) {
+      setFormNote({ tone: "bad", text: t("passwordFailed", { msg: error instanceof Error ? error.message : "" }) });
+    } finally {
+      setBusy(null);
+    }
   };
 
   const exportData = () => {
@@ -83,7 +189,7 @@ export default function Me() {
             <Card className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{email ?? tc("loginToSync")}</p>
-                <p className="text-xs text-ink-3">{email ? tc("syncedAccount") : tc("guestAccount")}</p>
+                <p role="status" data-phase={phase} className={clsx("text-xs", accountTone)}>{accountStatus}</p>
               </div>
               {email ? (
                 <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase?.auth.signOut(); })(); }}>{tc("signOut")}</Button>
@@ -91,6 +197,52 @@ export default function Me() {
                 <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
               )}
             </Card>
+            {app.settingsChoice && (
+              <Card tone="output" className="mt-2">
+                <p className="font-semibold">{t("settingsChoiceTitle")}</p>
+                <p className="mt-1 text-sm text-ink-2">{t("settingsChoiceBody")}</p>
+                <div className="mt-3 flex gap-2">
+                  <Button variant="secondary" className="min-h-11 flex-1" onClick={() => app.set({ settingsChoice: false })}>{t("keepAccountSettings")}</Button>
+                  <Button className="min-h-11 flex-1" onClick={useDeviceSettings}>{t("useDeviceSettings")}</Button>
+                </div>
+              </Card>
+            )}
+            {email && (
+              <Card className="mt-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold">{t("setPassword")}</p>
+                  <Button variant="secondary" className="min-h-11" onClick={() => { setFormOpen((open) => !open); setFormNote(null); setNeedsCode(false); setCodeSent(false); setOneTimeCode(""); }}>
+                    {formOpen ? tc("cancel") : t("setPassword")}
+                  </Button>
+                </div>
+                <p className="mt-1 text-xs text-ink-3">{t("setPasswordSub")}</p>
+                {formOpen && (
+                  <form className="mt-3 space-y-2" onSubmit={(event) => { event.preventDefault(); void savePassword(); }}>
+                    <label htmlFor="pw-new" className="sr-only">{t("newPassword")}</label>
+                    <input id="pw-new" type="password" autoComplete="new-password" required value={firstEntry} onChange={(event) => setFirstEntry(event.target.value)} placeholder={t("newPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    <label htmlFor="pw-confirm" className="sr-only">{t("confirmPassword")}</label>
+                    <input id="pw-confirm" type="password" autoComplete="new-password" required value={secondEntry} onChange={(event) => setSecondEntry(event.target.value)} placeholder={t("confirmPassword")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    {needsCode && codeSent && (
+                      <label htmlFor="pw-code" className="sr-only">{t("passwordCodePlaceholder")}</label>
+                    )}
+                    {needsCode && codeSent && (
+                      <input id="pw-code" inputMode="numeric" autoComplete="one-time-code" required value={oneTimeCode} onChange={(event) => setOneTimeCode(event.target.value)} placeholder={t("passwordCodePlaceholder")} className="min-h-12 w-full rounded-2xl border border-line bg-surface px-4 text-base outline-none focus:border-ink" />
+                    )}
+                    <div className="flex gap-2">
+                      <Button type="submit" block className="flex-1" disabled={busy !== null || !firstEntry || !secondEntry || (codeSent && !oneTimeCode.trim())}>{t("savePassword")}</Button>
+                      {needsCode && <Button variant="secondary" className="min-h-13" disabled={busy !== null} onClick={() => { void sendCode(); }}>{busy === "send" ? t("passwordSending") : codeSent ? t("passwordResend") : t("passwordCodeAgain")}</Button>}
+                    </div>
+                  </form>
+                )}
+                {formNote && <p role={formNote.tone === "bad" ? "alert" : "status"} className={clsx("mt-2 text-sm", formNote.tone === "ok" ? "text-ok" : formNote.tone === "bad" ? "text-bad" : "text-ink-2")}>{formNote.text}</p>}
+              </Card>
+            )}
+            {display.ios && !display.standalone && (
+              <Card className="mt-2">
+                <p className="font-semibold">{t("installTitle")}</p>
+                <p className="mt-1 text-sm text-ink-2">{t("installSub")}</p>
+              </Card>
+            )}
           </>
         )}
 

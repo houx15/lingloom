@@ -11,17 +11,20 @@ import { AidedInput } from "@/components/AidedInput";
 import { Feedback } from "@/components/Exercise";
 import { Mascot } from "@/components/Mascot";
 import { sentenceText } from "@/components/Reader";
-import { useApp } from "@/lib/store";
+import { nextRev, useApp, type StoredCard } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
-import { buildDeck } from "@/lib/deck";
-import { formatInterval, preview, review, Rating, type Grade } from "@/lib/core/fsrs";
+import { buildDeck, type DeckCard } from "@/lib/deck";
+import { formatInterval, preview, review, Rating, State, timestamp, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { supabase } from "@/lib/supabase";
-import { reportSyncError, syncReviewedCard } from "@/lib/sync";
+import { journalReviewLog } from "@/lib/sync";
+import { clockElapsed, clockMinutes, clockStarted, clockTick } from "@/lib/core/activeTime";
+
+/** A card rated "again" comes back once at the end of the same run, with its updated schedule. */
+type QueueCard = DeckCard & { requeued?: boolean };
 
 const GRADE_KEYS = ["again", "hard", "good", "easy"] as const;
 
@@ -33,18 +36,33 @@ export default function ReviewRun() {
   const { code, langName } = useActive();
   const stats = useStats(code);
   const [deck] = useState(() => buildDeck(code, app.wordStatus, app.silent, Math.min(8, Math.max(4, stats.sessionCards)), new Date(), app.cards, app.customWords));
+  const [queue, setQueue] = useState<QueueCard[]>(deck);
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [typed, setTyped] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [showMn, setShowMn] = useState(false);
-  const [started] = useState(Date.now());
   const [tally, setTally] = useState({ again: 0, ok: 0 });
 
-  const card = deck[i];
+  const card = queue[i];
+  const clock = useRef(clockStarted(Date.now()));
+  const marked = useRef(false);
+  // Count study time only while the page is visible.
+  useEffect(() => {
+    const onVisibility = () => { clock.current = clockTick(clock.current, document.visibilityState === "visible", Date.now()); };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+  const minutes = clockMinutes(clockElapsed(clock.current, Date.now()));
+  // The session counts as done as soon as the last card is rated, even if the page is closed right there.
+  useEffect(() => {
+    if (card || marked.current || !deck.length) return;
+    marked.current = true;
+    useApp.getState().markDone("B", minutes, code);
+  }, [card, deck.length, minutes, code]);
   const shownAt = useRef(Date.now());
-  const now = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
-  const options = useMemo(() => (card ? preview(card.card, now) : []), [card, now]);
+  const shownNow = useMemo(() => new Date(), [i]); // eslint-disable-line react-hooks/exhaustive-deps
+  const options = useMemo(() => (card ? preview(card.card, shownNow) : []), [card, shownNow]);
   useEffect(() => {
     shownAt.current = Date.now();
   }, [card?.id]);
@@ -53,14 +71,14 @@ export default function ReviewRun() {
   }, [card?.id, card?.type, card?.error]);
 
   if (!card) {
-    const minutes = Math.max(1, Math.round((Date.now() - started) / 60000));
+    const empty = deck.length === 0;
     return (
       <div className="flex min-h-dvh flex-col items-center px-5 pb-8 pt-16 text-center">
-        <Mascot mood="celebrate" size={112} accent={LANG_VAR[code]} />
-        <h1 className="mt-4 text-2xl font-bold">{t("doneTitle")}</h1>
-        <p className="mt-1 text-ink-2">{t("doneSub", { n: deck.length, ok: tally.ok })}</p>
+        <Mascot mood={empty ? "rest" : "celebrate"} size={112} accent={LANG_VAR[code]} />
+        <h1 className="mt-4 text-2xl font-bold">{empty ? t("noneTitle") : t("doneTitle")}</h1>
+        <p className="mt-1 text-ink-2">{empty ? t("noneSub") : t("doneSub", { n: deck.length, ok: tally.ok })}</p>
         <div className="flex-1" />
-        <Button block onClick={() => { app.markDone("B", minutes, code); router.push("/today"); }}>{t("backHome")}</Button>
+        <Button block onClick={() => router.push(empty ? "/review" : "/today")}>{t("backHome")}</Button>
       </div>
     );
   }
@@ -77,27 +95,43 @@ export default function ReviewRun() {
     setFlipped(true);
   };
   const rate = (g: Grade, k: (typeof GRADE_KEYS)[number]) => {
-    const updatedCard = {
+    // Schedule from the moment of rating, not from when the card was shown: a card opened before
+    // midnight and rated after it must carry the new day's timestamp. The same moment versions the card.
+    const ratedAt = new Date();
+    const before = useApp.getState();
+    // The queue can outlive a pull. Rate the current schedule, including any review
+    // adopted since this card was shown, and advance its logical revision.
+    const current = before.cards.find((item) => item.lang === code && item.wordId === card.word.id && item.type === card.type) ?? card;
+    const updatedCard: StoredCard = {
       id: `${code}:${card.type}:${card.word.id}`,
       lang: code,
       wordId: card.word.id,
       type: card.type,
-      lapses: card.lapses + (k === "again" ? 1 : 0),
-      card: review(card.card, g, now),
+      lapses: current.lapses + (k === "again" ? 1 : 0),
+      card: review(current.card, g, ratedAt),
+      rev: nextRev(current.rev ?? timestamp(current.card.last_review), ratedAt.getTime()),
+      dev: before.deviceId,
     };
-    const currentCards = useApp.getState().cards;
-    useApp.getState().set({
-      cards: [...currentCards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
+    before.set({
+      cards: [...before.cards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
     });
     useApp.getState().recordReview(code, g !== Rating.Again);
-    if (supabase) {
-      const elapsedMs = Math.max(0, Date.now() - shownAt.current);
-      void supabase.auth.getSession().then(({ data, error }) => {
-        if (error) throw error;
-        if (data.session) return syncReviewedCard(data.session.user.id, updatedCard, g, elapsedMs);
-      }).catch(reportSyncError);
+    // The card and the log travel through the owner's journal and are retried until the cloud takes them.
+    if (before.ownerId) {
+      useApp.setState({ outbox: journalReviewLog(useApp.getState().outbox, before.ownerId, {
+        user_id: before.ownerId,
+        language: code,
+        card_type: card.type,
+        target_id: card.word.id,
+        rating: g,
+        elapsed_ms: Math.max(0, Date.now() - shownAt.current),
+        reviewed_at: ratedAt.toISOString(),
+      }, ratedAt.getTime()) });
     }
     setTally((x) => ({ again: x.again + (k === "again" ? 1 : 0), ok: x.ok + (k === "again" ? 0 : 1) }));
+    if (k === "again" && !card.requeued) {
+      setQueue((q) => [...q, { ...card, lapses: updatedCard.lapses, card: updatedCard.card, rev: updatedCard.rev, dev: updatedCard.dev, requeued: true }]);
+    }
     setI(i + 1);
     setFlipped(false);
     setTyped("");
@@ -110,8 +144,8 @@ export default function ReviewRun() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <TopBar where={t("runWhere", { lang: langName, i: i + 1, n: deck.length })} close={() => router.push("/review")} right={<span className="pr-3 text-xs text-ink-3">{t("autosaved")}</span>} />
-      <div className="px-5"><Progress value={i / deck.length} tone="sound" /></div>
+      <TopBar where={t("runWhere", { lang: langName, i: i + 1, n: queue.length })} close={() => router.push("/review")} right={<span className="pr-3 text-xs text-ink-3">{t("autosaved")}</span>} />
+      <div className="px-5"><Progress value={i / queue.length} tone="sound" /></div>
       <div className="flex flex-1 flex-col px-5 pb-6 pt-4">
         <div className="flex items-center gap-2">
           <Pill tone={card.type === "E" ? "output" : "sound"}>{t(`type_${card.type}`)}</Pill>
@@ -204,7 +238,14 @@ export default function ReviewRun() {
                 )}
               >
                 {t(`g_${GRADE_KEYS[k]}`)}
-                <span className="text-[11px] font-normal opacity-80">{formatInterval(now, o.due, app.uiLang)}</span>
+                <span className="text-[11px] font-normal opacity-80">
+                  {k === 0
+                    // "Forgot" brings the card back once more in this run; on that repeat it waits until tomorrow like any other.
+                    ? card.requeued ? t("untilTomorrow") : t("againInRun")
+                    : o.card.state === State.Learning || o.card.state === State.Relearning
+                      ? t("untilTomorrow")
+                      : formatInterval(shownNow, o.due, app.uiLang)}
+                </span>
               </button>
             ))}
           </div>

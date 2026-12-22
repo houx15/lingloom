@@ -19,7 +19,7 @@ const METRICS: Metric[] = [
   { name: { zh: "超过 15 分钟的段", en: "Sessions > 15 min" }, value: "14%", target: "≤ 10%", ok: false, trend: [8, 9, 12, 15, 16, 13, 15, 14] },
   { name: { zh: "记忆效果（回忆成功率）", en: "Recall rate" }, value: "88%", target: "85–92%", ok: true, trend: [84, 86, 87, 89, 88, 90, 88, 88] },
   { name: { zh: "日语已掌握词数", en: "Japanese words mastered" }, value: "126", target: "200 @ W8", ok: true, trend: [33, 45, 58, 66, 79, 97, 112, 126] },
-  { name: { zh: "有趣（👍 比例）", en: "Fun (👍 rate)" }, value: "83%", target: "≥ 80%", ok: true, trend: [78, 80, 82, 81, 85, 84, 83, 83] },
+  { name: { zh: "有趣（好评比例）", en: "Fun (thumbs-up rate)" }, value: "83%", target: "≥ 80%", ok: true, trend: [78, 80, 82, 81, 85, 84, 83, 83] },
   { name: { zh: "主动性（新话题/周）", en: "New topics / week" }, value: "2", target: "≥ 3", ok: false, trend: [4, 3, 3, 2, 3, 2, 2, 2] },
 ];
 

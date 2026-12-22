@@ -73,7 +73,7 @@ export const JA_COFFEE_BREAKDOWNS: Breakdown[] = [
       { zh: "句尾动词：行きます（去）——移动动词。", en: "Verb at the end: 行きます (go) — a motion verb." },
       { zh: "へ 前：去哪儿？喫茶店。", en: "Before へ: go where? 喫茶店." },
       { zh: "日曜日は：把星期天当主题。", en: "日曜日は: Sunday is the topic." },
-      { zh: "和 で 对比：喫茶店へ行きます（往咖啡馆去）↔ 喫茶店で本を読みます（在咖啡馆里看书）。", en: "Compare with で: 喫茶店へ行きます (go to the café) ↔ 喫茶店で本を読みます (read at the café)." },
+      { zh: "和 で 对比：喫茶店へ行きます（往咖啡馆去）／ 喫茶店で本を読みます（在咖啡馆里看书）。", en: "Compare with で: 喫茶店へ行きます (go to the café) ／ 喫茶店で本を読みます (read at the café)." },
     ],
     examples: [
       { s: "週末は海へ行きます。", tr: { zh: "周末去海边。", en: "On weekends I go to the sea." }, hi: "へ" },

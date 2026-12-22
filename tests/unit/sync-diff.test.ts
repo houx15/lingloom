@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { useApp } from "@/lib/store";
-import { diffRowsByKey, wordRows, type SyncState } from "@/lib/sync";
+import { acknowledge, localIsNewerCard, planPush, recordJournal, diffRowsByKey, wordRows, type SyncState } from "@/lib/sync";
 
 describe("sync row diff", () => {
   it("upserts only added or serialized-changed rows and removes missing keys", () => {
@@ -65,5 +65,30 @@ describe("sync row diff", () => {
         source_idx: null,
       },
     ]);
+  });
+});
+
+describe("version ordering", () => {
+  it("advances journal stamps across same-ms changes, clock rollback and remove/re-add", () => {
+    const a = { ...useApp.getState(), wordStatus: {} };
+    const b = { ...a, wordStatus: { "ja:one": "learning" as const } };
+    const c = { ...b, wordStatus: { "ja:one": "mastered" as const } };
+    const first = recordJournal({}, a, b, ["wordStatus"], 123);
+    const second = recordJournal(first, b, c, ["wordStatus"], 123);
+    const removal = recordJournal(second, c, a, ["wordStatus"], 30);
+    const latest = recordJournal(removal, a, b, ["wordStatus"], 20);
+    const ack = { pushed: planPush("owner", b, first), logsPushed: null, failed: [] };
+    expect(acknowledge(second, ack).wordStatus?.upsert[0].rev).toBe(124);
+    expect(acknowledge(latest, ack).wordStatus?.upsert[0].rev).toBe(126);
+  });
+
+  it("orders ratings by observed depth, revision, timestamp and ASCII device, keeping exact ties", () => {
+    const row = (reps: number, rev: number, dev: string, at = 1000) =>
+      ({ fsrs_state: { reps, last_review: new Date(at).toISOString() }, payload: { rev, dev } });
+    const sequence = [
+      { fsrs_state: { reps: 50, last_review: null } },
+      row(4, 2000, "z", 2000), row(5, 15, "z"), row(5, 16, "a", 900), row(5, 16, "a"), row(5, 16, "z"),
+    ];
+    sequence.forEach((a, i) => sequence.forEach((b, j) => expect(localIsNewerCard(a, b)).toBe(i > j)));
   });
 });

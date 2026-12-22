@@ -36,10 +36,24 @@
     "sendFailed": "Could not send the sign-in link. Try again.",
     "callback": "Finishing sign-in…",
     "callbackError": "This sign-in link is invalid or expired.",
-    "continue": "Back to log in"
+    "continue": "Back to log in",
+    "tabLink": "Email link",
+    "tabPassword": "Password",
+    "passwordTitle": "Sign in with a password",
+    "passwordSub": "Sign in with your email and a password. Set the password on the Me page after signing in once in a browser.",
+    "password": "Password",
+    "passwordPlaceholder": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "noPasswordYet": "No password yet? Sign in with an email link in Safari, then set a password on the Me page.",
+    "linkInAppNote": "In an installed app the email link opens in Safari and cannot come back here. Use password sign-in instead.",
+    "usePasswordInstead": "Cannot open the email link? Use a password instead",
+    "invalidCredentials": "Wrong email or password.",
+    "emailNotConfirmed": "This email has not been confirmed yet: open the sign-in link in a browser once first.",
+    "tooManyAttempts": "Too many attempts. Try again in a few minutes."
   },
   "sync": {
-    "failure": "Sync failed. We'll retry later."
+    "failure": "Sync failed. Progress is safe on this device and it will retry automatically."
   },
   "nav": {
     "today": "Today",
@@ -114,7 +128,8 @@
     "dueN": "{n} cards due",
     "dueSub": "{n} today (~{m} min); the rest roll over",
     "dueNone": "Reviews done for today",
-    "dueNoneSub": "Try a new text"
+    "dueNoneSub": "Try a new text",
+    "unsynced": "{n} change(s) not synced yet; retrying automatically"
   },
   "learn": {
     "where": "{lang} · Theme {n} · Learn",
@@ -144,7 +159,11 @@
     "chatLocked": "Unlocks after theme {n}",
     "chatPreview": "Preview AI chat (prototype)",
     "intro": "Basics",
-    "introSub": "Letters, sounds & hooks"
+    "introSub": "Letters, sounds & hooks",
+    "guestNote": "Signed out you read the built-in sample texts; sign in to generate new texts on your topic.",
+    "sampleDone": "You have finished all {n} sample texts. Sign in to generate new texts on your topic.",
+    "localNote": "This address is not connected to the generation service, so only the built-in sample texts are available.",
+    "loginToGenerate": "Sign in"
   },
   "pipeline": {
     "title": "Loomi is writing…",
@@ -172,7 +191,8 @@
     "fail_error": "The generation request didn't finish. It may be a network problem.",
     "fail_rateLimited": "You've used today's 20 generations. Come back tomorrow.",
     "retry": "Try again",
-    "readSample": "Read a sample text"
+    "readSample": "Read a sample text",
+    "sampleReread": "Sample text · you have read this one before; read it again"
   },
   "session": {
     "autosaved": "Auto-saved",
@@ -202,13 +222,12 @@
     "addN": "Add to review ({n})",
     "outputTitle": "Say it with this week's grammar",
     "outputPh": "Write a sentence or two…",
-    "voice": "Voice input (you can edit the transcript)",
     "submit": "Get feedback",
     "skipOutput": "Skip this time",
     "correct": "Correct!",
     "hasErrors": "{n} thing(s) to fix",
     "corrected": "Corrected",
-    "errorCard": "{n} correction card(s) added to your reviews.",
+    "errorCard": "Read the corrected sentence once more.",
     "likeCorrection": "Was this helpful?",
     "finish": "Finish session",
     "doneTitle": "Session complete",
@@ -218,7 +237,8 @@
     "doneEx": "exercises",
     "backHome": "Back to Today",
     "continueSeries": "Another text",
-    "toWords": "Next: new words"
+    "toWords": "Next: new words",
+    "fillSample": "Fill in a sample sentence"
   },
   "reader": {
     "tip": "Tap any word for meaning and sound; shaded words are new.",
@@ -314,7 +334,9 @@
     "g_easy": "Easy",
     "doneTitle": "Review complete",
     "doneSub": "{n} cards, {ok} remembered.",
-    "backHome": "Back to Today"
+    "backHome": "Back to Today",
+    "againInRun": "later this run",
+    "untilTomorrow": "tomorrow"
   },
   "askai": {
     "title": "Ask AI",
@@ -530,7 +552,36 @@
     "delete": "Delete account",
     "deleteConfirm": "This deletes all your data, including recordings. It can't be undone. Continue?",
     "deleteYes": "Delete",
-    "deleteFailed": "Could not delete the account. Please try again."
+    "deleteFailed": "Could not delete the account. Please try again.",
+    "setPassword": "Set a password",
+    "setPasswordSub": "Lets the Home Screen app sign in directly, without waiting for an email link.",
+    "newPassword": "New password",
+    "confirmPassword": "Type it again",
+    "savePassword": "Save password",
+    "passwordSaved": "Password set.",
+    "passwordMismatch": "The two entries do not match.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordFailed": "Could not set the password: {msg}",
+    "cancel": "Cancel",
+    "installTitle": "Add to Home Screen",
+    "installSub": "In Safari tap Share, then Add to Home Screen. The Home Screen app and Safari keep separate progress: pick one for daily use; after signing in both stay in sync.",
+    "unsynced": "{n} change(s) not synced yet; retrying automatically.",
+    "syncing": "Syncing…",
+    "passwordCodeSent": "We emailed a one-time code to this address. Enter it, then save again.",
+    "passwordCodePlaceholder": "Code from the email",
+    "passwordCodeWrong": "That code is wrong or has expired. Enter it again or resend.",
+    "passwordCodeFailed": "Could not send the code: {msg}",
+    "passwordResend": "Resend",
+    "passwordSending": "Sending…",
+    "passwordCodeAgain": "Send the code again",
+    "connecting": "Connecting to the account…",
+    "offline": "The account cannot be reached right now. Progress is safe on this device and syncs when it is back.",
+    "keptOwnerData": "Signed out. This account's progress still has unsynced changes and a copy could not be written to storage, so it stays on this device for now.",
+    "settingsChoiceTitle": "The account's settings were kept",
+    "settingsChoiceBody": "Preferences changed on this device before signing in (such as minutes per session or the daily word limit) differ from the account's and did not override them. You can switch to this device's.",
+    "keepAccountSettings": "Keep the account's settings",
+    "useDeviceSettings": "Use this device's settings",
+    "ownerWithoutSession": "Signed out. This account's progress is still on this device; it syncs again after the next sign-in."
   },
   "library": {
     "where": "Library",

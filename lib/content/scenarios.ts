@@ -2,13 +2,13 @@ import type { L10n, LangCode } from "../types";
 
 export type Turn = { ai: string; tr: L10n; hint: string; newWord?: { w: string; gloss: L10n } };
 
-export const SCENARIOS: { id: string; title: L10n; emoji: string; unlock: number }[] = [
-  { id: "intro", title: { zh: "自我介绍", en: "Introduce yourself" }, emoji: "👋", unlock: 0 },
-  { id: "hobby", title: { zh: "聊爱好", en: "Hobbies" }, emoji: "🎨", unlock: 0 },
-  { id: "order", title: { zh: "点餐", en: "Ordering food" }, emoji: "☕", unlock: 0 },
-  { id: "way", title: { zh: "问路", en: "Asking the way" }, emoji: "🧭", unlock: 0 },
-  { id: "plan", title: { zh: "约时间", en: "Making plans" }, emoji: "📅", unlock: 0 },
-  { id: "weekend", title: { zh: "聊周末", en: "Your weekend" }, emoji: "🌤", unlock: 0 },
+export const SCENARIOS: { id: string; title: L10n; unlock: number }[] = [
+  { id: "intro", title: { zh: "自我介绍", en: "Introduce yourself" }, unlock: 0 },
+  { id: "hobby", title: { zh: "聊爱好", en: "Hobbies" }, unlock: 0 },
+  { id: "order", title: { zh: "点餐", en: "Ordering food" }, unlock: 0 },
+  { id: "way", title: { zh: "问路", en: "Asking the way" }, unlock: 0 },
+  { id: "plan", title: { zh: "约时间", en: "Making plans" }, unlock: 0 },
+  { id: "weekend", title: { zh: "聊周末", en: "Your weekend" }, unlock: 0 },
 ];
 
 export const SCRIPTS: Record<LangCode, Turn[]> = {

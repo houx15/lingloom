@@ -3,11 +3,11 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, MessageCircle, Pin, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Check, MessageCircle, Minus, Pin, RotateCcw, Sparkles } from "lucide-react";
 import clsx from "clsx";
 import { Button, Card, Pill, Progress, Ring, SectionTitle } from "@/components/ui";
 import { WeekStrip } from "@/components/Heatmap";
-import { todayKey, useApp } from "@/lib/store";
+import { useApp } from "@/lib/store";
 import { useActive, useActivity, useStats } from "@/lib/hooks";
 import { recommendSession, suggestLanguage } from "@/lib/core/recommend";
 import { advanceTheme, canAdvanceTheme } from "@/lib/core/advance";
@@ -17,6 +17,10 @@ import { THEMES } from "@/lib/content/themes";
 import { LANG_SOFT } from "@/lib/langStyle";
 import { Mascot } from "@/components/Mascot";
 import { useL } from "@/lib/l10n";
+import { useNow } from "@/lib/useNow";
+import { localDateKey } from "@/lib/core/stats";
+import { CloudOff } from "lucide-react";
+import { useAuth } from "@/components/SyncProvider";
 
 export default function Today() {
   const t = useTranslations("today");
@@ -24,16 +28,18 @@ export default function Today() {
   const router = useRouter();
   const L = useL();
   const app = useApp();
+  const { phase, unsynced } = useAuth();
+  const now = useNow();
   const { code, theme, st } = useActive();
   const maxTheme = THEMES[code].length;
   const stats = useStats(code);
   const activity = useActivity();
-  const streak = useMemo(() => streakFor(app.doneByDate, "all", new Date()), [app.doneByDate]);
+  const streak = useMemo(() => streakFor(app.doneByDate, "all", now), [app.doneByDate, now]);
   const mains = app.langs.filter((l) => l.mode === "main").map((l) => l.code);
-  const dayIndex = Math.floor(Date.now() / 86400000);
+  const dayIndex = Math.floor(now.getTime() / 86400000);
   const suggested = suggestLanguage(mains, dayIndex, app.pinnedLang);
-  const rec = recommendSession({ dueReviewMinutes: stats.dueMinutes, anchorMinutes: app.anchor, doneToday: { A: !!stats.done.A, B: !!stats.done.B } });
-  const today = todayKey();
+  const rec = recommendSession({ dueReviewMinutes: stats.dueMinutes, anchorMinutes: app.anchor, doneToday: { A: !!stats.done.A, B: !!stats.done.B }, dueRemaining: stats.due });
+  const today = localDateKey(now);
   const prog = useMemo(() => themeProgress(code, {
     cards: app.cards,
     customWords: app.customWords,
@@ -52,6 +58,7 @@ export default function Today() {
     today,
   ]);
   const adv = canAdvanceTheme(prog);
+  const unsyncedNote = phase !== "guest" && phase !== "hydrating" && unsynced > 0 ? t("unsynced", { n: unsynced }) : "";
   const todayMin = stats.done.minutes ?? 0;
   const goal = app.anchor * app.sessionsPerDay;
   const session = app.session;
@@ -74,6 +81,12 @@ export default function Today() {
           <span className="text-[11px] font-semibold">{todayMin}<span className="text-ink-3">/{goal}</span></span>
         </Ring>
       </header>
+      {unsyncedNote && (
+        <p role="status" className="mt-2 flex items-center gap-1.5 text-xs text-near">
+          <CloudOff size={14} className="shrink-0" />
+          {unsyncedNote}
+        </p>
+      )}
 
       {app.langs.length > 1 && (
         <div className="mt-4 flex gap-2 overflow-x-auto">
@@ -178,7 +191,7 @@ function Cond({ label, ok, v }: { label: string; ok: boolean; v: number }) {
     <div>
       <div className="mb-1 flex justify-between">
         <span className="text-ink-2">{label}</span>
-        <span className={ok ? "text-ok" : "text-ink-3"}>{ok ? "✓" : "…"}</span>
+        <span className={ok ? "text-ok" : "text-ink-3"}>{ok ? <Check size={14} /> : <Minus size={14} />}</span>
       </div>
       <Progress value={v} tone="grammar" />
     </div>

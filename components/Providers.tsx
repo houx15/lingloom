@@ -8,6 +8,8 @@ import { useHydrated } from "@/lib/useHydrated";
 import { SyncProvider } from "@/components/SyncProvider";
 
 const MESSAGES = { zh, en };
+// Dates are shown in the learner's own time zone; day keys in lib/core/stats already use local time.
+const deviceTimeZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
 
 export function Providers({ children }: { children: ReactNode }) {
   const ui = useApp((s) => s.uiLang);
@@ -18,7 +20,7 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.style.fontSize = `${fontScale * 100}%`;
   }, [ui, fontScale]);
   return (
-    <NextIntlClientProvider locale={ui} messages={MESSAGES[ui]} timeZone="Asia/Shanghai">
+    <NextIntlClientProvider locale={ui} messages={MESSAGES[ui]} timeZone={deviceTimeZone}>
       {hydrated ? <SyncProvider>{children}</SyncProvider> : <Skeleton />}
     </NextIntlClientProvider>
   );

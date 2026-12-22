@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   title: "Lingloom",
   description: "Interest-driven language learning — Japanese, Spanish, French",
   manifest: `${base}/manifest.webmanifest`,
-  icons: { icon: `${base}/icon.svg`, apple: `${base}/icon.svg` },
+  // iOS ignores SVG icons for the Home Screen and would fall back to a page screenshot, so a PNG is required.
+  icons: { icon: `${base}/icon.svg`, apple: `${base}/icons/apple-touch-icon.png` },
   appleWebApp: { capable: true, title: "Lingloom", statusBarStyle: "default" },
 };
 
@@ -25,6 +26,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
+      <head>
+        {/* Legacy signal iOS still reads for "open like an app"; the manifest says the same thing. */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+      </head>
       <body className={`${notoJp.variable} antialiased`}>
         <Providers>
           <AppShell>{children}</AppShell>

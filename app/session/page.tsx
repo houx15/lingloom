@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Mic, Pause, Play, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
+import { Check, Pause, Play, TextCursorInput, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Progress, Segmented, Toggle } from "@/components/ui";
 import { Reader, sentenceText } from "@/components/Reader";
@@ -24,10 +24,11 @@ import { speak, stopSpeaking } from "@/lib/speech";
 import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
+import { clockElapsed, clockMinutes, clockTick } from "@/lib/core/activeTime";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import { buildKnownLemmas, claimGenerationStart, dictionaryMatch, fetchGeneratedText, generatedWordToCustomWord, generateText, generationFailureKind, resetGenerationStart, resolveText, resolveTokenWord } from "@/lib/generate";
 import type { GenerateProgress } from "@/lib/generate";
-import type { Word } from "@/lib/types";
+import type { LangCode, Word } from "@/lib/types";
 
 const STEPS: SessionStep[] = ["reading", "grammar", "words", "output", "done"];
 const activeGenerationRequests = new Map<string, AbortController>();
@@ -40,6 +41,7 @@ export default function Session() {
   const app = useApp();
   const s = app.session;
   const text = s?.textId ? resolveText(s.textId) : undefined;
+  const hasText = Boolean(text);
   const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}:${s.genAttempt ?? 0}` : "";
   const [progressBySession, setProgressBySession] = useState<Record<string, GenerateProgress[]>>({});
   const [textLookup, setTextLookup] = useState<{ id: string; status: "loading" | "missing" | "ready" }>({ id: "", status: "loading" });
@@ -50,82 +52,85 @@ export default function Session() {
     : null;
 
   useEffect(() => {
-    if (!s?.textId || text) return;
+    if (!s?.textId || hasText) return;
     let active = true;
     setTextLookup({ id: s.textId, status: "loading" });
     void fetchGeneratedText(s.textId).then((saved) => {
       if (active) setTextLookup({ id: s.textId, status: saved ? "ready" : "missing" });
     });
     return () => { active = false; };
-  }, [s?.textId, Boolean(text)]);
+  }, [s?.textId, hasText]);
 
   useEffect(() => {
     if (!s) {
       router.replace("/learn");
       return;
     }
-    if (s.step !== "generating" && !text &&
+    if (s.step !== "generating" && !hasText &&
       textLookup.id === s.textId && textLookup.status === "missing") router.replace("/learn");
-  }, [s, Boolean(text), textLookup, router]);
+  }, [s, hasText, textLookup, router]);
 
+  // One request per attempt. The effect is keyed to the attempt alone and reads everything else from
+  // the store, so a session update that is not about the generation (a timer tick, the screen turning
+  // off and on) never aborts and restarts an in-flight request.
   useEffect(() => {
-    if (!s || !generationKey || s.generationStatus === "rejected" || s.failureKind) return;
+    if (!generationKey) return;
+    const first = useApp.getState().session;
+    if (!first || first.generationStatus === "rejected" || first.failureKind) return;
     if (activeGenerationRequests.has(generationKey)) return;
     if (!claimGenerationStart(generationStarted, generationKey)) return;
     const controller = new AbortController();
     activeGenerationRequests.set(generationKey, controller);
+    const { startedAt, genAttempt, lang, topic } = first;
     void generateText({
-      lang: s.lang,
-      uiLang: app.uiLang,
-      themeNo: s.themeNo,
-      topic: s.topic,
-      genre: s.genre as "story" | "dialog" | "diary" | "intro" | "any",
-      knownLemmas: buildKnownLemmas(s.lang, app.wordStatus, app.customWords),
-      ...(s.seriesSummary ? { seriesSummary: s.seriesSummary } : {}),
+      lang,
+      uiLang: useApp.getState().uiLang,
+      themeNo: first.themeNo,
+      topic,
+      genre: first.genre as "story" | "dialog" | "diary" | "intro" | "any",
+      knownLemmas: buildKnownLemmas(lang, useApp.getState().wordStatus, useApp.getState().customWords),
+      ...(first.seriesSummary ? { seriesSummary: first.seriesSummary } : {}),
     }, (event) => setProgressBySession((current) => ({
       ...current,
       [generationKey]: [...(current[generationKey] ?? []), event],
     })), controller.signal).then((result) => {
       if (controller.signal.aborted) return;
-      const current = useApp.getState().session;
-      if (
-        !current ||
-        current.startedAt !== s.startedAt ||
-        current.lang !== s.lang ||
-        current.topic !== s.topic ||
-        current.genAttempt !== s.genAttempt
-      ) return;
+      const store = useApp.getState();
+      const current = store.session;
+      if (!current || current.startedAt !== startedAt || current.lang !== lang || current.topic !== topic || current.genAttempt !== genAttempt) return;
       const failureKind = generationFailureKind(result);
       if (failureKind === "unavailable") {
-        const sample = pickText(s.lang, s.topic);
-        app.setSession({
+        const done = doneTextIds(lang);
+        const sample = pickText(lang, topic, done);
+        store.setSession({
           textId: sample.id,
           generationStatus: "unavailable",
           fallbackReason: "unavailable",
           failureKind: undefined,
+          ...(done.includes(sample.id) ? { reread: true } : {}),
         });
         return;
       }
       if (failureKind) {
-        app.setSession({ generationStatus: "failed", failureKind });
+        store.setSession({ generationStatus: "failed", failureKind });
         return;
       }
       if ("error" in result) {
         return;
       }
       if (result.status === "rejected") {
-        app.setSession({ generationStatus: "rejected", fallbackReason: "rejected" });
+        store.setSession({ generationStatus: "rejected", fallbackReason: "rejected" });
         return;
       }
       if (result.text && (result.status === "ok" || result.status === "fallback")) {
-        app.addGeneratedText(result.text);
-        app.setSession({
+        store.addGeneratedText(result.text);
+        store.setSession({
           textId: result.text.id,
           generationStatus: result.status,
         });
         return;
       }
-      app.setSession({ generationStatus: "failed", failureKind: "failed" });
+      store.setSession({ generationStatus: "failed", failureKind: "failed" });
     }).finally(() => {
       if (activeGenerationRequests.get(generationKey) === controller) {
         activeGenerationRequests.delete(generationKey);
@@ -138,7 +143,34 @@ export default function Session() {
         activeGenerationRequests.delete(generationKey);
       }
     };
-  }, [s, generationKey, app]);
+  }, [generationKey]);
+  // Study time counts only while the page is visible; the running total is saved with the session,
+  // so a session left overnight and resumed the next day does not turn into hours of "study".
+  useEffect(() => {
+    const syncClock = () => {
+      const current = useApp.getState().session;
+      if (!current || current.step === "done") return;
+      const next = clockTick({ activeMs: current.activeMs ?? 0, resumedAt: current.resumedAt ?? null }, document.visibilityState === "visible", Date.now());
+      useApp.getState().setSession({ activeMs: next.activeMs, resumedAt: next.resumedAt ?? undefined });
+    };
+    const pauseClock = () => {
+      const current = useApp.getState().session;
+      if (!current?.resumedAt) return;
+      useApp.getState().setSession({
+        activeMs: clockElapsed({ activeMs: current.activeMs ?? 0, resumedAt: current.resumedAt }, Date.now()),
+        resumedAt: undefined,
+      });
+    };
+    // A stretch still marked as running was left behind by a page that was killed without a
+    // visibility event; its end is unknown, so it is dropped rather than counted up to now.
+    if (useApp.getState().session?.resumedAt !== undefined) useApp.getState().setSession({ resumedAt: undefined });
+    document.addEventListener("visibilitychange", syncClock);
+    syncClock();
+    return () => {
+      document.removeEventListener("visibilitychange", syncClock);
+      pauseClock();
+    };
+  }, []);
   if (!s) return null;
   if (s.step !== "generating" && !text) {
     return <div className="flex min-h-dvh items-center justify-center text-sm text-ink-2">
@@ -170,11 +202,11 @@ export default function Session() {
       )}
       {s.fallbackReason && s.fallbackReason !== "rejected" && (
         <p className="mx-5 mb-3 rounded-xl bg-surface p-3 text-sm text-ink-2">
-          {tp("sampleFallback")} · {s.fallbackReason === "unavailable"
+          {s.reread ? tp("sampleReread") : <>{tp("sampleFallback")} · {s.fallbackReason === "unavailable"
             ? tp("reason_unavailable")
             : s.fallbackReason === "failed"
             ? tp("reason_failed")
-            : tp("reason_error")}
+            : tp("reason_error")}</>}
         </p>
       )}
       {s.step !== "generating" && s.step !== "done" && (
@@ -199,11 +231,13 @@ export default function Session() {
           onReadSample={() => {
             const failureKind = s.failureKind;
             if (!failureKind) return;
-            const sample = pickText(s.lang, s.topic);
+            const done = doneTextIds(s.lang);
+            const sample = pickText(s.lang, s.topic, done);
             app.setSession({
               textId: sample.id,
               fallbackReason: failureKind === "rate_limited" ? "error" : failureKind,
               failureKind: undefined,
+              ...(done.includes(sample.id) ? { reread: true } : {}),
             });
           }}
           onRestart={() => {
@@ -219,6 +253,11 @@ export default function Session() {
       {s.step === "done" && <DoneStep />}
     </div>
   );
+}
+
+/** Sample texts the learner has already finished, so the fallback picks an unread one first. */
+function doneTextIds(lang: LangCode) {
+  return useApp.getState().library.filter((entry) => entry.lang === lang).map((entry) => entry.textId);
 }
 
 function useSessionText() {
@@ -622,9 +661,9 @@ function OutputStep({ onNext }: { onNext: () => void }) {
       <div className="mt-4">
         <AidedInput lang={lang} value={value} onChange={(v) => { requestId.current += 1; setChecking(false); setValue(v); setRes(null); setLive(false); app.setSession({ output: v }); }} rows={3} placeholder={t("outputPh")} />
       </div>
-      {!app.silent && (
+      {text.focus.outputSample && (
         <button className="mt-1 flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm text-ink-2" onClick={() => setValue(text.focus.outputSample)}>
-          <Mic size={16} /> {t("voice")}
+          <TextCursorInput size={16} /> {t("fillSample")}
         </button>
       )}
       {res && (
@@ -674,7 +713,7 @@ function DoneStep() {
   const app = useApp();
   const { s, text, lang } = useSessionText();
   const [celebrate, setCelebrate] = useState(true);
-  const minutes = Math.max(1, Math.round((Date.now() - s.startedAt) / 60000));
+  const minutes = clockMinutes(clockElapsed({ activeMs: s.activeMs ?? 0, resumedAt: s.resumedAt ?? null }, Date.now()));
   const newCount = s.newCount ?? 0;
   const saved = useRef(false);
   useEffect(() => {

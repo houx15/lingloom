@@ -1,12 +1,13 @@
 "use client";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types";
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
 import { localDateKey } from "./core/stats";
 import type { Card } from "./core/fsrs";
 import type { L10n } from "./types";
+import { newId } from "./id";
 
 export type LangState = { code: LangCode; mode: Mode; dailyLimit: number; theme: number; accent?: "latam" | "spain" };
 
@@ -21,6 +22,11 @@ export type ActiveSession = {
   genre: string;
   step: SessionStep;
   startedAt: number;
+  /** Study time in ms counted only while the page was visible, plus when the current visible stretch began. */
+  activeMs?: number;
+  resumedAt?: number;
+  /** The fallback is a sample text the learner has already finished. */
+  reread?: boolean;
   genAttempt?: number;
   exerciseIdx: number;
   correct: number;
@@ -33,9 +39,14 @@ export type ActiveSession = {
   fallbackReason?: string;
 };
 
-export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
+/**
+ * `rev` is a monotonic version: the time (ms) the record was last changed on a device, never lower than
+ * its previous value on that device; `dev` is the device that made the change. Merges keep the newer record.
+ */
+export type Versioned = { rev?: number; dev?: string };
+export type LibraryEntry = Versioned & { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
 
-export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
+export type StoredCard = Versioned & { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
 export type CustomWord = {
   id: string;
   sourceWordId?: string;
@@ -49,6 +60,31 @@ export type CustomWord = {
   sourceSentence?: string;
   addedAt: number;
 };
+
+export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
+/**
+ * The journal: local changes the cloud has not confirmed yet, per slice and row key, each stamped with
+ * the revision (`rev`) of the change. It is persisted with the state and only cleared after a successful
+ * write, so a failed write or a killed page never loses work. `reviewLogs` carries the rows themselves.
+ */
+export type JournalEntry = {
+  key: string;
+  rev: number;
+  row?: Record<string, unknown>;
+  /** Original editable fields, for distinguishing a deliberate change from a stale copy. */
+  base?: Record<string, unknown>;
+};
+export type OutboxEntry = { upsert: JournalEntry[]; remove: JournalEntry[] };
+export type OutboxKey = SyncSlice | "reviewLogs";
+export type Outbox = Partial<Record<OutboxKey, OutboxEntry>>;
+/** One journal per dataset owner: the account's user id, or "guest". A journal stays with its owner across sign-out. */
+export type OutboxMap = Record<string, Outbox>;
+export const GUEST_OWNER = "guest";
+
+/** Next version of a record: the current time, but always above the previous one (clocks can go back). */
+export function nextRev(previous: number | undefined, now: number = Date.now()): number {
+  return Math.max(now, (previous ?? 0) + 1);
+}
 
 export type DoneByDate = {
   A?: LangCode[];
@@ -64,6 +100,8 @@ export type DoneByDate = {
 
 export type AppState = {
   ownerId: string | null;
+  /** Main predates the journal. Import this owner's unconfirmed progress once. */
+  legacyUnjournaled: boolean;
   onboarded: boolean;
   uiLang: UiLang;
   displayName: string;
@@ -94,6 +132,11 @@ export type AppState = {
   generatedTexts: Record<string, GeneratedText>;
   wordMemoryActive: boolean;
   tipsSeen: Record<string, boolean>;
+  outbox: OutboxMap;
+  /** Stable id of this browser or installed app, used to break ties between equally new records. */
+  deviceId: string;
+  /** Set after a guest dataset merged into a set-up account whose preferences differ; the Me page offers the choice. */
+  settingsChoice?: boolean;
   set: (p: Partial<AppState>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
@@ -117,6 +160,7 @@ export const todayKey = () => localDateKey(new Date());
 
 const initial = {
   ownerId: null,
+  legacyUnjournaled: false,
   onboarded: false,
   uiLang: "zh" as UiLang,
   displayName: "",
@@ -124,7 +168,7 @@ const initial = {
   activeLang: "ja" as LangCode,
   pinnedLang: undefined,
   anchor: 10 as Anchor,
-  sessionsPerDay: 2,
+  sessionsPerDay: 1,
   silent: false,
   autoAdjust: true,
   reminder: false,
@@ -147,6 +191,8 @@ const initial = {
   generatedTexts: {} as Record<string, GeneratedText>,
   wordMemoryActive: false,
   tipsSeen: {},
+  outbox: {},
+  deviceId: newId(),
 };
 
 export function appendGeneratedText(
@@ -265,7 +311,7 @@ export const useApp = create<AppState>()(
       addCustomWord: (word) => set((s) => ({
         customWords: [
           ...s.customWords,
-          { ...word, id: crypto.randomUUID(), addedAt: Date.now() },
+          { ...word, id: newId(), addedAt: Date.now() },
         ],
       })),
       upsertGeneratedWord: (word) => set((s) => {
@@ -286,7 +332,7 @@ export const useApp = create<AppState>()(
         return {
           customWords: [
             ...s.customWords,
-            { ...word, origin: "generated", id: crypto.randomUUID(), addedAt: Date.now() },
+            { ...word, origin: "generated", id: newId(), addedAt: Date.now() },
           ],
         };
       }),
@@ -295,13 +341,29 @@ export const useApp = create<AppState>()(
       })),
       updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
       removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),
-      addLibrary: (e) => set((s) => ({ library: [{ ...e, id: crypto.randomUUID() }, ...s.library] })),
+      addLibrary: (e) => set((s) => {
+        const now = Date.now();
+        return { library: [{ ...e, id: newId(), rev: nextRev(undefined, now), dev: s.deviceId }, ...s.library] };
+      }),
       addTopic: (t) => set((s) => ({ recentTopics: [t, ...s.recentTopics.filter((x) => x !== t)].slice(0, 20) })),
       rate: (key, v) => set((s) => ({ feedback: { ...s.feedback, [key]: v } })),
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),
       reset: () => set({ ...initial }),
     }),
-    { name: "lingloom-v1" },
+    {
+      name: "lingloom-v1",
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      migrate: (persisted, version) => {
+        // The pre-release journal build also wrote version 0, but had a device
+        // id. Its clean rows must still follow the cloud, including deletions.
+        const saved = persisted as AppState;
+        if (version === 0 && saved.ownerId && !saved.deviceId) {
+          return { ...saved, legacyUnjournaled: true };
+        }
+        return saved;
+      },
+    },
   ),
 );
 
