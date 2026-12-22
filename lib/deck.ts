@@ -5,7 +5,7 @@ import type { LangCode, Sentence, Word, WordStatus } from "./types";
 import type { CustomWord, StoredCard } from "./store";
 
 export type CardType = "R1" | "R2" | "R3" | "K" | "G" | "E";
-export type DeckCard = { id: string; type: CardType; word: Word; lapses: number; source?: { s: Sentence; textId: string }; card: Card; error?: { wrong: string; right: string; accept?: string[] } };
+export type DeckCard = { id: string; type: CardType; word: Word; lapses: number; source?: { s: Sentence; textId: string }; card: Card; rev?: number; dev?: string; error?: { wrong: string; right: string; accept?: string[] } };
 
 export function sourceSentence(lang: LangCode, wordId: string, customWords: CustomWord[] = []) {
   for (const t of TEXTS[lang]) for (const s of t.sentences) if (s.tokens.some((tk) => tk.w === wordId)) return { s, textId: t.id };
@@ -89,6 +89,8 @@ export function buildDeck(lang: LangCode, statuses: Record<string, WordStatus>, 
       type: cardType,
       word: w,
       lapses: stored?.lapses ?? lapses,
+      ...(stored?.rev !== undefined ? { rev: stored.rev } : {}),
+      ...(stored?.dev ? { dev: stored.dev } : {}),
       source: sourceSentence(lang, w.id, customWords),
       card: stored ? reviveCard(stored.card) : createEmptyCard(now),
     };

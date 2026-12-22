@@ -39,9 +39,14 @@ export type ActiveSession = {
   fallbackReason?: string;
 };
 
-export type LibraryEntry = { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
+/**
+ * `rev` is a monotonic version: the time (ms) the record was last changed on a device, never lower than
+ * its previous value on that device; `dev` is the device that made the change. Merges keep the newer record.
+ */
+export type Versioned = { rev?: number; dev?: string };
+export type LibraryEntry = Versioned & { id: string; textId: string; lang: LangCode; topic: string; date: string; theme: number; newWords: number; series?: number };
 
-export type StoredCard = { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
+export type StoredCard = Versioned & { id: string; lang: LangCode; wordId: string; type: "R1" | "R2" | "R3" | "K" | "G" | "E"; lapses: number; card: Card };
 export type CustomWord = {
   id: string;
   sourceWordId?: string;
@@ -58,11 +63,22 @@ export type CustomWord = {
 
 export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnemonics" | "customWords" | "library" | "doneByDate";
 /**
- * Local changes the cloud has not confirmed yet, per sync slice, by row key. It is persisted with the
- * state and only cleared after a successful write, so a failed write or a killed page never loses work.
+ * The journal: local changes the cloud has not confirmed yet, per slice and row key, each stamped with
+ * the revision (`rev`) of the change. It is persisted with the state and only cleared after a successful
+ * write, so a failed write or a killed page never loses work. `reviewLogs` carries the rows themselves.
  */
-export type OutboxEntry = { upsert: string[]; remove: string[] };
-export type Outbox = Partial<Record<SyncSlice, OutboxEntry>>;
+export type JournalEntry = { key: string; rev: number; row?: Record<string, unknown> };
+export type OutboxEntry = { upsert: JournalEntry[]; remove: JournalEntry[] };
+export type OutboxKey = SyncSlice | "reviewLogs";
+export type Outbox = Partial<Record<OutboxKey, OutboxEntry>>;
+/** One journal per dataset owner: the account's user id, or "guest". A journal stays with its owner across sign-out. */
+export type OutboxMap = Record<string, Outbox>;
+export const GUEST_OWNER = "guest";
+
+/** Next version of a record: the current time, but always above the previous one (clocks can go back). */
+export function nextRev(previous: number | undefined, now: number = Date.now()): number {
+  return Math.max(now, (previous ?? 0) + 1);
+}
 
 export type DoneByDate = {
   A?: LangCode[];
@@ -108,7 +124,11 @@ export type AppState = {
   generatedTexts: Record<string, GeneratedText>;
   wordMemoryActive: boolean;
   tipsSeen: Record<string, boolean>;
-  outbox: Outbox;
+  outbox: OutboxMap;
+  /** Stable id of this browser or installed app, used to break ties between equally new records. */
+  deviceId: string;
+  /** Set after a guest dataset merged into a set-up account whose preferences differ; the Me page offers the choice. */
+  settingsChoice?: boolean;
   set: (p: Partial<AppState>) => void;
   setSession: (p: Partial<ActiveSession> | null) => void;
   markDone: (type: "A" | "B" | "C", minutes: number, lang: LangCode) => void;
@@ -163,6 +183,7 @@ const initial = {
   wordMemoryActive: false,
   tipsSeen: {},
   outbox: {},
+  deviceId: newId(),
 };
 
 export function appendGeneratedText(
@@ -311,7 +332,10 @@ export const useApp = create<AppState>()(
       })),
       updateCustomWord: (id, gloss) => set((s) => ({ customWords: s.customWords.map((word) => word.id === id ? { ...word, gloss } : word) })),
       removeCustomWord: (id) => set((s) => ({ customWords: s.customWords.filter((word) => word.id !== id) })),
-      addLibrary: (e) => set((s) => ({ library: [{ ...e, id: newId() }, ...s.library] })),
+      addLibrary: (e) => set((s) => {
+        const now = Date.now();
+        return { library: [{ ...e, id: newId(), rev: nextRev(undefined, now), dev: s.deviceId }, ...s.library] };
+      }),
       addTopic: (t) => set((s) => ({ recentTopics: [t, ...s.recentTopics.filter((x) => x !== t)].slice(0, 20) })),
       rate: (key, v) => set((s) => ({ feedback: { ...s.feedback, [key]: v } })),
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),

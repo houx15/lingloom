@@ -573,7 +573,15 @@
     "passwordCodeFailed": "验证码发送失败：{msg}",
     "passwordResend": "重新发送",
     "passwordSending": "正在发送…",
-    "passwordCodeAgain": "重发验证码"
+    "passwordCodeAgain": "重发验证码",
+    "connecting": "正在连接账号…",
+    "offline": "账号暂时连不上，进度保存在本机，恢复后会自动同步。",
+    "keptOwnerData": "已退出登录。这份账号进度还有没同步的内容，而副本没能写进本机存储，所以暂时保留在这台设备上。",
+    "settingsChoiceTitle": "保留了账号的设置",
+    "settingsChoiceBody": "登录前在这台设备上改过的偏好（比如每段时长、每日新词上限）和账号里的不一样，没有覆盖账号的。想用这台设备的也可以。",
+    "keepAccountSettings": "保留账号的设置",
+    "useDeviceSettings": "改用这台设备的设置",
+    "ownerWithoutSession": "已退出登录，这台设备上还留着这个账号的进度；重新登录后会继续同步。"
   },
   "library": {
     "where": "文本库",

@@ -573,7 +573,15 @@
     "passwordCodeFailed": "Could not send the code: {msg}",
     "passwordResend": "Resend",
     "passwordSending": "Sending…",
-    "passwordCodeAgain": "Send the code again"
+    "passwordCodeAgain": "Send the code again",
+    "connecting": "Connecting to the account…",
+    "offline": "The account cannot be reached right now. Progress is safe on this device and syncs when it is back.",
+    "keptOwnerData": "Signed out. This account's progress still has unsynced changes and a copy could not be written to storage, so it stays on this device for now.",
+    "settingsChoiceTitle": "The account's settings were kept",
+    "settingsChoiceBody": "Preferences changed on this device before signing in (such as minutes per session or the daily word limit) differ from the account's and did not override them. You can switch to this device's.",
+    "keepAccountSettings": "Keep the account's settings",
+    "useDeviceSettings": "Use this device's settings",
+    "ownerWithoutSession": "Signed out. This account's progress is still on this device; it syncs again after the next sign-in."
   },
   "library": {
     "where": "Library",

@@ -15,6 +15,7 @@ import type { LangCode } from "@/lib/types";
 import type { Anchor } from "@/lib/core/sizing";
 import { supabase } from "@/lib/supabase";
 import { cancelPendingSync, flushPendingSync, useAuth } from "@/components/SyncProvider";
+import { loadOwnerSnapshot } from "@/lib/ownerSnapshot";
 import { currentDisplay } from "@/lib/display";
 
 const ALL: LangCode[] = ["ja", "es", "fr"];
@@ -24,7 +25,7 @@ export default function Me() {
   const tc = useTranslations("common");
   const app = useApp();
   const router = useRouter();
-  const { email, unsynced, syncing } = useAuth();
+  const { phase, email, unsynced, syncing } = useAuth();
   const [pulse, setPulse] = useState("");
   const [pulseSent, setPulseSent] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -43,6 +44,36 @@ export default function Me() {
   // Install and password hints depend on where the app is running (browser tab or Home Screen app).
   useEffect(() => { setDisplay(currentDisplay()); }, []);
   const updateLang = (code: LangCode, p: Partial<(typeof app.langs)[number]>) => app.set({ langs: app.langs.map((l) => (l.code === code ? { ...l, ...p } : l)) });
+  // The status never claims more than is true: an account that is still being reconciled, or could not be
+  // reached, says so instead of "synced".
+  const accountStatus = !email && (phase === "guest" || phase === "hydrating") ? tc("guestAccount")
+    : phase === "connecting" ? t("connecting")
+      : phase === "offline" ? (email ? t("offline") : unsynced > 0 ? t("keptOwnerData") : t("ownerWithoutSession"))
+        : unsynced > 0 ? t("unsynced", { n: unsynced })
+          : syncing ? t("syncing") : tc("syncedAccount");
+  const accountTone = phase === "ready" && unsynced === 0 ? "text-ink-3" : "text-near";
+  const useDeviceSettings = () => {
+    const saved = loadOwnerSnapshot("guest");
+    const guest = saved?.state;
+    if (guest) {
+      app.set({
+        displayName: String(guest.displayName ?? ""),
+        anchor: guest.anchor as typeof app.anchor,
+        sessionsPerDay: Number(guest.sessionsPerDay),
+        silent: Boolean(guest.silent),
+        autoAdjust: Boolean(guest.autoAdjust),
+        reminder: Boolean(guest.reminder),
+        reminderTime: String(guest.reminderTime ?? "20:30"),
+        furigana: guest.furigana as typeof app.furigana,
+        showStress: guest.showStress !== false,
+        showSilent: guest.showSilent !== false,
+        showGender: guest.showGender !== false,
+        fontScale: Number(guest.fontScale ?? 1),
+        langs: (Array.isArray(guest.langs) ? guest.langs : app.langs) as typeof app.langs,
+      });
+    }
+    app.set({ settingsChoice: false });
+  };
   const missing = ALL.filter((c) => !app.langs.find((l) => l.code === c));
   const sinceDate = Object.keys(app.doneByDate).sort()[0];
 
@@ -61,7 +92,8 @@ export default function Me() {
       cancelPendingSync();
       await supabase.auth.signOut().catch(() => undefined);
       useApp.getState().reset();
-      router.replace("/onboarding");
+      // A full navigation gives the page a fresh sync engine; the old one was stopped on purpose.
+      window.location.assign(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/onboarding/`);
       return;
     }
     app.reset();
@@ -151,9 +183,7 @@ export default function Me() {
             <Card className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{email ?? tc("loginToSync")}</p>
-                <p role="status" className={clsx("text-xs", email && unsynced > 0 ? "text-near" : "text-ink-3")}>
-                  {email ? (unsynced > 0 ? t("unsynced", { n: unsynced }) : syncing ? t("syncing") : tc("syncedAccount")) : tc("guestAccount")}
-                </p>
+                <p role="status" data-phase={phase} className={clsx("text-xs", accountTone)}>{accountStatus}</p>
               </div>
               {email ? (
                 <Button variant="secondary" className="min-h-11" onClick={() => { void (async () => { await flushPendingSync(); await supabase?.auth.signOut(); })(); }}>{tc("signOut")}</Button>
@@ -161,6 +191,16 @@ export default function Me() {
                 <Link href="/login" className="flex min-h-11 items-center rounded-xl bg-ink px-4 text-sm font-semibold text-surface">{tc("login")}</Link>
               )}
             </Card>
+            {app.settingsChoice && (
+              <Card tone="output" className="mt-2">
+                <p className="font-semibold">{t("settingsChoiceTitle")}</p>
+                <p className="mt-1 text-sm text-ink-2">{t("settingsChoiceBody")}</p>
+                <div className="mt-3 flex gap-2">
+                  <Button variant="secondary" className="min-h-11 flex-1" onClick={() => app.set({ settingsChoice: false })}>{t("keepAccountSettings")}</Button>
+                  <Button className="min-h-11 flex-1" onClick={useDeviceSettings}>{t("useDeviceSettings")}</Button>
+                </div>
+              </Card>
+            )}
             {email && (
               <Card className="mt-2">
                 <div className="flex items-center justify-between gap-2">

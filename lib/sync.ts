@@ -1,18 +1,23 @@
 "use client";
-import type { Card, Grade } from "./core/fsrs";
+import { createEmptyCard, timestamp, type Card } from "./core/fsrs";
 import type { LangCode, WordStatus } from "./types";
 import {
+  GUEST_OWNER,
+  nextRev,
   useApp,
   type AppState,
   type CustomWord,
   type DoneByDate,
   type LibraryEntry,
   type Outbox,
+  type OutboxEntry,
+  type OutboxKey,
+  type OutboxMap,
   type StoredCard,
   type SyncSlice,
 } from "./store";
 import { supabase } from "./supabase";
-import { hasProgress, loadOwnerSnapshot, saveOwnerSnapshot, type SavedOwner } from "./ownerSnapshot";
+import { loadOwnerSnapshot, saveOwnerSnapshot, type SavedOwner } from "./ownerSnapshot";
 import { newId } from "./id";
 
 export type { SyncSlice };
@@ -27,6 +32,7 @@ const PROFILE_KEYS: (keyof AppState)[] = [
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type ProfileRow = {
+  user_id?: string;
   display_name: string;
   ui_language: "zh" | "en";
   onboarded: boolean;
@@ -78,8 +84,11 @@ export function changedSyncSlices(previous: SyncState, next: SyncState): Set<Syn
   return slices;
 }
 
+/** A stored or cloud card back to life. A row that is not a complete FSRS card starts over as a new one. */
 function reviveCard(value: unknown): Card {
   const card = value as Record<string, unknown>;
+  const complete = typeof card.stability === "number" && typeof card.difficulty === "number" && typeof card.state === "number" && card.due;
+  if (!complete) return createEmptyCard(new Date());
   return {
     ...card,
     due: new Date(card.due as string | number | Date),
@@ -163,19 +172,7 @@ function localFromRemote(
     if (customWord && !customWord.sourceWordId) customWord.sourceWordId = wordId;
     wordStatus[`${lang}:${wordId}`] = row.status as WordStatus;
   }
-  const cards: StoredCard[] = snapshot.cards.map((row) => {
-    const lang = row.language as LangCode;
-    const type = row.card_type as StoredCard["type"];
-    const wordId = String(row.word_id);
-    return {
-      id: storedCardKey(lang, type, wordId),
-      lang,
-      wordId,
-      type,
-      lapses: Number(row.lapses ?? 0),
-      card: reviveCard(row.fsrs_state),
-    };
-  });
+  const cards: StoredCard[] = snapshot.cards.map(remoteCardToLocal);
   const userMnemonics: Record<string, string> = {};
   for (const row of snapshot.mnemonics) userMnemonics[`${String(row.language)}:${String(row.word_id)}`] = String(row.text);
   const library: LibraryEntry[] = snapshot.texts
@@ -188,6 +185,7 @@ function localFromRemote(
       date: String(row.saved_at).slice(0, 10),
       theme: Number(row.theme_no),
       newWords: Number(row.new_word_count ?? 0),
+      ...(row.created_at ? { rev: Date.parse(String(row.created_at)) || undefined, dev: undefined } : {}),
     }));
   return {
     ownerId: userId,
@@ -311,6 +309,11 @@ export function wordRows(userId: string, state: SyncState) {
   });
 }
 
+/** A card's version travels in `payload`; `fsrs_state.last_review` is its natural clock (set by the device that rated it). */
+export function cardVersion(stored: StoredCard) {
+  return { rev: stored.rev ?? timestamp(stored.card.last_review), dev: stored.dev ?? "" };
+}
+
 export function cardRows(userId: string, cards: StoredCard[]) {
   return cards.map((stored) => ({
     user_id: userId,
@@ -320,6 +323,7 @@ export function cardRows(userId: string, cards: StoredCard[]) {
     fsrs_state: stored.card,
     due_at: new Date(stored.card.due).toISOString(),
     lapses: stored.lapses,
+    payload: cardVersion(stored),
   }));
 }
 
@@ -354,6 +358,8 @@ export function textRows(userId: string, entries: LibraryEntry[]) {
     sample_text_id: entry.textId,
     saved_at: entry.date.includes("T") ? entry.date : `${entry.date}T00:00:00.000Z`,
     new_word_count: entry.newWords,
+    // When the reading was finished, on the device's own clock: the record's version.
+    created_at: new Date(entry.rev ?? Date.parse(`${entry.date}T00:00:00.000Z`)).toISOString(),
   }));
 }
 
@@ -391,12 +397,29 @@ export function activityRows(userId: string, doneByDate: SyncState["doneByDate"]
 
 
 // ---------------------------------------------------------------------------
-// Outbox: local changes the cloud has not confirmed yet.
-// The local store is the source of truth; a slice is only considered synced once its write succeeded.
+// Journal, one merge rule, reconciliation and writes.
+//
+// The rule (written up in implementation-notes.md, "The merge rule"):
+// - the local store is the source of truth; every change to a synced record is written to that owner's
+//   journal at once, whatever phase the sync is in, and leaves it only after the cloud confirmed the write;
+// - a cloud copy is never pasted over the store: the two are merged record by record, at startup, on
+//   sign-in, for guest data and after sign-out alike;
+// - cards keep the newer record (fsrs_state.last_review, then reps, rev, device) whichever side it is on;
+//   readings are unioned; for every other record the journal decides: a record changed here and not yet
+//   confirmed stays, everything else takes the cloud copy;
+// - the journal belongs to an owner (account id or "guest") and a sign-out never touches it.
 // ---------------------------------------------------------------------------
 
-export type KeyedRow = { key: string; row: Record<string, unknown> };
-export type PushPlan = Partial<Record<SyncSlice, { upsert: KeyedRow[]; remove: string[] }>>;
+export type KeyedRow = { key: string; row: Record<string, unknown>; rev?: number };
+export type PlannedRow = { key: string; rev: number; row: Record<string, unknown> };
+export type PushPlan = Partial<Record<SyncSlice, { upsert: PlannedRow[]; remove: { key: string; rev: number }[] }>>;
+
+export const ownerKey = (ownerId: string | null): string => ownerId ?? GUEST_OWNER;
+export const journalFor = (outbox: OutboxMap, ownerId: string | null): Outbox => outbox[ownerKey(ownerId)] ?? {};
+const isJournaled = (journal: Outbox | null, slice: OutboxKey, key: string) =>
+  journal === null || Boolean(journal[slice]?.upsert.some((entry) => entry.key === key));
+const journalRev = (journal: Outbox | null, slice: OutboxKey, key: string): number | undefined =>
+  journal?.[slice]?.upsert.find((entry) => entry.key === key)?.rev;
 
 /** The rows a slice would write to the cloud, each with the key that identifies it in its table. */
 export function rowsForSlice(userId: string, slice: SyncSlice, state: SyncState): KeyedRow[] {
@@ -408,19 +431,19 @@ export function rowsForSlice(userId: string, slice: SyncSlice, state: SyncState)
     case "wordStatus":
       return wordRows(userId, state).map((row) => ({ key: `${row.language}:${row.word_id}`, row }));
     case "cards":
-      return cardRows(userId, state.cards).map((row) => ({ key: `${row.language}:${row.word_id}:${row.card_type}`, row }));
+      return cardRows(userId, state.cards).map((row) => ({ key: `${row.language}:${row.word_id}:${row.card_type}`, row, rev: (row.payload as { rev: number }).rev }));
     case "userMnemonics":
       return mnemonicRows(userId, state.userMnemonics).map((row) => ({ key: `${row.language}:${row.word_id}`, row }));
     case "customWords":
       return customWordRows(userId, state.customWords).map((row) => ({ key: row.id, row }));
     case "library":
-      return textRows(userId, state.library).map((row) => ({ key: row.id, row }));
+      return textRows(userId, state.library).map((row) => ({ key: row.id, row, rev: Date.parse(row.created_at) || undefined }));
     case "doneByDate":
       return activityRows(userId, state.doneByDate).map((row) => ({ key: `${row.date}:${row.language}`, row }));
   }
 }
 
-function remoteRowKey(slice: SyncSlice, row: Record<string, unknown>): string {
+export function remoteRowKey(slice: SyncSlice, row: Record<string, unknown>): string {
   switch (slice) {
     case "profile":
       return "profile";
@@ -442,49 +465,88 @@ function remoteRowKey(slice: SyncSlice, row: Record<string, unknown>): string {
 const jsonRows = (userId: string, slice: SyncSlice, state: SyncState) =>
   new Map(rowsForSlice(userId, slice, state).map((item) => [item.key, JSON.stringify(item.row)]));
 
-export function dirtySlices(outbox: Outbox): SyncSlice[] {
-  return SLICES.filter((slice) => outbox[slice] && (outbox[slice]!.upsert.length > 0 || outbox[slice]!.remove.length > 0));
+const cloneJournal = (journal: Outbox): Outbox => Object.fromEntries(
+  (Object.entries(journal) as [OutboxKey, OutboxEntry][]).map(([slice, entry]) => [
+    slice,
+    { upsert: entry.upsert.map((e) => ({ ...e })), remove: entry.remove.map((e) => ({ ...e })) },
+  ]),
+);
+
+// ---- journal bookkeeping ---------------------------------------------------
+
+export function dirtyKeys(journal: Outbox): OutboxKey[] {
+  return (Object.keys(journal) as OutboxKey[]).filter((slice) => {
+    const entry = journal[slice]!;
+    return entry.upsert.length > 0 || entry.remove.length > 0;
+  });
 }
 
-export function outboxCount(outbox: Outbox): number {
-  return dirtySlices(outbox).reduce((sum, slice) => sum + outbox[slice]!.upsert.length + outbox[slice]!.remove.length, 0);
+export function outboxCount(journal: Outbox | undefined): number {
+  return (Object.values(journal ?? {}) as OutboxEntry[]).reduce((sum, entry) => sum + entry.upsert.length + entry.remove.length, 0);
 }
 
-/** Folds what changed between two states into the outbox; entries stay until a write confirms them. */
-export function recordChanges(outbox: Outbox, previous: SyncState, current: SyncState, slices: Iterable<SyncSlice>): Outbox {
-  const next: Outbox = {};
-  for (const slice of Object.keys(outbox) as SyncSlice[]) {
-    next[slice] = { upsert: [...outbox[slice]!.upsert], remove: [...outbox[slice]!.remove] };
-  }
+/**
+ * Folds what changed between two states into the journal. Every changed or added row key is stamped
+ * with a new revision (never lower than its previous one); a removed key is recorded as a removal.
+ * Entries stay until a write confirms them.
+ */
+export function recordJournal(journal: Outbox, previous: SyncState, current: SyncState, slices: Iterable<SyncSlice>, now = Date.now()): Outbox {
+  const next = cloneJournal(journal);
   for (const slice of slices) {
     const before = jsonRows("local", slice, previous);
     const after = jsonRows("local", slice, current);
     const entry = next[slice] ?? (next[slice] = { upsert: [], remove: [] });
+    const stamp = (key: string) => nextRev(Math.max(
+      entry.upsert.find((e) => e.key === key)?.rev ?? 0,
+      entry.remove.find((e) => e.key === key)?.rev ?? 0,
+    ), now);
     for (const [key, row] of after) {
-      if (before.get(key) !== row && !entry.upsert.includes(key)) entry.upsert.push(key);
+      if (before.get(key) === row) continue;
+      entry.upsert = entry.upsert.filter((e) => e.key !== key);
+      entry.upsert.push({ key, rev: stamp(key) });
+      entry.remove = entry.remove.filter((e) => e.key !== key);
     }
     for (const key of before.keys()) {
-      if (!after.has(key) && !entry.remove.includes(key)) entry.remove.push(key);
+      if (after.has(key)) continue;
+      entry.remove = entry.remove.filter((e) => e.key !== key);
+      entry.remove.push({ key, rev: stamp(key) });
+      entry.upsert = entry.upsert.filter((e) => e.key !== key);
     }
-    entry.upsert = entry.upsert.filter((key) => after.has(key));
-    entry.remove = entry.remove.filter((key) => !after.has(key));
+    entry.upsert = entry.upsert.filter((e) => after.has(e.key));
+    entry.remove = entry.remove.filter((e) => !after.has(e.key));
     if (!entry.upsert.length && !entry.remove.length) delete next[slice];
   }
   return next;
 }
 
+/** Queues one review log row for the owner's next flush (the card itself travels through the cards slice). */
+export function journalReviewLog(outbox: OutboxMap, ownerId: string, row: Record<string, unknown>, now = Date.now()): OutboxMap {
+  const journal = cloneJournal(journalFor(outbox, ownerId));
+  const entry = journal.reviewLogs ?? (journal.reviewLogs = { upsert: [], remove: [] });
+  entry.upsert.push({ key: newId(), rev: nextRev(entry.upsert.at(-1)?.rev, now), row });
+  return { ...outbox, [ownerKey(ownerId)]: journal };
+}
+
+// ---- writes ----------------------------------------------------------------
+
 /** What to write right now: the current rows for every unconfirmed key, plus the pending deletions. */
-export function planPush(userId: string, state: SyncState, outbox: Outbox): PushPlan {
+export function planPush(userId: string, state: SyncState, journal: Outbox): PushPlan {
   const plan: PushPlan = {};
-  for (const slice of dirtySlices(outbox)) {
-    const entry = outbox[slice]!;
-    plan[slice] = {
-      upsert: rowsForSlice(userId, slice, state).filter((item) => entry.upsert.includes(item.key)),
-      remove: [...entry.remove],
-    };
+  for (const slice of dirtyKeys(journal)) {
+    if (slice === "reviewLogs") continue;
+    const entry = journal[slice]!;
+    const current = new Map(rowsForSlice(userId, slice, state).map((item) => [item.key, item.row]));
+    const upsert = entry.upsert.flatMap((e): PlannedRow[] => {
+      const row = current.get(e.key);
+      return row ? [{ key: e.key, rev: e.rev, row }] : [];
+    });
+    if (upsert.length || entry.remove.length) plan[slice] = { upsert, remove: entry.remove.map((e) => ({ key: e.key, rev: e.rev })) };
   }
   return plan;
 }
+
+export const plannedLogs = (journal: Outbox): PlannedRow[] =>
+  (journal.reviewLogs?.upsert ?? []).filter((entry): entry is PlannedRow => Boolean(entry.row));
 
 const checkError = (error: { message: string } | null) => {
   if (error) throw error;
@@ -533,7 +595,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("user_languages").upsert(rows, { onConflict: "user_id,language" });
         checkError(error);
       }
-      await deleteByIds("user_languages", userId, "language", part.remove);
+      await deleteByIds("user_languages", userId, "language", part.remove.map((e) => e.key));
       return;
     }
     case "wordStatus": {
@@ -541,7 +603,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("user_words").upsert(rows, { onConflict: "user_id,language,word_id" });
         checkError(error);
       }
-      await deleteByWord("user_words", userId, part.remove);
+      await deleteByWord("user_words", userId, part.remove.map((e) => e.key));
       return;
     }
     case "cards": {
@@ -549,7 +611,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("user_cards").upsert(rows, { onConflict: "user_id,language,word_id,card_type" });
         checkError(error);
       }
-      await deleteByWord("user_cards", userId, part.remove, "card_type");
+      await deleteByWord("user_cards", userId, part.remove.map((e) => e.key), "card_type");
       return;
     }
     case "userMnemonics": {
@@ -557,7 +619,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("user_mnemonics").upsert(rows, { onConflict: "user_id,language,word_id" });
         checkError(error);
       }
-      await deleteByWord("user_mnemonics", userId, part.remove);
+      await deleteByWord("user_mnemonics", userId, part.remove.map((e) => e.key));
       return;
     }
     case "customWords": {
@@ -565,7 +627,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("custom_words").upsert(rows, { onConflict: "id" });
         checkError(error);
       }
-      await deleteByIds("custom_words", userId, "id", part.remove.filter((id) => UUID.test(id)));
+      await deleteByIds("custom_words", userId, "id", part.remove.map((e) => e.key).filter((id) => UUID.test(id)));
       return;
     }
     case "library": {
@@ -573,7 +635,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("texts").upsert(rows, { onConflict: "id" });
         checkError(error);
       }
-      await deleteByIds("texts", userId, "id", part.remove.filter((id) => UUID.test(id)));
+      await deleteByIds("texts", userId, "id", part.remove.map((e) => e.key).filter((id) => UUID.test(id)));
       return;
     }
     case "doneByDate": {
@@ -581,7 +643,7 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
         const { error } = await supabase.from("daily_activity").upsert(rows, { onConflict: "user_id,date,language" });
         checkError(error);
       }
-      for (const key of part.remove) {
+      for (const { key } of part.remove) {
         const cut = key.lastIndexOf(":");
         const { error } = await supabase.from("daily_activity").delete().eq("user_id", userId).eq("date", key.slice(0, cut)).eq("language", key.slice(cut + 1));
         checkError(error);
@@ -590,62 +652,106 @@ async function pushSlice(userId: string, slice: SyncSlice, part: NonNullable<Pus
   }
 }
 
-export type PushOutcome = { pushed: PushPlan; failed: SyncSlice[] };
+export type PushOutcome = { pushed: PushPlan; logsPushed: PlannedRow[] | null; failed: OutboxKey[] };
 
-/** Writes every planned slice independently; a failing slice does not hold the others back. */
-export async function pushOutbox(userId: string, plan: PushPlan): Promise<PushOutcome> {
+/** Writes every planned slice and the queued review logs independently; a failure does not hold the others back. */
+export async function pushOutbox(userId: string, plan: PushPlan, logs: PlannedRow[]): Promise<PushOutcome> {
   const pushed: PushPlan = {};
-  const failed: SyncSlice[] = [];
-  await Promise.all((Object.entries(plan) as [SyncSlice, NonNullable<PushPlan[SyncSlice]>][]).map(async ([slice, part]) => {
-    try {
-      await pushSlice(userId, slice, part);
-      pushed[slice] = part;
-    } catch {
-      failed.push(slice);
-    }
-  }));
-  return { pushed, failed };
+  const failed: OutboxKey[] = [];
+  const jobs: Promise<void>[] = [];
+  if (logs.length) {
+    jobs.push((async () => {
+      try {
+        if (!supabase) return;
+        const { error } = await supabase.from("review_logs").insert(logs.map((entry) => entry.row));
+        checkError(error);
+      } catch {
+        failed.push("reviewLogs");
+      }
+    })());
+  }
+  for (const [slice, part] of Object.entries(plan) as [SyncSlice, NonNullable<PushPlan[SyncSlice]>][]) {
+    jobs.push((async () => {
+      try {
+        await pushSlice(userId, slice, part);
+        pushed[slice] = part;
+      } catch {
+        failed.push(slice);
+      }
+    })());
+  }
+  await Promise.all(jobs);
+  return { pushed, logsPushed: logs.length && !failed.includes("reviewLogs") ? logs : null, failed };
 }
 
-/** Clears the entries a successful push confirmed. A key changed again while the write was in flight stays. */
-export function acknowledge(outbox: Outbox, pushed: PushPlan, userId: string, state: SyncState): Outbox {
-  const next: Outbox = {};
-  for (const slice of Object.keys(outbox) as SyncSlice[]) {
-    next[slice] = { upsert: [...outbox[slice]!.upsert], remove: [...outbox[slice]!.remove] };
-  }
-  for (const [slice, part] of Object.entries(pushed) as [SyncSlice, NonNullable<PushPlan[SyncSlice]>][]) {
+/**
+ * Clears the entries a successful push confirmed. An entry changed again while the write was in flight
+ * carries a higher revision and stays. `adopted` lists cards the cloud had rated later; they are final too.
+ */
+export function acknowledge(journal: Outbox, outcome: PushOutcome, adopted: string[] = []): Outbox {
+  const next = cloneJournal(journal);
+  for (const [slice, part] of Object.entries(outcome.pushed) as [SyncSlice, NonNullable<PushPlan[SyncSlice]>][]) {
     const entry = next[slice];
     if (!entry) continue;
-    const sent = new Map(part.upsert.map((item) => [item.key, JSON.stringify(item.row)]));
-    const current = jsonRows(userId, slice, state);
-    const sentRemove = new Set(part.remove);
-    entry.upsert = entry.upsert.filter((key) => {
-      if (!sent.has(key)) return true;
-      if (!current.has(key)) return false;
-      return current.get(key) !== sent.get(key);
-    });
-    entry.remove = entry.remove.filter((key) => !sentRemove.has(key));
+    const sent = new Map(part.upsert.map((item) => [item.key, item.rev]));
+    const sentRemove = new Map(part.remove.map((item) => [item.key, item.rev]));
+    entry.upsert = entry.upsert.filter((e) => !(sent.has(e.key) && e.rev <= sent.get(e.key)!));
+    entry.remove = entry.remove.filter((e) => !(sentRemove.has(e.key) && e.rev <= sentRemove.get(e.key)!));
     if (!entry.upsert.length && !entry.remove.length) delete next[slice];
+  }
+  if (adopted.length && next.cards) {
+    next.cards.upsert = next.cards.upsert.filter((e) => !adopted.includes(e.key));
+    if (!next.cards.upsert.length && !next.cards.remove.length) delete next.cards;
+  }
+  if (outcome.logsPushed?.length && next.reviewLogs) {
+    const sent = new Set(outcome.logsPushed.map((entry) => entry.key));
+    next.reviewLogs = { ...next.reviewLogs, upsert: next.reviewLogs.upsert.filter((e) => !sent.has(e.key)) };
+    if (!next.reviewLogs.upsert.length) delete next.reviewLogs;
   }
   return next;
 }
 
-// ---------------------------------------------------------------------------
-// Reconciliation: the cloud copy is merged into the local one, never pasted over it.
-// ---------------------------------------------------------------------------
+// ---- the merge rule --------------------------------------------------------
 
-const laterCard = (remote: Record<string, unknown>, mine: Record<string, unknown>): Record<string, unknown> => {
-  // A card on this device may still hold Date objects; one that came from storage or the cloud holds strings.
-  const reviewedAt = (row: Record<string, unknown>) => {
-    const value = (row.fsrs_state as { last_review?: string | Date } | undefined)?.last_review;
-    if (!value) return 0;
-    return value instanceof Date ? value.getTime() : Date.parse(String(value));
+type Fsrs = { last_review?: string | Date; reps?: number };
+type Payload = { rev?: number; dev?: string };
+
+const timeOf = timestamp;
+
+function cardStamp(row: Record<string, unknown>) {
+  const state = (row.fsrs_state ?? {}) as Fsrs;
+  const payload = (row.payload ?? {}) as Payload;
+  return { at: timeOf(state.last_review), reps: Number(state.reps ?? 0), rev: Number(payload.rev ?? 0), dev: String(payload.dev ?? "") };
+}
+
+/** True when the local card is strictly newer than the cloud's (rated later, or more often, or with a later change). */
+export function localIsNewerCard(local: Record<string, unknown>, remote: Record<string, unknown>): boolean {
+  const a = cardStamp(local);
+  const b = cardStamp(remote);
+  if (a.at !== b.at) return a.at > b.at;
+  if (a.reps !== b.reps) return a.reps > b.reps;
+  if (a.rev !== b.rev) return a.rev > b.rev;
+  // Equal versions: the cloud copy is kept as it is, so nothing is rewritten for nothing.
+  return false;
+}
+
+export function remoteCardToLocal(row: Record<string, unknown>): StoredCard {
+  const lang = row.language as LangCode;
+  const type = row.card_type as StoredCard["type"];
+  const wordId = String(row.word_id);
+  const payload = (row.payload ?? {}) as Payload;
+  const rev = Number(payload.rev ?? 0);
+  return {
+    id: storedCardKey(lang, type, wordId),
+    lang,
+    wordId,
+    type,
+    lapses: Number(row.lapses ?? 0),
+    card: reviveCard(row.fsrs_state),
+    ...(Number.isFinite(rev) && rev > 0 ? { rev } : {}),
+    ...(payload.dev ? { dev: payload.dev } : {}),
   };
-  const reps = (row: Record<string, unknown>) => Number((row.fsrs_state as { reps?: number } | undefined)?.reps ?? 0);
-  const [remoteAt, mineAt] = [reviewedAt(remote), reviewedAt(mine)];
-  if (mineAt !== remoteAt) return mineAt > remoteAt ? mine : remote;
-  return reps(remote) > reps(mine) ? remote : mine;
-};
+}
 
 const maxActivity = (remote: Record<string, unknown>, mine: Record<string, unknown>): Record<string, unknown> => {
   const merged: Record<string, unknown> = { ...remote };
@@ -657,153 +763,286 @@ const maxActivity = (remote: Record<string, unknown>, mine: Record<string, unkno
   return merged;
 };
 
+const unionStrings = (a: unknown, b: unknown, cap = 20): string[] => {
+  const list = [...(Array.isArray(a) ? (a as string[]) : []), ...(Array.isArray(b) ? (b as string[]) : [])];
+  return Array.from(new Set(list)).slice(0, cap);
+};
+
+type MergeOptions = {
+  /** Whether a local row that the cloud does not have is kept (a record the device holds is never dropped). */
+  keepLocalOnly: (local: KeyedRow) => boolean;
+  /** When both sides have the key: does the local row replace the cloud's? */
+  keep: (local: KeyedRow, remote: Record<string, unknown>) => boolean;
+  combine?: (remote: Record<string, unknown>, local: Record<string, unknown>) => Record<string, unknown>;
+};
+
+/** Merges one slice record by record; a collection is never replaced as a whole. */
+function mergeRows(slice: SyncSlice, local: KeyedRow[], remote: Record<string, unknown>[], journal: Outbox | null, options: MergeOptions): Record<string, unknown>[] {
+  const localByKey = new Map(local.map((item) => [item.key, item]));
+  const removed = new Set(journal?.[slice]?.remove.map((entry) => entry.key) ?? []);
+  const out: Record<string, unknown>[] = [];
+  const seen = new Set<string>();
+  for (const remoteRow of remote) {
+    const key = remoteRowKey(slice, remoteRow);
+    if (removed.has(key)) continue;
+    seen.add(key);
+    const mine = localByKey.get(key);
+    if (mine && options.keep(mine, remoteRow)) {
+      out.push(options.combine ? options.combine(remoteRow, mine.row) : mine.row);
+    } else out.push(remoteRow);
+  }
+  for (const [key, mine] of localByKey) {
+    if (!seen.has(key) && !removed.has(key) && options.keepLocalOnly(mine)) out.push(mine.row);
+  }
+  return out;
+}
+
+/**
+ * The one merge rule, applied to a cloud snapshot and a local state.
+ * - `journal === null`: nothing local was ever confirmed (guest data), so every local record is pending.
+ *   With `established` (the account was set up already) the account keeps its preferences and word
+ *   statuses, while new languages and learning records are added and progress merges by record.
+ * - otherwise only journaled records are pending; cards always follow their version and readings are
+ *   always unioned, whichever side is newer or missing.
+ * Returns the merged snapshot and what still has to be written.
+ */
+export function reconcileSnapshot(userId: string, input: {
+  snapshot: RemoteSnapshot;
+  local: SyncState;
+  journal: Outbox | null;
+  established: boolean;
+}): { snapshot: RemoteSnapshot; pending: Outbox } {
+  const { snapshot, local, journal, established } = input;
+  const rows = (slice: SyncSlice) => rowsForSlice(userId, slice, local);
+  /** This device changed the record and the cloud has not confirmed it yet. */
+  const journaledKey = (slice: SyncSlice) => (mine: KeyedRow): boolean => isJournaled(journal, slice, mine.key);
+  const always = (): boolean => true;
+  const yes = (): boolean => true;
+  const accountWins = (): boolean => !established;
+  const language = (remote: Record<string, unknown>, mine: Record<string, unknown>) => ({
+    ...(established ? remote : mine),
+    theme_no: Math.max(Number(remote.theme_no ?? 1), Number(mine.theme_no ?? 1)),
+  });
+
+  const merged: RemoteSnapshot = {
+    profile: snapshot.profile,
+    langs: mergeRows("langs", rows("langs"), snapshot.langs, journal, { keepLocalOnly: journal ? journaledKey("langs") : always, keep: yes, combine: journal ? undefined : language }),
+    words: mergeRows("wordStatus", rows("wordStatus"), snapshot.words, journal, { keepLocalOnly: journal ? journaledKey("wordStatus") : always, keep: journal ? yes : accountWins }),
+    cards: mergeRows("cards", rows("cards"), snapshot.cards, journal, { keepLocalOnly: always, keep: (mine, remote) => localIsNewerCard(mine.row, remote) }),
+    mnemonics: mergeRows("userMnemonics", rows("userMnemonics"), snapshot.mnemonics, journal, { keepLocalOnly: journal ? journaledKey("userMnemonics") : always, keep: yes }),
+    customWords: mergeRows("customWords", rows("customWords"), snapshot.customWords, journal, { keepLocalOnly: journal ? journaledKey("customWords") : always, keep: yes }),
+    texts: mergeRows("library", rows("library"), snapshot.texts, journal, { keepLocalOnly: always, keep: journal ? journaledKey("library") : yes }),
+    activity: mergeRows("doneByDate", rows("doneByDate"), snapshot.activity, journal, { keepLocalOnly: journal ? journaledKey("doneByDate") : always, keep: yes, combine: maxActivity }),
+  };
+  if (snapshot.profile) {
+    const remote = snapshot.profile as unknown as Record<string, unknown>;
+    const mine = profileRow(userId, local) as unknown as Record<string, unknown>;
+    const keepProfile = journal ? isJournaled(journal, "profile", "profile") : !established;
+    // Whichever side wins the settings, recent topics and seen tips are unioned and onboarding never goes back.
+    merged.profile = {
+      ...(keepProfile ? mine : remote),
+      onboarded: Boolean(snapshot.profile.onboarded || local.onboarded),
+      recent_topics: unionStrings(keepProfile ? mine.recent_topics : remote.recent_topics, keepProfile ? remote.recent_topics : mine.recent_topics),
+      tips_seen: { ...((remote.tips_seen ?? {}) as Record<string, unknown>), ...((mine.tips_seen ?? {}) as Record<string, unknown>) },
+    } as unknown as ProfileRow;
+  }
+  return { snapshot: merged, pending: pendingChanges(snapshot, merged, journal, userId, local) };
+}
+
 const TABLES: Record<Exclude<SyncSlice, "profile">, keyof RemoteSnapshot> = {
   langs: "langs", wordStatus: "words", cards: "cards", userMnemonics: "mnemonics", customWords: "customWords", library: "texts", doneByDate: "activity",
 };
 
-/**
- * Merges the cloud snapshot with local rows.
- * - `everything`: no local row was ever confirmed (guest data), so every local row is kept.
- * - otherwise: only rows with unconfirmed changes (the outbox) are kept over the cloud copy, so a
- *   device holding older data never pushes that data over newer work done elsewhere.
- * Returns the merged snapshot and what still has to be written.
- */
-export function mergeSnapshot(userId: string, input: { snapshot: RemoteSnapshot; local: SyncState; outbox: Outbox; everything: boolean }): { snapshot: RemoteSnapshot; outbox: Outbox } {
-  const { snapshot, local, outbox, everything } = input;
-  const merged: RemoteSnapshot = {
-    profile: snapshot.profile,
-    langs: [...snapshot.langs], words: [...snapshot.words], cards: [...snapshot.cards], mnemonics: [...snapshot.mnemonics],
-    customWords: [...snapshot.customWords], texts: [...snapshot.texts], activity: [...snapshot.activity],
-  };
-  const keepProfile = everything ? local.onboarded : Boolean(outbox.profile?.upsert.includes("profile"));
-  if (keepProfile && snapshot.profile) {
-    merged.profile = { ...profileRow(userId, local), onboarded: snapshot.profile.onboarded || local.onboarded };
-  }
-  const overlay = (slice: SyncSlice, remoteRows: Record<string, unknown>[], combine?: (remote: Record<string, unknown>, mine: Record<string, unknown>) => Record<string, unknown>) => {
-    const mine = new Map(rowsForSlice(userId, slice, local).map((item) => [item.key, item.row]));
-    const entry = outbox[slice];
-    const wanted = new Set(entry?.upsert ?? []);
-    const deleted = new Set(entry?.remove ?? []);
-    const result: Record<string, unknown>[] = [];
-    const seen = new Set<string>();
-    for (const row of remoteRows) {
-      const key = remoteRowKey(slice, row);
-      if (deleted.has(key)) continue;
-      seen.add(key);
-      const own = mine.get(key);
-      result.push(own && (everything || wanted.has(key)) ? (combine ? combine(row, own) : own) : row);
-    }
-    for (const [key, row] of mine) {
-      if (!seen.has(key) && (everything || wanted.has(key))) result.push(row);
-    }
-    return result;
-  };
-  merged.langs = overlay("langs", snapshot.langs);
-  merged.words = overlay("wordStatus", snapshot.words);
-  merged.cards = overlay("cards", snapshot.cards, everything ? laterCard : undefined);
-  merged.mnemonics = overlay("userMnemonics", snapshot.mnemonics);
-  merged.customWords = overlay("customWords", snapshot.customWords);
-  merged.texts = overlay("library", snapshot.texts);
-  merged.activity = overlay("doneByDate", snapshot.activity, maxActivity);
-
-  return { snapshot: merged, outbox: pendingChanges(snapshot, merged) };
-}
-
-const SNAPSHOT_KEYS = ["displayName", "uiLang", "onboarded", "activeLang", "pinnedLang", "anchor", "sessionsPerDay", "silent", "autoAdjust", "reminder", "reminderTime", "furigana", "showStress", "showSilent", "showGender", "fontScale", "recentTopics", "tipsSeen", "langs", "wordStatus", "library", "doneByDate", "cards", "userMnemonics", "customWords", "generatedTexts", "wordMemoryActive"] as const satisfies readonly (keyof AppState)[];
-
-/** The slice of a saved owner snapshot laid over the current (empty or guest) state. */
-function withSavedState(base: SyncState, saved: SavedOwner): SyncState {
-  const picked = Object.fromEntries(SNAPSHOT_KEYS.filter((key) => key in saved.state).map((key) => [key, saved.state[key]]));
-  return { ...base, ...picked } as SyncState;
-}
-
-/** Everything in `merged` that differs from the cloud copy: what still has to be written. */
-export function pendingChanges(remote: RemoteSnapshot, merged: RemoteSnapshot): Outbox {
+/** Everything in `merged` that differs from the cloud copy, stamped with the revision of the local change. */
+export function pendingChanges(remote: RemoteSnapshot, merged: RemoteSnapshot, journal: Outbox | null, userId: string, local: SyncState): Outbox {
   const pending: Outbox = {};
-  if (changed(remote.profile, merged.profile)) pending.profile = { upsert: ["profile"], remove: [] };
+  const revOf = (slice: SyncSlice, key: string): number =>
+    journalRev(journal, slice, key) ?? rowsForSlice(userId, slice, local).find((item) => item.key === key)?.rev ?? Date.now();
+  if (remote.profile && merged.profile && changed(remote.profile, merged.profile)) pending.profile = { upsert: [{ key: "profile", rev: revOf("profile", "profile") }], remove: [] };
   for (const slice of Object.keys(TABLES) as Exclude<SyncSlice, "profile">[]) {
-    const { upsert, removed } = diffRowsByKey(
-      merged[TABLES[slice]] as Record<string, unknown>[],
-      remote[TABLES[slice]] as Record<string, unknown>[],
-      (row) => remoteRowKey(slice, row),
-    );
-    if (upsert.length || removed.length) pending[slice] = { upsert: upsert.map((row) => remoteRowKey(slice, row)), remove: removed };
+    const remoteRows = remote[TABLES[slice]] as Record<string, unknown>[];
+    const mergedRows = merged[TABLES[slice]] as Record<string, unknown>[];
+    const { upsert, removed } = diffRowsByKey(mergedRows, remoteRows, (row) => remoteRowKey(slice, row));
+    const entry: OutboxEntry = { upsert: [], remove: [] };
+    for (const row of upsert) {
+      const key = remoteRowKey(slice, row);
+      entry.upsert.push({ key, rev: revOf(slice, key) });
+    }
+    for (const key of removed) entry.remove.push({ key, rev: journal?.[slice]?.remove.find((e) => e.key === key)?.rev ?? Date.now() });
+    if (entry.upsert.length || entry.remove.length) pending[slice] = entry;
   }
   return pending;
 }
 
+// ---- lifecycle: startup, sign-in, guest data, account switch, sign-out -----
+
+const SNAPSHOT_KEYS = ["displayName", "uiLang", "onboarded", "activeLang", "pinnedLang", "anchor", "sessionsPerDay", "silent", "autoAdjust", "reminder", "reminderTime", "furigana", "showStress", "showSilent", "showGender", "fontScale", "recentTopics", "tipsSeen", "langs", "wordStatus", "library", "doneByDate", "cards", "userMnemonics", "customWords", "generatedTexts", "wordMemoryActive", "session"] as const satisfies readonly (keyof AppState)[];
+
+/** A fresh guest dataset that keeps every owner's journal and this device's id. */
+export function freshGuest(from: SyncState): Partial<AppState> {
+  return { ...useApp.getInitialState(), outbox: from.outbox, deviceId: from.deviceId };
+}
+
+/** True when this dataset holds something the cloud does not have yet. */
+export function needsSnapshot(state: SyncState): boolean {
+  return outboxCount(journalFor(state.outbox, state.ownerId)) > 0
+    || Object.keys(state.generatedTexts).length > 0
+    || state.session !== null;
+}
+
+function savedState(saved: SavedOwner, base: SyncState): SyncState {
+  const picked = Object.fromEntries(SNAPSHOT_KEYS.filter((key) => key in saved.state).map((key) => [key, saved.state[key]]));
+  return { ...base, ...picked } as SyncState;
+}
+
+const savedJournal = (saved: SavedOwner | null): Outbox => saved?.outbox ?? {};
+
+/** Queued review logs are not derived from state, so they are carried over from the journal as they are. */
+function withLogs(pending: Outbox, logs: OutboxEntry | undefined): Outbox {
+  return logs ? { ...pending, reviewLogs: logs } : pending;
+}
+
+export type ReconcilePlan = {
+  userId: string;
+  mode: "owner" | "guest" | "switch";
+  snapshot: RemoteSnapshot;
+  pending: Outbox;
+  /** The dataset on screen right now, when it belongs to someone else than `userId`. */
+  leaving: { owner: string; state: SyncState } | null;
+  /** Device-only data (generated texts, a paused session) that comes back with the account. */
+  restore: Partial<AppState>;
+  settingsChoice: boolean;
+};
+
+const PREFERENCE_FIELDS = ["ui_language", "anchor_minutes", "sessions_per_day", "silent_default", "auto_adjust", "reminder", "reminder_time", "furigana", "show_stress", "show_silent", "show_gender", "font_scale"] as const;
+
+/** True when a guest dataset carries preferences that differ from a set-up account's. */
+export function preferencesDiffer(local: SyncState, snapshot: RemoteSnapshot): boolean {
+  const profile = snapshot.profile;
+  if (!profile) return false;
+  const mine = profileRow("x", local);
+  if (mine.display_name && mine.display_name !== profile.display_name) return true;
+  if (PREFERENCE_FIELDS.some((field) => mine[field] !== profile[field])) return true;
+  const remote = new Map(snapshot.langs.map((row) => [String(row.language), row]));
+  return languageRows("x", local.langs).some((row) => {
+    const theirs = remote.get(String(row.language));
+    return theirs && (["mode", "daily_new_limit", "accent_pref"] as const).some((field) => String(row[field] ?? "") !== String(theirs[field] ?? ""));
+  });
+}
+
 /**
- * Called whenever a session becomes active (launch, sign-in). Pulls the cloud copy and reconciles it with
- * what is on this device, so nothing confirmed is lost and nothing unconfirmed is dropped:
- * - same account: unconfirmed local changes are kept and written; everything else takes the cloud copy;
- * - guest data: merged into the account as a whole (a copy is kept under "guest" first);
- * - another account's data: set aside under that account, then this account's own saved data resumes.
- * In every case what this device last kept for the account (a sign-out with unsynced work) comes back.
- * Returns how many changes still need a write.
+ * Pulls the cloud copy and computes how it merges with what is on this device, without touching the
+ * store. `commitReconciliation` applies the result once the caller has checked that the session and the
+ * dataset are still the ones the plan was made for.
  */
-export async function initializeUserSync(userId: string): Promise<number> {
-  if (!supabase) throw new Error("Supabase is not configured");
+export async function planReconciliation(userId: string): Promise<ReconcilePlan> {
   const snapshot = await pullUser(userId);
   if (!snapshot.profile) throw new Error("Supabase profile is missing");
   const current = useApp.getState();
   const saved = current.ownerId === userId ? null : loadOwnerSnapshot(userId);
-  const restored: Partial<AppState> = {};
-  let local = current;
-  let outbox: Outbox = {};
-  let everything = false;
+  const established = snapshot.profile.onboarded;
+
   if (current.ownerId === userId) {
-    outbox = current.outbox;
-  } else {
-    if (current.ownerId === null) {
-      if (hasProgress(current, current.outbox)) saveOwnerSnapshot("guest", current);
-      useApp.setState(normalizedLocalIds(useApp.getState()));
-      everything = true;
-    } else {
-      saveOwnerSnapshot(current.ownerId, current);
-      useApp.getState().reset();
-    }
-    local = useApp.getState();
+    const journal = journalFor(current.outbox, userId);
+    const merged = reconcileSnapshot(userId, { snapshot, local: current, journal, established });
+    return { userId, mode: "owner", snapshot: merged.snapshot, pending: withLogs(merged.pending, journal.reviewLogs), leaving: null, restore: {}, settingsChoice: false };
   }
-  const merged = mergeSnapshot(userId, { snapshot, local, outbox, everything });
-  if (saved) {
-    local = withSavedState(useApp.getState(), saved);
-    const back = mergeSnapshot(userId, { snapshot: merged.snapshot, local, outbox: saved.outbox, everything: false });
-    merged.snapshot = back.snapshot;
-    if ("generatedTexts" in saved.state) restored.generatedTexts = saved.state.generatedTexts as AppState["generatedTexts"];
-    if ("wordMemoryActive" in saved.state) restored.wordMemoryActive = Boolean(saved.state.wordMemoryActive);
+
+  if (current.ownerId === null) {
+    // Guest data was never confirmed: all of it is pending and merges record by record.
+    const guest = reconcileSnapshot(userId, { snapshot, local: current, journal: null, established });
+    const plan: ReconcilePlan = {
+      userId,
+      mode: "guest",
+      snapshot: guest.snapshot,
+      pending: guest.pending,
+      leaving: { owner: GUEST_OWNER, state: current },
+      // What the device keeps for the account returns too (a sign-out with unsynced work), never replacing a session in progress.
+      restore: {
+        ...normalizedLocalIds(current),
+        generatedTexts: { ...(saved?.state.generatedTexts as AppState["generatedTexts"] | undefined), ...current.generatedTexts },
+        ...(current.session ? {} : saved?.state.session ? { session: saved.state.session as AppState["session"] } : {}),
+      },
+      settingsChoice: established && preferencesDiffer(current, snapshot),
+    };
+    if (!saved) return plan;
+    const withSaved = savedState(saved, { ...current, ...plan.restore } as SyncState);
+    const back = reconcileSnapshot(userId, { snapshot: guest.snapshot, local: withSaved, journal: savedJournal(saved), established });
+    // What still has to be written is measured against the cloud, not against the intermediate result,
+    // so the guest's own new records stay pending as well as the account's saved ones.
+    return { ...plan, snapshot: back.snapshot, pending: withLogs(pendingChanges(snapshot, back.snapshot, null, userId, withSaved), saved.outbox?.reviewLogs) };
   }
-  const pending = pendingChanges(snapshot, merged.snapshot);
-  useApp.setState({ ...localFromRemote(userId, merged.snapshot, local.doneByDate), ...restored, outbox: pending });
-  return outboxCount(pending);
+
+  // Another account's dataset is on screen: keep it under that account, then resume this account's own.
+  const local = saved ? savedState(saved, { ...freshGuest(current), deviceId: current.deviceId } as SyncState) : ({ ...freshGuest(current) } as SyncState);
+  const merged = reconcileSnapshot(userId, { snapshot, local, journal: savedJournal(saved), established });
+  return {
+    userId,
+    mode: "switch",
+    snapshot: merged.snapshot,
+    pending: withLogs(merged.pending, saved?.outbox?.reviewLogs),
+    leaving: { owner: current.ownerId!, state: current },
+    restore: saved
+      ? { generatedTexts: (saved.state.generatedTexts as AppState["generatedTexts"] | undefined) ?? {}, ...(saved.state.session ? { session: saved.state.session as AppState["session"] } : {}) }
+      : {},
+    settingsChoice: false,
+  };
 }
 
-/** Writes one reviewed card right away (the outbox still covers it if this fails). */
-export async function syncReviewedCard(userId: string, card: StoredCard, grade: Grade, elapsedMs: number) {
-  if (!supabase) return;
-  const { data, error } = await supabase
-    .from("user_cards")
-    .upsert({
-      user_id: userId,
-      language: card.lang,
-      word_id: card.wordId,
-      card_type: card.type,
-      fsrs_state: card.card,
-      due_at: new Date(card.card.due).toISOString(),
-      lapses: card.lapses,
-    }, { onConflict: "user_id,language,word_id,card_type" })
-    .select("id")
-    .single();
-  if (error) throw error;
-  const { error: logError } = await supabase.from("review_logs").insert({
-    user_id: userId,
-    language: card.lang,
-    card_id: data.id,
-    card_type: card.type,
-    target_id: card.wordId,
-    rating: grade,
-    elapsed_ms: elapsedMs,
+/**
+ * Applies a plan. `apply` must switch journaling off for the duration (the engine does). Nothing changes
+ * when a copy that is needed cannot be saved: the caller then throws and the store is left as it was.
+ */
+export function commitReconciliation(plan: ReconcilePlan, apply: (partial: Partial<AppState>) => void): void {
+  if (plan.leaving?.owner !== GUEST_OWNER && plan.leaving && needsSnapshot(plan.leaving.state)) {
+    if (!saveOwnerSnapshot(plan.leaving.owner, plan.leaving.state)) throw new Error("Could not keep the previous account's unsynced progress on this device");
+  }
+  // The guest copy also backs the "use this device's settings" choice, so it is kept whenever that choice is offered.
+  if (plan.leaving?.owner === GUEST_OWNER) saveOwnerSnapshot(GUEST_OWNER, plan.leaving.state, undefined, { force: plan.settingsChoice });
+  const state = useApp.getState();
+  const outbox: OutboxMap = { ...state.outbox };
+  if (outboxCount(plan.pending) > 0) outbox[plan.userId] = plan.pending;
+  else delete outbox[plan.userId];
+  if (plan.mode === "guest") delete outbox[GUEST_OWNER];
+  apply({
+    ...(plan.mode === "switch" ? freshGuest(state) : {}),
+    ...localFromRemote(plan.userId, plan.snapshot, state.doneByDate),
+    ...plan.restore,
+    ownerId: plan.userId,
+    outbox,
+    settingsChoice: plan.settingsChoice || (plan.mode === "owner" ? Boolean(state.settingsChoice) : false),
   });
-  if (logError) throw logError;
+}
+
+/**
+ * Before cards are written, the cloud's current copy is consulted: a card another device rated later
+ * wins over an older pending rating here and is adopted locally instead of being overwritten.
+ */
+export async function guardStaleCards(userId: string, plan: PushPlan): Promise<{ plan: PushPlan; adopt: Record<string, unknown>[] }> {
+  const part = plan.cards;
+  if (!supabase || !part?.upsert.length) return { plan, adopt: [] };
+  const { data, error } = await supabase.from("user_cards").select("language,word_id,card_type,fsrs_state,lapses,due_at,payload").eq("user_id", userId);
+  if (error) throw error;
+  const remote = new Map(((data ?? []) as Record<string, unknown>[]).map((row) => [remoteRowKey("cards", row), row]));
+  const upsert: PlannedRow[] = [];
+  const adopt: Record<string, unknown>[] = [];
+  for (const item of part.upsert) {
+    const theirs = remote.get(item.key);
+    if (theirs && !localIsNewerCard(item.row, theirs)) adopt.push(theirs);
+    else upsert.push(item);
+  }
+  const cards = upsert.length || part.remove.length ? { upsert, remove: part.remove } : undefined;
+  return { plan: { ...plan, cards }, adopt };
+}
+
+/** Replaces local cards with the cloud's newer copies and adds cards the device did not have. */
+export function adoptCards(cards: Record<string, unknown>[]): Partial<AppState> {
+  if (!cards.length) return {};
+  const incoming = new Map(cards.map((row) => [remoteRowKey("cards", row), remoteCardToLocal(row)]));
+  const merged = useApp.getState().cards.map((stored) => incoming.get(`${stored.lang}:${stored.wordId}:${stored.type}`) ?? stored);
+  const present = new Set(merged.map((stored) => `${stored.lang}:${stored.wordId}:${stored.type}`));
+  for (const [key, newer] of incoming) if (!present.has(key)) merged.push(newer);
+  return { cards: merged };
 }
 
 export function reportSyncError(error: unknown) {

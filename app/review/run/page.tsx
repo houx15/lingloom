@@ -11,17 +11,16 @@ import { AidedInput } from "@/components/AidedInput";
 import { Feedback } from "@/components/Exercise";
 import { Mascot } from "@/components/Mascot";
 import { sentenceText } from "@/components/Reader";
-import { useApp } from "@/lib/store";
+import { nextRev, useApp, type StoredCard } from "@/lib/store";
 import { useActive, useStats } from "@/lib/hooks";
 import { buildDeck, type DeckCard } from "@/lib/deck";
-import { formatInterval, preview, review, Rating, State, type Grade } from "@/lib/core/fsrs";
+import { formatInterval, preview, review, Rating, State, timestamp, type Grade } from "@/lib/core/fsrs";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
 import { speak } from "@/lib/speech";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
-import { supabase } from "@/lib/supabase";
-import { reportSyncError, syncReviewedCard } from "@/lib/sync";
+import { journalReviewLog } from "@/lib/sync";
 import { clockElapsed, clockMinutes, clockStarted, clockTick } from "@/lib/core/activeTime";
 
 /** A card rated "again" comes back once at the end of the same run, with its updated schedule. */
@@ -97,31 +96,38 @@ export default function ReviewRun() {
   };
   const rate = (g: Grade, k: (typeof GRADE_KEYS)[number]) => {
     // Schedule from the moment of rating, not from when the card was shown: a card opened before
-    // midnight and rated after it must carry the new day's timestamp.
+    // midnight and rated after it must carry the new day's timestamp. The same moment versions the card.
     const ratedAt = new Date();
-    const updatedCard = {
+    const before = useApp.getState();
+    const updatedCard: StoredCard = {
       id: `${code}:${card.type}:${card.word.id}`,
       lang: code,
       wordId: card.word.id,
       type: card.type,
       lapses: card.lapses + (k === "again" ? 1 : 0),
       card: review(card.card, g, ratedAt),
+      rev: nextRev(card.rev ?? timestamp(card.card.last_review), ratedAt.getTime()),
+      dev: before.deviceId,
     };
-    const currentCards = useApp.getState().cards;
-    useApp.getState().set({
-      cards: [...currentCards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
+    before.set({
+      cards: [...before.cards.filter((item) => !(item.lang === code && item.wordId === card.word.id && item.type === card.type)), updatedCard],
     });
     useApp.getState().recordReview(code, g !== Rating.Again);
-    if (supabase) {
-      const elapsedMs = Math.max(0, Date.now() - shownAt.current);
-      void supabase.auth.getSession().then(({ data, error }) => {
-        if (error) throw error;
-        if (data.session) return syncReviewedCard(data.session.user.id, updatedCard, g, elapsedMs);
-      }).catch(reportSyncError);
+    // The card and the log travel through the owner's journal and are retried until the cloud takes them.
+    if (before.ownerId) {
+      useApp.setState({ outbox: journalReviewLog(useApp.getState().outbox, before.ownerId, {
+        user_id: before.ownerId,
+        language: code,
+        card_type: card.type,
+        target_id: card.word.id,
+        rating: g,
+        elapsed_ms: Math.max(0, Date.now() - shownAt.current),
+        reviewed_at: ratedAt.toISOString(),
+      }, ratedAt.getTime()) });
     }
     setTally((x) => ({ again: x.again + (k === "again" ? 1 : 0), ok: x.ok + (k === "again" ? 0 : 1) }));
     if (k === "again" && !card.requeued) {
-      setQueue((q) => [...q, { ...card, lapses: updatedCard.lapses, card: updatedCard.card, requeued: true }]);
+      setQueue((q) => [...q, { ...card, lapses: updatedCard.lapses, card: updatedCard.card, rev: updatedCard.rev, dev: updatedCard.dev, requeued: true }]);
     }
     setI(i + 1);
     setFlipped(false);
@@ -231,7 +237,8 @@ export default function ReviewRun() {
                 {t(`g_${GRADE_KEYS[k]}`)}
                 <span className="text-[11px] font-normal opacity-80">
                   {k === 0
-                    ? t("againInRun")
+                    // "Forgot" brings the card back once more in this run; on that repeat it waits until tomorrow like any other.
+                    ? card.requeued ? t("untilTomorrow") : t("againInRun")
                     : o.card.state === State.Learning || o.card.state === State.Relearning
                       ? t("untilTomorrow")
                       : formatInterval(shownNow, o.due, app.uiLang)}

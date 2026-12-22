@@ -28,7 +28,7 @@ export default function Today() {
   const router = useRouter();
   const L = useL();
   const app = useApp();
-  const { email, unsynced } = useAuth();
+  const { phase, unsynced } = useAuth();
   const now = useNow();
   const { code, theme, st } = useActive();
   const maxTheme = THEMES[code].length;
@@ -58,7 +58,7 @@ export default function Today() {
     today,
   ]);
   const adv = canAdvanceTheme(prog);
-  const unsyncedNote = email && unsynced > 0 ? t("unsynced", { n: unsynced }) : "";
+  const unsyncedNote = phase !== "guest" && phase !== "hydrating" && unsynced > 0 ? t("unsynced", { n: unsynced }) : "";
   const todayMin = stats.done.minutes ?? 0;
   const goal = app.anchor * app.sessionsPerDay;
   const session = app.session;

@@ -26,5 +26,11 @@ export function formatInterval(from: Date, to: Date, ui: "zh" | "en"): string {
   return ui === "zh" ? `${months} 个月` : `${months}mo`;
 }
 
+/** Milliseconds of a card timestamp. In memory it is a Date; after storage or the cloud it is a string. */
+export function timestamp(value: string | Date | undefined): number {
+  if (!value) return 0;
+  return value instanceof Date ? value.getTime() : Date.parse(String(value)) || 0;
+}
+
 /** "Mastered" = stability ≥ 21 days (§1.1). */
 export const isMastered = (c: Card) => c.stability >= 21;
