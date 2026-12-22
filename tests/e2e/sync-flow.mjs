@@ -62,12 +62,14 @@ async function guestSignsIn() {
   const page = await openApp(context);
   watch(page, "A");
   const day = dayKey(new Date(2026, 11, 21));
+  const minute = 60_000;
+  const start = new Date(2026, 11, 21, 9, 0, 0).getTime();
   await onboard(page);
-  await readSample(page, "咖啡");
-  await reviewAll(page, "记得", { viaStart: true });
-  await page.clock.setFixedTime(new Date(2026, 11, 21, 9, 10, 0));
+  // Seven minutes of reading and three of review, on the clock, so "ten minutes" is literal.
+  await readSample(page, "咖啡", { beforeFinish: () => page.clock.setFixedTime(new Date(start + 7 * minute)) });
+  await reviewAll(page, "记得", { viaStart: true, beforeAnswer: () => page.clock.setFixedTime(new Date(start + 10 * minute)) });
   const guest = await store(page);
-  check(guest.library.length === 1 && guest.cards.length === 5 && (guest.doneByDate[day]?.minutes ?? 0) >= 1, "guest has one text, five cards and minutes before signing in");
+  check(guest.library.length === 1 && guest.cards.length === 5 && guest.doneByDate[day]?.minutes === 10, "guest has one text, five cards and exactly ten minutes before signing in");
   await shot(page, "guest-progress");
 
   await page.getByRole("link", { name: "我的", exact: true }).click();
@@ -81,9 +83,9 @@ async function guestSignsIn() {
   await page.waitForURL(/\/today/, { timeout: 60_000 });
   await until(async () => { const cloud = await db(); return cloud.texts.length === 1 && cloud.user_cards.length === 5 && cloud.user_words.length === 5; }, { label: "guest work written to the account" });
   const after = await store(page);
-  check(after.ownerId !== null && after.library.length === 1 && after.cards.length === 5 && (after.doneByDate[day]?.minutes ?? 0) >= 1, "after signing in, the text, the five cards and the minutes are still on the device");
+  check(after.ownerId !== null && after.library.length === 1 && after.cards.length === 5 && after.doneByDate[day]?.minutes === 10, "after signing in, the text, the five cards and the ten minutes are still on the device");
   const cloud = await db();
-  check(cloud.texts.length === 1 && cloud.user_cards.length === 5 && cloud.user_words.length === 5 && cloud.daily_activity.length === 1, "the account now holds the guest's text, words, cards and activity");
+  check(cloud.texts.length === 1 && cloud.user_cards.length === 5 && cloud.user_words.length === 5 && cloud.daily_activity.length === 1 && cloud.daily_activity[0].minutes === 10, "the account now holds the guest's text, words, cards and ten minutes");
   const snapshots = await page.evaluate(() => JSON.parse(window.localStorage.getItem("lingloom-owner-snapshots") ?? "{}"));
   check(snapshots.guest?.state?.library?.length === 1, "a safety copy of the guest data is kept on the device");
   await shot(page, "signed-in-progress-kept");
@@ -103,7 +105,8 @@ async function failedWritesRelaunch({ context, page }) {
   await readSample(page, "我的猫");
   check(/已完成文本 2\/3/.test(await bodyText(page)), "Today shows the second text while the cloud rejects the writes");
   const pending = await store(page);
-  check(["library", "wordStatus", "doneByDate"].every((slice) => pending.outbox[slice]), "the unsent words, text and activity are recorded on the device");
+  // The journal is kept per account, so it stays with the account across a sign-out.
+  check(["library", "wordStatus", "doneByDate"].every((slice) => Object.values(pending.outbox).some((journal) => journal[slice])), "the unsent words, text and activity are recorded on the device");
   let cloud = await db();
   check(cloud.texts.length === 1 && cloud.user_words.length === 5, "the cloud really is behind (one text, five words)");
   await shot(page, "today-unsynced");

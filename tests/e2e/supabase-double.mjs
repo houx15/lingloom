@@ -2,6 +2,7 @@
 // plus the `generate` function. Behaviour can be scripted from a test through /__control so the
 // browser walks the real UI against failures the cloud could really produce.
 import http from "node:http";
+import { randomUUID } from "node:crypto";
 
 const TABLES = ["profiles", "user_languages", "user_words", "user_cards", "user_mnemonics", "custom_words", "texts", "daily_activity", "review_logs"];
 const KEYS = {
@@ -13,6 +14,7 @@ const KEYS = {
   custom_words: ["id"],
   texts: ["id"],
   daily_activity: ["date", "language"],
+  review_logs: [],
 };
 
 const sameKey = (row, other, columns) => columns.every((column) => row[column] === other[column]);
@@ -43,8 +45,24 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     requireNonce: false,
     reauthFail: false,
     generate: { mode: "unavailable", delayMs: 0, calls: 0, topics: [] },
+    // Rules that make a request by label ("GET profiles", "POST user_cards") answer with a status or
+    // park until released, like a slow or failing cloud. `times` omitted means until released/cleared.
+    holds: [],
   };
   let counter = 0;
+
+  /** Applies a hold rule to a request. Returns true when the request was answered or parked. */
+  const parkOrFail = (label, response, resume) => {
+    const rule = state.holds.find((entry) => entry.label === label && entry.times !== 0);
+    if (!rule) return false;
+    if (rule.times !== undefined) rule.times -= 1;
+    if (rule.mode === "fail") {
+      json(response, rule.status ?? 500, { code: "XX000", message: "scripted failure", details: null, hint: null });
+      return true;
+    }
+    rule.waiters.push({ response, resume });
+    return true;
+  };
 
   const json = (response, status, body) => {
     response.writeHead(status, { "content-type": "application/json; charset=utf-8", ...cors() });
@@ -101,12 +119,13 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     return true;
   };
 
-  const handleRest = (request, response, table, query) => {
+  const handleRest = (request, response, table, query, resumed = false) => {
     const user = userFor(request);
     if (!user) return json(response, 401, { message: "JWT expired" });
     if (!TABLES.includes(table)) return json(response, 404, { message: `relation "${table}" does not exist` });
     const method = { GET: "GET", POST: "POST", PATCH: "PATCH", DELETE: "DELETE" }[request.method];
-    state.log.push({ kind: "rest", method, table, at: Date.now() });
+    if (!resumed) state.log.push({ kind: "rest", method, table, at: Date.now() });
+    if (parkOrFail(`${method} ${table}`, response, () => handleRest(request, response, table, query, true))) return;
     if (scriptedFailure(`${method} ${table}`)) return json(response, 500, { code: "XX000", message: "scripted failure", details: null, hint: null });
     const filters = parseFilters(query);
     const objectWanted = (request.headers.accept ?? "").includes("application/vnd.pgrst.object+json");
@@ -130,8 +149,18 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     if (method === "POST") {
       const upsert = prefer.includes("resolution=merge-duplicates");
       const result = [];
+      if (table === "review_logs") {
+        // Append-only: every insert is a new row with a generated id.
+        const inserted = body.map((row) => {
+          const full = { reviewed_at: new Date().toISOString(), ...row, user_id: user.id, id: ++counter };
+          state.tables.review_logs.push(full);
+          return full;
+        });
+        return json(response, 201, objectWanted ? inserted[0] : representation ? inserted : undefined);
+      }
       for (const row of body) {
         const full = { ...row, user_id: row.user_id ?? user.id };
+        if (table === "user_cards" && !full.id) full.id = uuid(String((counter++ % 9) + 1));
         const key = KEYS[table];
         const index = state.tables[table].findIndex((existing) => existing.user_id === user.id && sameKey(existing, full, key));
         if (index >= 0 && upsert) {
@@ -157,10 +186,11 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     return json(response, 405, { message: "method not allowed" });
   };
 
-  const handleAuth = (request, response, path, query) => {
+  const handleAuth = (request, response, path, query, resumed = false) => {
     const grant = new URLSearchParams(query).get("grant_type");
     const label = `${request.method} ${path}${grant ? `?${grant}` : ""}`;
-    state.log.push({ kind: "auth", method: request.method, path, at: Date.now() });
+    if (!resumed) state.log.push({ kind: "auth", method: request.method, path, at: Date.now() });
+    if (parkOrFail(label, response, () => handleAuth(request, response, path, query, true))) return;
     if (scriptedFailure(label)) return json(response, 500, { message: "scripted failure" });
     if (request.method === "POST" && path === "/token" && grant === "password") {
       let credentials = {};
@@ -227,7 +257,7 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     try { input = JSON.parse(request.body || "{}"); } catch { /* ignore */ }
     const ok = (body) => json(response, 200, body ?? { ok: true });
     if (path === "/__control/user") {
-      const user = { id: input.id ?? uuid("b"), email: input.email, password: input.password ?? "password-123", token: `token-${++counter}` };
+      const user = { id: input.id ?? randomUUID(), email: input.email, password: input.password ?? "password-123", token: `token-${++counter}` };
       user.refresh = `rt-${++counter}`;
       state.users.set(user.email, user);
       const profile = {
@@ -241,7 +271,8 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     }
     if (path === "/__control/rows") {
       const user = [...state.users.values()].find((item) => item.email === input.email);
-      state.tables[input.table] = input.rows.map((row) => ({ ...row, user_id: user.id }));
+      // Replaces this user's rows in the table and leaves everyone else's alone.
+      state.tables[input.table] = [...state.tables[input.table].filter((row) => row.user_id !== user.id), ...input.rows.map((row) => ({ ...row, user_id: user.id }))];
       return ok();
     }
     if (path === "/__control/fail") {
@@ -249,6 +280,18 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
       return ok(state.fail);
     }
     if (path === "/__control/clear-fail") { state.fail = []; return ok(); }
+    if (path === "/__control/hold") {
+      for (const label of input.labels ?? [input.label]) state.holds.push({ label, mode: input.mode ?? "hold", status: input.status, times: input.times, waiters: [] });
+      return ok(state.holds.map((rule) => rule.label));
+    }
+    if (path === "/__control/release") {
+      const labels = input.labels ?? state.holds.map((rule) => rule.label);
+      const released = state.holds.filter((rule) => labels.includes(rule.label));
+      state.holds = state.holds.filter((rule) => !labels.includes(rule.label));
+      for (const rule of released) for (const waiter of rule.waiters.splice(0)) waiter.resume();
+      return ok(labels);
+    }
+    if (path === "/__control/pending") return ok(state.holds.flatMap((rule) => rule.waiters.map(() => rule.label)));
     if (path === "/__control/reauth") { state.requireNonce = Boolean(input.requireNonce); state.reauthFail = Boolean(input.fail); if (input.nonce) state.nonce = input.nonce; return ok(); }
     if (path === "/__control/generate") { Object.assign(state.generate, input); return ok(); }
     if (path === "/__control/log") return ok(state.log);

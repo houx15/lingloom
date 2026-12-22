@@ -55,8 +55,11 @@ async function doExercises(page, sampleText) {
   }
 }
 
-/** From /learn: read a sample text to the end (words added, output skipped) and land back on /today. */
-export async function readSample(page, topic) {
+/**
+ * From /learn: read a sample text to the end (words added, output skipped) and land back on /today.
+ * `beforeFinish` runs just before the last step, e.g. to move a fixed clock so the minutes are real.
+ */
+export async function readSample(page, topic, { beforeFinish } = {}) {
   await page.getByPlaceholder(/比如/).fill(topic);
   await click(page, "生成文本");
   await page.waitForURL(/\/session/, { timeout: 30_000 });
@@ -68,6 +71,7 @@ export async function readSample(page, topic) {
   await click(page, /道小练习/);
   await doExercises(page, SAMPLE_FOR[topic]);
   await page.getByRole("button", { name: /加入复习/ }).click();
+  if (beforeFinish) await beforeFinish();
   await click(page, "这次先跳过");
   await page.getByText("这一段完成了").waitFor();
   await click(page, "回到今日");
@@ -94,7 +98,7 @@ export async function answerCard(page, grade, { beforeGrade } = {}) {
 }
 
 /** On /today with cards due: opens the review through the due card and answers everything. */
-export async function reviewAll(page, grade = "记得", { viaStart = false } = {}) {
+export async function reviewAll(page, grade = "记得", { viaStart = false, beforeAnswer } = {}) {
   if (viaStart) await click(page, "开始");
   else await page.getByText(/张卡片到期/).click();
   await page.waitForURL(/\/review/, { timeout: 30_000 });
@@ -106,6 +110,7 @@ export async function reviewAll(page, grade = "记得", { viaStart = false } = {
   await page.locator("span.rounded-chip").first().waitFor({ timeout: 30_000 });
   let answers = 0;
   for (let index = 0; index < 60 && !(await page.getByText("复习完成").count()); index += 1) {
+    if (beforeAnswer) await beforeAnswer(index);
     await answerCard(page, grade);
     answers += 1;
   }
@@ -115,13 +120,27 @@ export async function reviewAll(page, grade = "记得", { viaStart = false } = {
   return answers;
 }
 
-/** Signs in with the password tab of /login from any page. */
+/** Signs in with the password tab of /login from any page; resolves once a page is shown (the account may still be connecting). */
 export async function signIn(page, base, email, password) {
   await page.goto(`${base}/login/`, { waitUntil: "load" });
   await page.getByRole("button", { name: "密码", exact: true }).click();
   await page.locator("#login-email").fill(email);
   await page.locator("#login-password").fill(password);
   await click(page, "登录", true);
-  await page.waitForURL(/\/(today|learn|me|review)/, { timeout: 60_000 });
-  await page.waitForURL(/\/today/, { timeout: 60_000 }).catch(() => {});
+  await page.waitForURL(/\/(today|learn|me|review|onboarding)/, { timeout: 60_000 });
+}
+
+/** Opens the Me page and returns the account status text and its data-phase attribute. */
+export async function accountStatus(page) {
+  await page.getByRole("link", { name: "我的", exact: true }).click();
+  await page.waitForURL(/\/me/, { timeout: 30_000 });
+  const status = page.locator('[role="status"][data-phase]');
+  await status.waitFor({ timeout: 30_000 });
+  return { phase: await status.getAttribute("data-phase"), text: (await status.innerText()).trim() };
+}
+
+/** Pauses a reading in progress (closes the session) and lands on /today, where the resume card shows. */
+export async function pauseReading(page) {
+  await page.getByRole("button", { name: "暂停并退出（进度已保存）" }).click();
+  await page.waitForURL(/\/today/, { timeout: 30_000 });
 }
