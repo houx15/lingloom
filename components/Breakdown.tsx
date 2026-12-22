@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Breakdown as BreakdownData, LangCode, Sentence } from "@/lib/types";
 import { useL } from "@/lib/l10n";
 import { LANG_FONT } from "@/lib/langStyle";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { useApp } from "@/lib/store";
 import { sentenceText } from "./Reader";
 import { Chip, Card } from "./ui";
@@ -84,7 +83,7 @@ export function Breakdown({ items, sentences, lang }: { items: BreakdownData[]; 
               <p className={`text-lg ${LANG_FONT[lang]}`}>{start < 0 ? example.s : <>{example.s.slice(0, start)}<span className="rounded bg-grammar-soft font-semibold text-grammar-ink">{example.hi}</span>{example.s.slice(start + example.hi.length)}</>}</p>
               <p className="mt-1 text-sm text-ink-2">{L(example.tr)}</p>
             </div>
-            {!silent && <button aria-label={t("speak")} onClick={() => speak(example.s, lang)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sound-soft text-sound-ink"><Volume2 size={18} /></button>}
+            {!silent && <SpeechButton text={example.s} lang={lang} label={t("speak")} size={18} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />}
           </Card>;
         })}
       </div>

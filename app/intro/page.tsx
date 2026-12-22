@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Volume2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Progress, Segmented, Sheet } from "@/components/ui";
 import { Mascot } from "@/components/Mascot";
@@ -11,7 +11,7 @@ import { useApp } from "@/lib/store";
 import { useActive } from "@/lib/hooks";
 import { INTRO } from "@/lib/content/intro";
 import { useL } from "@/lib/l10n";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import type { IntroItem } from "@/lib/types";
 
@@ -70,9 +70,7 @@ export default function Intro() {
             <p className={clsx("text-7xl", LANG_FONT[code])}>{sel.glyph}</p>
             <p className="mt-2 text-lg text-ink-2">{sel.reading}</p>
             {!app.silent && (
-              <button onClick={() => speak(code === "ja" ? sel.glyph : sel.glyph.split(" ")[0], code)} className="mx-auto mt-3 flex h-12 w-12 items-center justify-center rounded-full bg-sound-soft text-sound-ink" aria-label="play">
-                <Volume2 size={22} />
-              </button>
+              <SpeechButton text={code === "ja" ? sel.glyph : sel.glyph.split(" ")[0]} lang={code} label="play" size={22} className="mx-auto mt-3 flex h-12 w-12 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />
             )}
             <Card tone="vocab" className="mt-4 text-left">
               <p className="text-xs font-semibold text-vocab-ink">{t("mnemonic")}</p>

@@ -25,7 +25,8 @@ const CACHE_VOICES: Record<LangCode, string> = {
 
 let sharedAudio: HTMLAudioElement | null = null;
 let playbackId = 0;
-let activeFinish: ((force?: boolean, callOnEnd?: boolean) => void) | null = null;
+export type SpeechPhase = "idle" | "loading" | "playing" | "error";
+let activeFinish: ((notify: boolean) => void) | null = null;
 let audioUnlocked = false;
 const audioUrlCache = new Map<string, { url: string; words: SpeechWord[] }>();
 
@@ -127,6 +128,7 @@ function getSharedAudio(): HTMLAudioElement {
 
 function stopCurrentAudio(): void {
   if (!sharedAudio) return;
+  sharedAudio.onplaying = null;
   sharedAudio.onended = null;
   sharedAudio.onerror = null;
   sharedAudio.pause();
@@ -139,11 +141,8 @@ function stopPlayback(fireOnEnd: boolean): void {
   stopCurrentAudio();
   const finish = activeFinish;
   activeFinish = null;
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    window.speechSynthesis.cancel();
-  }
-  if (fireOnEnd) finish?.(true);
-  else finish?.(true, false);
+  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+  finish?.(fireOnEnd);
 }
 
 function unlockSharedAudio(): void {
@@ -174,7 +173,9 @@ function speakInBrowser(
   text: string,
   lang: LangCode,
   rate: number,
+  started: () => void,
   finish: () => void,
+  fail: () => void,
   onChar?: (range: [number, number] | null) => void,
 ): void {
   if (
@@ -182,18 +183,19 @@ function speakInBrowser(
     !("speechSynthesis" in window) ||
     typeof SpeechSynthesisUtterance === "undefined"
   ) {
-    finish();
+    fail();
     return;
   }
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = VOICE_LANG[lang];
   utterance.rate = boundedRate(rate);
-  const voice = window.speechSynthesis.getVoices().find((item) =>
-    item.lang.startsWith(VOICE_LANG[lang].slice(0, 2))
-  );
+  const voices = window.speechSynthesis.getVoices();
+  const voice = voices.find((item) => item.lang === utterance.lang)
+    ?? voices.find((item) => item.lang.split(/[-_]/)[0] === lang);
   if (voice) utterance.voice = voice;
+  utterance.onstart = started;
   utterance.onend = finish;
-  utterance.onerror = finish;
+  utterance.onerror = fail;
   utterance.onboundary = (event) => {
     if (!event.name || event.name === "word") {
       onChar?.([event.charIndex, event.charIndex + (event.charLength || 1)]);
@@ -206,8 +208,9 @@ export function speak(
   text: string,
   lang: LangCode,
   rate = 1,
-  onEnd?: () => void,
+  onEnd?: (stopped: boolean) => void,
   onChar?: (range: [number, number] | null) => void,
+  onPhase?: (phase: SpeechPhase) => void,
 ): boolean {
   stopPlayback(false);
   const id = playbackId;
@@ -220,29 +223,60 @@ export function speak(
     }
     animationFrameId = null;
   };
-  const finish = (force = false, callOnEnd = true) => {
-    if (finished || (!force && id !== playbackId)) return;
+  const controller = new AbortController();
+  let browser = false;
+  let started = false;
+  let timer: ReturnType<typeof setTimeout>;
+  const current = () => !finished && id === playbackId;
+  const finish = (result: "ended" | "stopped" | "superseded" | "error") => {
+    if (finished) return;
     finished = true;
+    clearTimeout(timer);
+    controller.abort();
     stopWordTracking();
-    if (activeFinish === finish) activeFinish = null;
+    activeFinish = null;
     onChar?.(null);
-    if (callOnEnd) onEnd?.();
+    onPhase?.(result === "error" ? "error" : "idle");
+    if (result === "ended" || result === "stopped") onEnd?.(result === "stopped");
   };
-  activeFinish = finish;
+  activeFinish = (notify) => finish(notify ? "stopped" : "superseded");
+  const playing = () => {
+    if (!current() || started) return;
+    started = true;
+    clearTimeout(timer);
+    onPhase?.("playing");
+  };
+  const fail = () => {
+    if (!current()) return;
+    finish("error");
+    stopCurrentAudio();
+    if (browser) window.speechSynthesis?.cancel();
+  };
   const fallback = () => {
-    if (id !== playbackId || finished) return;
+    // A media error and a rejected play() can describe the same failure.
+    if (!current() || browser) return;
+    if (started) return fail();
+    browser = true;
+    clearTimeout(timer);
+    controller.abort();
     stopWordTracking();
     stopCurrentAudio();
+    timer = setTimeout(fail, 10_000);
     try {
-      speakInBrowser(text, lang, rate, finish, onChar);
+      speakInBrowser(text, lang, rate, playing, () => {
+        if (current()) finish("ended");
+      }, fail, (range) => { if (current()) onChar?.(range); });
     } catch {
-      finish();
+      fail();
     }
   };
+  onPhase?.("loading");
   if (typeof window === "undefined") {
-    finish();
+    finish("error");
     return false;
   }
+  // Also bound a stalled auth lookup or media element with no error event.
+  timer = setTimeout(fallback, 30_000);
 
   unlockSharedAudio();
 
@@ -253,13 +287,14 @@ export function speak(
         return;
       }
       const { data, error } = await supabase.auth.getSession();
-      if (id !== playbackId || finished) return;
+      if (!current() || browser) return;
       if (error || !data.session) {
         fallback();
         return;
       }
       const speed = boundedRate(rate);
       const key = await cacheKey(lang, text, speed);
+      if (!current() || browser) return;
       let cached = audioUrlCache.get(key);
       if (!cached) {
         const result = await supabase.functions.invoke<{
@@ -267,9 +302,9 @@ export function speak(
           words?: unknown;
         }>(
           "speech",
-          { body: { op: "tts", lang, text, speed }, timeout: 25_000 },
+          { body: { op: "tts", lang, text, speed }, timeout: 25_000, signal: controller.signal },
         );
-        if (id !== playbackId || finished) return;
+        if (!current() || browser) return;
         if (result.error || typeof result.data?.url !== "string") {
           fallback();
           return;
@@ -280,24 +315,30 @@ export function speak(
         };
         audioUrlCache.set(key, cached);
       }
-      if (id !== playbackId || finished) return;
+      if (!current() || browser) return;
       const audio = getSharedAudio();
       const { url, words } = cached;
       const wordRanges = onChar ? wordCharStarts(text, words) : [];
-      audio.onended = () => finish();
-      audio.onerror = fallback;
+      audio.onplaying = () => { if (!browser) playing(); };
+      audio.onended = () => { if (current() && !browser) finish("ended"); };
+      audio.onerror = () => {
+        if (!current() || browser) return;
+        audioUrlCache.delete(key);
+        fallback();
+      };
       audio.src = url;
       try {
         await audio.play();
+        if (!browser) playing();
       } catch {
         fallback();
         return;
       }
-      if (id !== playbackId || finished) return;
+      if (!current() || browser) return;
       if (onChar && wordRanges.length > 0) {
         let lastRange: [number, number] | null = null;
         const updateChar = () => {
-          if (id !== playbackId || finished) {
+          if (!current() || browser) {
             stopWordTracking();
             return;
           }

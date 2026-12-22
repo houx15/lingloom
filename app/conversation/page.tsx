@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Calendar, Check, Coffee, Compass, Eye, Lightbulb, MessageCircle, Palette, Send, Sun, UserRound, Volume2 } from "lucide-react";
+import { Calendar, Check, Coffee, Compass, Eye, Lightbulb, MessageCircle, Palette, Send, Sun, UserRound } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill } from "@/components/ui";
 import { AidedInput } from "@/components/AidedInput";
@@ -15,7 +15,7 @@ import { TEXTS, WORDS } from "@/lib/content";
 import { mockCorrect, type CorrectionError } from "@/lib/correct";
 import { buildAllowedGrammarPoints, converseTurn, localizeExplanation, type ConversationTurn } from "@/lib/ai";
 import { useL } from "@/lib/l10n";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 
 const SCENARIO_ICON: Record<string, typeof UserRound> = {
@@ -234,7 +234,7 @@ export default function Conversation() {
                     </div>
                   )}
                   <div className="mt-1 flex gap-1 text-ink-3">
-                    {!app.silent && <button aria-label={t("listen")} onClick={() => speak(m.text, code)} className="flex h-8 w-8 items-center justify-center rounded-full"><Volume2 size={14} /></button>}
+                    {!app.silent && <SpeechButton text={m.text} lang={code} label={t("listen")} size={14} className="flex h-8 w-8 items-center justify-center rounded-full" />}
                     <button aria-label={t("translate")} onClick={() => setShowTr((x) => ({ ...x, [k]: !x[k] }))} className="flex h-8 w-8 items-center justify-center rounded-full"><Eye size={14} /></button>
                   </div>
                 </>

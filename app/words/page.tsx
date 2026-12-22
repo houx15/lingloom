@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Check, Plus, Volume2, X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import clsx from "clsx";
 import { AidedInput } from "@/components/AidedInput";
 import { Mascot } from "@/components/Mascot";
@@ -14,7 +14,7 @@ import { useActive } from "@/lib/hooks";
 import { TEXTS, WORDS } from "@/lib/content";
 import { useL } from "@/lib/l10n";
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { useApp, type CustomWord } from "@/lib/store";
 import type { LangCode, Sentence, Word } from "@/lib/types";
 import { LANG_FONT } from "@/lib/langStyle";
@@ -245,7 +245,7 @@ export default function WordsPage() {
                   <h1 className={`text-3xl font-bold ${LANG_FONT[code]}`}>{currentWord.lemma}</h1>
                   {currentWord.reading && <div className="mt-1">{currentWord.pitch ? <PitchLine reading={currentWord.reading} pitch={currentWord.pitch} /> : <span className="text-lg text-ink-2">{currentWord.reading}</span>}</div>}
                 </div>
-                {!app.silent && <button aria-label={tw("listen")} onClick={() => speak(currentWord.lemma, code)} className="flex h-11 w-11 items-center justify-center rounded-full bg-sound-soft text-sound-ink"><Volume2 size={20} /></button>}
+                {!app.silent && <SpeechButton text={currentWord.lemma} lang={code} reading={currentWord.reading} label={tw("listen")} size={20} className="flex h-11 w-11 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />}
               </div>
               <p className="mt-4 text-lg">{currentWord.gloss}</p>
               {(currentWord.mnemonic || userMnemonic) && <div className="mt-4 rounded-2xl bg-vocab-soft p-3 text-sm text-vocab-ink"><p className="text-xs font-semibold">{t("mnemonic")}</p><p className="mt-1">{userMnemonic || L(currentWord.mnemonic)}</p></div>}
@@ -302,7 +302,7 @@ export default function WordsPage() {
               {question.type === "meaning" && <p className={`mt-3 text-2xl ${LANG_FONT[code]}`}>{question.word.lemma}</p>}
               {question.type === "listening" && (app.silent
                 ? <p className="mt-3 text-2xl">{question.word.reading ?? question.word.lemma}</p>
-                : <button aria-label={t("play")} onClick={() => speak(question.word.lemma, code)} className="mt-3 flex h-11 w-11 items-center justify-center rounded-full bg-sound-soft text-sound-ink"><Volume2 size={20} /></button>)}
+                : <SpeechButton text={question.word.lemma} lang={code} reading={question.word.reading} label={t("play")} size={20} className="mt-3 flex h-11 w-11 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />)}
               {question.type === "typing" && <><p className="mt-3 text-2xl">{question.word.gloss}</p><div className="mt-3"><AidedInput lang={code} value={quizInput} onChange={setQuizInput} onEnter={() => judgeQuestion(quizInput)} placeholder={t("typeHere")} /></div></>}
               {question.type !== "typing" && <div className="mt-4 grid grid-cols-2 gap-2">{question.options.map((option) => <button key={option} disabled={!!quizVerdict} onClick={() => judgeQuestion(option)} className={clsx("min-h-12 break-words rounded-2xl border px-2 text-sm", LANG_FONT[code], quizVerdict && option === (question.type === "meaning" ? question.word.gloss : question.word.lemma) ? "border-ok bg-ok-soft text-ok" : "border-line bg-surface")}>{option}</button>)}</div>}
               {question.type === "typing" && !quizVerdict && <Button block tone="grammar" className="mt-3" disabled={!quizInput.trim()} onClick={() => judgeQuestion(quizInput)}>{t("check")}</Button>}

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Check, Pause, Play, TextCursorInput, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
+import { Check, TextCursorInput, ThumbsDown, ThumbsUp, Trash2, X } from "lucide-react";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Progress, Segmented, Toggle } from "@/components/ui";
 import { Reader, sentenceText } from "@/components/Reader";
@@ -20,7 +20,9 @@ import { todayKey, useApp, type SessionStep } from "@/lib/store";
 import { LANG_META, pickText } from "@/lib/content";
 import { THEMES } from "@/lib/content/themes";
 import { useL } from "@/lib/l10n";
-import { speak, stopSpeaking } from "@/lib/speech";
+import { SpeechControl, useSpeechPlayback } from "@/components/SpeechButton";
+import { spokenSentence } from "@/components/readerText";
+import { stopSpeaking } from "@/lib/speech";
 import { mockCorrect, type Correction } from "@/lib/correct";
 import { gradeOutput } from "@/lib/ai";
 import { sessionSize } from "@/lib/core/sizing";
@@ -279,35 +281,11 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
     )
     : undefined;
   const [unknown, setUnknown] = useState<string | null>(null);
-  const [playing, setPlaying] = useState<number | null>(null);
-  const [activeRange, setActiveRange] = useState<[number, number] | null>(null);
   const [rate, setRate] = useState(1);
-  const stopRef = useRef(false);
-
-  const playFrom = (i: number, chain: boolean) => {
-    if (i >= text.sentences.length) {
-      setPlaying(null);
-      setActiveRange(null);
-      return;
-    }
-    setPlaying(i);
-    setActiveRange(null);
-    speak(sentenceText(text.sentences[i], lang), lang, rate * 0.95, () => {
-      if (stopRef.current) return;
-      if (chain) playFrom(i + 1, true);
-      else setPlaying(null);
-    }, (range) => setActiveRange(range));
-  };
-  const stop = () => {
-    stopRef.current = true;
-    stopSpeaking();
-    setPlaying(null);
-    setActiveRange(null);
-  };
-  useEffect(() => () => {
-    stopRef.current = true;
-    stopSpeaking();
-  }, []);
+  const playback = useSpeechPlayback(true);
+  const spoken = useMemo(() => text.sentences.map((sentence) => spokenSentence(sentence, lang)), [text.sentences, lang]);
+  const playFrom = (i: number, chain = false) =>
+    playback.play(spoken.map((sentence) => sentenceText(sentence, lang)), lang, rate * 0.95, i, chain);
   const fb = app.feedback[`text:${text.id}`];
 
   return (
@@ -323,12 +301,15 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {!app.silent && (
           <>
-            <button
-              onClick={() => (playing !== null ? stop() : ((stopRef.current = false), playFrom(0, true)))}
+            <SpeechControl
+              phase={playback.phase}
+              onClick={() => playFrom(0, true)}
+              label={tr("playAll")}
+              size={16}
+              playIcon
+              showLabel
               className="flex min-h-11 items-center gap-2 rounded-2xl bg-sound-ink px-4 text-sm font-semibold text-surface"
-            >
-              {playing !== null ? <Pause size={16} /> : <Play size={16} />} {playing !== null ? tr("stop") : tr("playAll")}
-            </button>
+            />
             <div className="w-28">
               <Segmented value={rate} onChange={setRate} options={[{ value: 0.75, label: "0.75×" }, { value: 1, label: "1×" }]} />
             </div>
@@ -372,9 +353,9 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
         words={generatedWords}
         onWord={setWord}
         onUnknown={setUnknown}
-        playing={playing}
-        activeRange={activeRange}
-        onPlay={(i) => ((stopRef.current = false), playFrom(i, false))}
+        playback={playback}
+        spoken={spoken}
+        onPlay={(i) => playFrom(i)}
         textKey={text.id}
       />
 
@@ -388,7 +369,7 @@ function ReadingStep({ onNext }: { onNext: () => void }) {
         </button>
       </div>
 
-      <Button block tone="vocab" className="mt-6" onClick={() => { stop(); onNext(); }}>
+      <Button block tone="vocab" className="mt-6" onClick={() => { stopSpeaking(); onNext(); }}>
         {t("toGrammar")}
       </Button>
       <WordSheet

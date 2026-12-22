@@ -242,6 +242,9 @@
   },
   "reader": {
     "tip": "点任意一个词查看释义和读音；浅色底的是生词。",
+    "loadingAudio": "正在加载",
+    "playingAudio": "正在播放",
+    "retryAudio": "播放失败，重试",
     "playAll": "全文播放",
     "stop": "停止",
     "furiAll": "全部注音",

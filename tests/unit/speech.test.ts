@@ -6,6 +6,7 @@ import { alignPronunciation } from "@/lib/core/pronounce";
 import { encodeWav, type SpeechWord, wordCharStarts } from "@/lib/speech";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -61,6 +62,7 @@ function stubSpeechApis() {
     }
   }
   class MockUtterance {
+    onstart: (() => void) | null = null;
     lang = "";
     rate = 1;
     onend: (() => void) | null = null;
@@ -461,4 +463,79 @@ describe("speech fallback", () => {
     called.onerror?.();
     expect(onEnd).toHaveBeenCalledOnce();
   });
+});
+
+describe("speech playback lifecycle", () => {
+  it("waits for the browser start, reports errors separately and ignores late events", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
+    const phases: string[] = [];
+    const ended = vi.fn();
+    const range = vi.fn();
+    speak("きょう", "ja", 1, ended, range, (phase) => phases.push(phase));
+    expect(phases).toEqual(["loading"]);
+    const first = api.utterances[0];
+    first.onstart?.();
+    first.onerror?.();
+    first.onend?.();
+    first.onboundary?.({ charIndex: 0 });
+    expect(phases).toEqual(["loading", "playing", "error"]);
+    expect(ended).not.toHaveBeenCalled();
+    expect(range.mock.calls).toEqual([[null]]);
+    speak("きょう", "ja", 1, ended, undefined, (phase) => phases.push(phase));
+    api.utterances[1].onstart?.();
+    api.utterances[1].onend?.();
+    expect(phases.slice(-3)).toEqual(["loading", "playing", "idle"]);
+    expect(ended).toHaveBeenCalledOnce();
+  });
+
+  it("reports silent engine startup failure instead of spinning forever", async () => {
+    const api = stubSpeechApis();
+    const { speak } = await freshSpeech();
+    vi.useFakeTimers();
+    const phases: string[] = [];
+    speak("いえ", "ja", 1, undefined, undefined, (phase) => phases.push(phase));
+    vi.advanceTimersByTime(10_000);
+    api.utterances[0].onstart?.();
+    expect(phases).toEqual(["loading", "error"]);
+  });
+
+  it("aborts an interrupted cloud load and ignores a late response", async () => {
+    const api = stubSpeechApis();
+    let resolve!: (value: unknown) => void;
+    const invoke = vi.fn<(name: string, options: { signal: AbortSignal }) => Promise<unknown>>(() =>
+      new Promise((done) => { resolve = done; }));
+    const { speak, stopSpeaking } = await freshSpeechWithSupabase({
+      auth: { getSession: async () => ({ data: { session: {} } }) }, functions: { invoke },
+    });
+    const phases: string[] = [];
+    speak("まいあさ", "ja", 1, undefined, undefined, (phase) => phases.push(phase));
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    expect(phases).toEqual(["loading"]);
+    stopSpeaking();
+    expect(invoke.mock.calls[0][1].signal.aborted).toBe(true);
+    resolve({ data: { url: "https://speech.example/late.mp3" } });
+    await Promise.resolve();
+    expect(api.playCalls).toHaveLength(1); // unlock only
+    expect(phases).toEqual(["loading", "idle"]);
+  });
+});
+
+it("only starts browser fallback once if the media element errors and play rejects", async () => {
+  const api = stubSpeechApis();
+  const { speak } = await freshSpeechWithSupabase({
+    auth: { getSession: async () => ({ data: { session: {} } }) },
+    functions: { invoke: async () => ({ data: { url: "https://speech.example/broken.mp3" } }) },
+  });
+  const phases: string[] = [];
+  speak("わたし", "ja", 1, undefined, undefined, (phase) => phases.push(phase));
+  api.audios[0].play = () => {
+    api.audios[0].onerror?.();
+    return Promise.reject(new Error("unplayable"));
+  };
+  await vi.waitFor(() => expect(api.speakBrowser).toHaveBeenCalledOnce());
+  expect(phases).toEqual(["loading"]);
+  api.utterances[0].onstart?.();
+  api.utterances[0].onend?.();
+  expect(phases).toEqual(["loading", "playing", "idle"]);
 });

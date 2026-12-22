@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import clsx from "clsx";
-import { Lightbulb, Volume2 } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { romajiToKana } from "@/lib/core/romaji";
 import { TopBar } from "@/components/TopBar";
 import { Button, Card, Pill, Progress } from "@/components/ui";
@@ -18,7 +18,7 @@ import { formatInterval, preview, review, Rating, State, timestamp, type Grade }
 import { judgeTyped, type Verdict } from "@/lib/core/answer";
 import { shouldOfferMnemonic } from "@/lib/core/leech";
 import { useL } from "@/lib/l10n";
-import { speak } from "@/lib/speech";
+import { SpeechButton } from "@/components/SpeechButton";
 import { LANG_FONT, LANG_VAR } from "@/lib/langStyle";
 import { journalReviewLog } from "@/lib/sync";
 import { clockElapsed, clockMinutes, clockStarted, clockTick } from "@/lib/core/activeTime";
@@ -156,9 +156,7 @@ export default function ReviewRun() {
           {card.type === "R1" && <p className={clsx("text-4xl font-bold", font)}>{card.word.lemma}</p>}
           {card.type === "K" && <p className={clsx("text-4xl font-bold", font)}>{card.word.lemma}</p>}
           {card.type === "R2" && (
-            <button onClick={() => speak(card.word.lemma, code)} className="flex h-20 w-20 items-center justify-center rounded-full bg-sound-soft text-sound-ink" aria-label={t("listen")}>
-              <Volume2 size={36} />
-            </button>
+            <SpeechButton text={card.word.lemma} lang={code} reading={card.word.reading} label={t("listen")} size={36} className="flex h-20 w-20 items-center justify-center rounded-full bg-sound-soft text-sound-ink" />
           )}
           {card.type === "R3" && (
             <>

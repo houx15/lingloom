@@ -242,6 +242,9 @@
   },
   "reader": {
     "tip": "Tap any word for meaning and sound; shaded words are new.",
+    "loadingAudio": "Loading audio",
+    "playingAudio": "Playing audio",
+    "retryAudio": "Failed. Retry",
     "playAll": "Play all",
     "stop": "Stop",
     "furiAll": "All furigana",
