@@ -72,3 +72,45 @@ Removed: `lib/loginIntent.ts`, `lib/syncPolicy.ts` (the intent only migrated to 
 - `tests/e2e/sync-flow.mjs` (new) drives the real UI at iPhone size against `tests/e2e/supabase-double.mjs` (a loopback GoTrue + PostgREST stand-in with scripted failures): 26 checks passed in WebKit and in Chromium, 0 page errors. Scenarios: A guest to a set-up account; B writes fail, page killed, relaunch, then retry; C sign-out with pending work; D second device with older data; E reauthentication code; F generation with two background rounds (1 request); G1 home open over midnight; G2 card shown at 23:59 and rated at 00:05. Screenshots: `docs/screenshots-sync/`.
 - `tests/e2e/daily-flow.mjs`: 21 checks passed in WebKit and Chromium on the plain build served at `http://100.109.120.56:3210/`.
 - Not verified: the real Supabase project (no account), a physical iPhone.
+
+## Round 2 (after the Codex re-check of 05f4137)
+
+The re-check showed that patching one path at a time was not converging: a slow first pull, a sign-out at the wrong moment, a guest joining a set-up account and an older pending card each found another way to lose or downgrade progress. The sync layer was therefore rebuilt around one rule instead of more special cases.
+
+### The merge rule
+
+Written down once; every entry point (startup, pull, sign-in, guest-to-account, account switch, sign-out, write) goes through it and nothing else.
+
+1. **Hydration gate.** Until the store has finished loading from storage, nothing is journaled, pulled, applied or written. Afterwards a cloud result is applied only if the session, the dataset on screen and a generation counter are still the ones the request was made for; otherwise it is dropped. One reconciliation per account at a time.
+2. **The store is the source of truth; the journal is its memory.** Every change to a synced record is written to the journal of the dataset's owner (account id, or "guest") at the moment it happens, whatever phase the sync is in, stamped with a revision that never goes back. An entry leaves the journal only after the cloud confirmed that write. Nothing is written before the first successful pull of the session, so no write is ever based on a dataset the cloud was not merged into.
+3. **A cloud copy is merged record by record, never pasted over the store, and a collection is never replaced as a whole.**
+   - Cards: each card has a version, `fsrs_state.last_review` set by the device that rated it, with reps, then the change revision and device id as tie-breakers. The strictly newer card wins whichever side it is on; a local card the cloud lacks is kept; equal versions keep the cloud copy.
+   - Readings (`texts`): unioned by id. A reading is immutable once finished; it carries the finishing time as its version.
+   - Everything else (word status, languages, profile, custom words, mnemonics): a record changed here and not yet confirmed stays; every other record takes the cloud copy, including its absence.
+   - Activity: for a pending day the larger count of each field and the union of session kinds.
+4. **Guest data joining an account.** Every guest record is pending. Progress (cards, readings, custom words, activity) merges by the rules above. If the account was already set up, it keeps its preferences and word statuses, new languages are added (with the higher theme), and the Me page offers the explicit choice to switch to the device's preferences. A brand-new account takes everything.
+5. **Pending work belongs to its account.** Journals are keyed by owner and a sign-out never touches them. Signing out of an account keeps a copy of its dataset (data, paused session, generated texts, journal) under the account and shows a fresh guest dataset; if that copy cannot be written the dataset stays on screen rather than losing work. A guest dataset is left exactly as it is by a sign-out, including when the account never answered. Switching to another account keeps the first account's unsynced work the same way and never mixes it into the second.
+6. **Second line of defence for cards.** Right before cards are written the cloud's current copies are fetched and a card another device rated later is adopted instead of overwritten. `supabase/migrations/20261222000000_card_monotonic.sql` adds a trigger that ignores an update whose card was rated earlier than the stored one, for the instant between that check and the write. The migration has to be applied to the hosted project by the owner; the client rules hold without it.
+
+What is *not* covered by a version: settings and word statuses across two devices that both changed the same record while one was offline. The device in hand wins. Cards, the records that carry the learning itself, are always decided by their version.
+
+### What changed in code
+
+- `lib/syncEngine.ts` (new): the whole lifecycle as plain logic with no React, so tests can drive it in any order. `components/SyncProvider.tsx` only binds it and shows the status.
+- `lib/sync.ts`: journal per owner (`store.outbox`), `reconcileSnapshot` (the rule), `planReconciliation`/`commitReconciliation` (a plan is computed without touching the store, then committed only for the identity it was made for), `guardStaleCards`, `adoptCards`, `journalReviewLog`.
+- `lib/store.ts`: `deviceId`, `outbox` keyed by owner, `nextRev`, version fields on cards and readings, `settingsChoice`.
+- `lib/ownerSnapshot.ts`: the copy includes the paused session and generated texts; `saveOwnerSnapshot` reports failure and never replaces a richer copy with an emptier one.
+- `app/me/page.tsx`: the account status says what is true ("connecting", "cannot be reached", "N changes not synced", "synced"); the settings choice; deleting the account reloads the page so a fresh engine exists.
+- `app/review/run/page.tsx`: a rating stamps the card's version and queues its review log in the journal (retried like everything else); 忘了 says tomorrow on the repeat.
+- The sync-failure toast no longer intercepts taps.
+- Removed: the immediate `syncReviewedCard` write and the round-1 "pending/adopted" split of `laterCard`.
+
+### Verification
+
+- `pnpm lint` 0 errors / 4 pre-existing warnings; `pnpm typecheck` clean; `pnpm test` 13 files, 455 tests.
+- `tests/unit/sync-engine.test.ts` (19): every round-2 repro at the engine level, with variants (edit during a held pull; sign-out during a held pull with and without unsynced work; account unreachable at startup and after sign-in; set-up and brand-new account; stale card at reconciliation and at write time; newer local card pushed back; paused session restored for its owner only; journals per account across sign-out; review log retried; refused sign-out when the copy cannot be saved; journal bookkeeping).
+- `tests/unit/sync-property.test.ts`: 300 seeded random sequences of study, startup, pull, sign-in, sign-out, slow start, failing writes, repairs, another device's ratings, cloud down and back. After every step the device must still hold every reading and rating it produced for the dataset on screen; at the end every account used is reopened and the cloud must hold every reading and never an older card. A failure reproduces from its seed. It found two real bugs on the way (a card without a version crashed reconciliation after a reload; a guest reading dropped out of the pending set when the account also had saved work).
+- `tests/e2e/sync-flow-2.mjs` (new): the same repros through the real UI at iPhone size against the stand-in, WebKit and Chromium, 34 checks each, 0 page errors. `tests/e2e/sync-flow.mjs` now measures real minutes (seven of reading, three of review) and passes in both engines; `tests/e2e/daily-flow.mjs` passes in both.
+- Deno 51 passed, analyzer 250 passed, reading evals pass.
+- The stand-in no longer crashes on `review_logs` (append-only inserts with generated ids) and returns a card id on upsert.
+- Not verified: the real Supabase project (so the migration trigger is untested there), a physical iPhone.
