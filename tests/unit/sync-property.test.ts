@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Rating } from "@/lib/core/fsrs";
 import { clearOwnerSnapshots } from "@/lib/ownerSnapshot";
-import { useApp, type LibraryEntry } from "@/lib/store";
+import { useApp, type StoredCard, type LibraryEntry } from "@/lib/store";
 import type { SyncEngine } from "@/lib/syncEngine";
 import { OTHER, T0, USER, apply, finishReading, launch, rate, relaunch, seedCloud, studied, text } from "./sync-harness";
 import { createFakeSupabase } from "./fakeSupabase";
@@ -28,9 +28,23 @@ function mulberry32(seed: number) {
   };
 }
 
-type Produced = { readings: Set<string>; ratings: Map<string, number> };
+type Schedule = { at: number; reps: number; rev: number; dev: string; due: number; stability: number };
+type Produced = { readings: Set<string>; ratings: Map<string, Schedule> };
+const schedule = (card: StoredCard): Schedule => ({
+  at: new Date(card.card.last_review!).getTime(), reps: card.card.reps, rev: card.rev!, dev: card.dev!,
+  due: new Date(card.card.due).getTime(), stability: card.card.stability,
+});
+const fromCloud = (row: Record<string, unknown>) => schedule({ ...row.payload as object, card: row.fsrs_state } as StoredCard);
+// Independent oracle. Even a later clock must not roll back a deeper review history.
+const compare = (a: Schedule, b: Schedule) => a.reps - b.reps || a.rev - b.rev || a.at - b.at ||
+  (a.dev === b.dev ? 0 : a.dev > b.dev ? 1 : -1);
+function record(map: Map<string, Schedule>, key: string, value: Schedule) {
+  const prior = map.get(key);
+  if (!prior || compare(value, prior) > 0) map.set(key, value);
+}
 let fake: ReturnType<typeof createFakeSupabase>;
 let engine: SyncEngine | null = null;
+let unsubscribe: () => void;
 
 beforeEach(() => {
   fake = createFakeSupabase();
@@ -39,12 +53,7 @@ beforeEach(() => {
   clearOwnerSnapshots();
   useApp.getState().reset();
 });
-afterEach(() => { engine?.stop(); engine = null; });
-
-const localLastReview = (wordId: string, type: string) => {
-  const value = useApp.getState().cards.find((item) => item.wordId === wordId && item.type === type)?.card.last_review as string | Date | undefined;
-  return value ? new Date(value).getTime() : undefined;
-};
+afterEach(() => { unsubscribe?.(); engine?.stop(); engine = null; });
 
 describe("random orders of sync and study events", () => {
   it.each(Array.from({ length: RUNS }, (_, run) => run))("seed %i: nothing completed is ever lost or downgraded", async (run) => {
@@ -63,20 +72,23 @@ describe("random orders of sync and study events", () => {
       return produced.get(owner)!;
     };
     producedFor(USER).readings.add("ja-coffee");
-    for (const card of studied().cards) producedFor(USER).ratings.set(`${card.wordId}:${card.type}`, T0);
+    for (const card of studied().cards) producedFor(USER).ratings.set(`${card.wordId}:${card.type}`, schedule(card));
 
     // Which guest dataset is on screen (a fresh one after every sign-out) and where each was merged.
     let guestEpoch = 0;
     const guestKey = () => `guest#${guestEpoch}`;
+    // The initial guest also owns the seeded reading and schedules if they join OTHER.
+    producedFor(guestKey()).readings.add("ja-coffee");
+    for (const card of studied().cards) producedFor(guestKey()).ratings.set(`${card.wordId}:${card.type}`, schedule(card));
     const mergedInto = new Map<string, string>();
     const visited = new Set<string>();
-    useApp.subscribe((_state, old) => {
+    unsubscribe = useApp.subscribe((_state, old) => {
       const owner = useApp.getState().ownerId;
       if (owner === old.ownerId) return;
       if (owner === null) guestEpoch += 1;                                            // signed out: a fresh guest dataset
       else if (old.ownerId === null) mergedInto.set(`guest#${guestEpoch}`, owner);      // guest data joined an account
     });
-    const cloudOnly = new Map<string, Map<string, number>>();
+    const cloudOnly = new Map<string, Map<string, Schedule>>();
     const datasetKey = () => useApp.getState().ownerId ?? guestKey();
     // Waits for the engine unless the cloud is parked (a slow pull never answers).
     const settle = async () => {
@@ -92,15 +104,18 @@ describe("random orders of sync and study events", () => {
         const item = produced.get(source);
         if (!item) continue;
         for (const id of item.readings) required.readings.add(id);
-        for (const [key, at] of item.ratings) required.ratings.set(key, Math.max(at, required.ratings.get(key) ?? 0));
+        for (const [key, at] of item.ratings) record(required.ratings, key, at);
       }
       const state = useApp.getState();
       const libraryIds = new Set(state.library.map((entry) => entry.textId));
       for (const id of required.readings) expect(libraryIds.has(id), `${where}: reading ${id} missing on the device (owner ${owner}, epoch ${guestEpoch})`).toBe(true);
       for (const [key, at] of required.ratings) {
         const [wordId, type] = key.split(":");
-        const local = localLastReview(wordId!, type!);
-        expect(local === undefined || local >= at, `${where}: card ${key} downgraded on the device: ${local} < ${at}`).toBe(true);
+        const local = state.cards.find((card) => card.wordId === wordId && card.type === type);
+        expect(local, `${where}: missing ${key}`).toBeDefined();
+        const actual = schedule(local!);
+        expect(compare(actual, at), `${where}: ${key} regressed`).toBeGreaterThanOrEqual(0);
+        if (!compare(actual, at)) expect(actual).toEqual(at);
       }
     };
 
@@ -110,9 +125,9 @@ describe("random orders of sync and study events", () => {
       if (random() < 0.5) {
         const wordId = pick(WORDS);
         const type = pick(TYPES);
-        rate(wordId, type, pick(GRADES), now);
+        const rated = rate(wordId, type, pick(GRADES), run % 3 === 0 ? T0 + 120_000 : now);
         const key = `${wordId}:${type}`;
-        target.ratings.set(key, Math.max(now, target.ratings.get(key) ?? 0));
+        record(target.ratings, key, schedule(rated));
       } else {
         const id = `text-${run}-${now}`;
         finishReading(text(id, `sample-${now}`, "话题", now), [pick(WORDS)], 3);
@@ -168,17 +183,21 @@ describe("random orders of sync and study events", () => {
           checkLocal(`after ${event}`);
           break;
         }
-        case "writes fail": fake.fail(...pick([["POST user_cards"], ["POST texts"], ["POST daily_activity"], ["POST review_logs"], ["POST user_cards", "POST daily_activity"], ["PATCH profiles"]])); break;
+        case "writes fail": fake.fail(...pick([["POST user_cards", "PATCH user_cards"], ["POST texts"], ["POST daily_activity", "PATCH daily_activity"], ["POST review_logs"], ["POST user_cards", "PATCH user_cards", "POST daily_activity", "PATCH daily_activity"], ["PATCH profiles"]])); break;
         case "repair": fake.repair(); break;
         case "other device": {
           const wordId = pick(WORDS);
           const type = pick(TYPES);
           const account = session ?? USER;
-          fake.cloudRates(account, wordId, type, new Date(now).toISOString(), new Date(now + 5 * 86_400_000).toISOString(), 3);
+          const find = () => fake.db(account).cards.find((item) => item.word_id === wordId && item.card_type === type);
+          const previous = find();
+          const reps = previous ? fromCloud(previous).reps + 1 : 1;
+          const clock = run % 4 === 0 ? T0 - 120_000 : now;
+          fake.cloudRates(account, wordId, type, new Date(clock).toISOString(), new Date(clock + 5 * 86_400_000).toISOString(), reps);
           // The cloud is now ahead of this device until its next pull; the cloud must never fall back below it.
           const key = `${wordId}:${type}`;
-          const elsewhere = cloudOnly.get(account) ?? new Map<string, number>();
-          elsewhere.set(key, Math.max(now, elsewhere.get(key) ?? 0));
+          const elsewhere = cloudOnly.get(account) ?? new Map<string, Schedule>();
+          record(elsewhere, key, fromCloud(find()!));
           cloudOnly.set(account, elsewhere);
           break;
         }
@@ -208,17 +227,19 @@ describe("random orders of sync and study events", () => {
       for (const [source, item] of produced) {
         if (source !== account && mergedInto.get(source) !== account) continue;
         for (const id of item.readings) expected.readings.add(id);
-        for (const [key, at] of item.ratings) expected.ratings.set(key, Math.max(at, expected.ratings.get(key) ?? 0));
+        for (const [key, at] of item.ratings) record(expected.ratings, key, at);
       }
       const db = fake.db(account);
       const cloudTexts = new Set(db.texts.map((row) => String(row.sample_text_id)));
-      for (const [key, at] of cloudOnly.get(account) ?? []) expected.ratings.set(key, Math.max(at, expected.ratings.get(key) ?? 0));
+      for (const [key, at] of cloudOnly.get(account) ?? []) record(expected.ratings, key, at);
       for (const id of expected.readings) expect(cloudTexts.has(id), `seed ${run}: reading ${id} lost in account ${account}; events: ${trace.join(" > ")}; merged: ${JSON.stringify([...mergedInto])}; produced: ${JSON.stringify([...produced].map(([k, v]) => [k, [...v.readings]]))}`).toBe(true);
       for (const [key, at] of expected.ratings) {
         const [wordId, type] = key.split(":");
         const row = db.cards.find((item) => item.word_id === wordId && item.card_type === type);
-        const cloud = row ? new Date((row.fsrs_state as { last_review?: string }).last_review!).getTime() : undefined;
-        expect(cloud !== undefined && cloud >= at, `seed ${run}: card ${key} lost or downgraded in account ${account}: ${cloud} < ${at}; events: ${trace.join(" > ")}; merged: ${JSON.stringify([...mergedInto])}; produced: ${JSON.stringify([...produced].map(([k, v]) => [k, [...v.readings], [...v.ratings]]))}; cloudOnly: ${JSON.stringify([...(cloudOnly.get(account) ?? [])])}; trace: ${trace.filter((line) => /^(flush|guard)/.test(line)).join(" || ").slice(0, 1800)}; card writes: ${JSON.stringify(fake.state.log.filter((entry) => entry.table === "user_cards").map((entry) => [entry.method, entry.rows.map((row) => `${row.word_id}:${row.card_type}@${(row.fsrs_state as { last_review?: string })?.last_review}`)]))}`).toBe(true);
+        expect(row, `seed ${run}: missing ${key} for ${account}, ${trace.join(" > ")}`).toBeDefined();
+        expect(fromCloud(row!), `seed ${run}: wrong schedule for ${key}, ${trace.join(" > ")}`).toEqual(at);
+        const local = useApp.getState().cards.find((c) => c.wordId === wordId && c.type === type);
+        expect(schedule(local!)).toEqual(at);
       }
     }
     const library: LibraryEntry[] = useApp.getState().library;

@@ -107,7 +107,7 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
 
   const rowsOf = (table, user) => state.tables[table].filter((row) => row.user_id === user.id);
   const matches = (row, filters) => filters.every((filter) =>
-    filter.kind === "eq" ? row[filter.column] === filter.value
+    filter.kind === "eq" ? (Array.isArray(row[filter.column]) ? "{" + row[filter.column].join(",") + "}" : String(row[filter.column])) === filter.value
       : filter.kind === "in" ? filter.value.includes(String(row[filter.column]))
         : filter.kind === "notNull" ? row[filter.column] !== null && row[filter.column] !== undefined
           : row[filter.column] === null || row[filter.column] === undefined);
@@ -132,6 +132,9 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
     let rows = rowsOf(table, user).filter((row) => matches(row, filters));
 
     if (method === "GET") {
+      const params = new URLSearchParams(query);
+      const offset = Number(params.get("offset") ?? 0);
+      rows = rows.slice(offset, offset + Number(params.get("limit") ?? 1000));
       if (objectWanted) {
         if (rows.length > 1) return json(response, 406, { code: "406", message: "JSON object requested, multiple rows returned" });
         return json(response, 200, rows[0] ?? null);
@@ -160,14 +163,15 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
       }
       for (const row of body) {
         const full = { ...row, user_id: row.user_id ?? user.id };
-        if (table === "user_cards" && !full.id) full.id = uuid(String((counter++ % 9) + 1));
+        if (table === "user_cards" && !full.id) full.id = randomUUID();
+        if (["user_cards", "user_words"].includes(table)) full.updated_at = new Date(Date.now() + ++counter).toISOString();
         const key = KEYS[table];
         const index = state.tables[table].findIndex((existing) => existing.user_id === user.id && sameKey(existing, full, key));
         if (index >= 0 && upsert) {
           if (table === "profiles") state.tables[table][index] = { ...state.tables[table][index], ...full };
           else state.tables[table][index] = { ...state.tables[table][index], ...full, updated_at: new Date().toISOString() };
         } else if (index >= 0 && prefer.includes("resolution=ignore-duplicates")) {
-          // keep the existing row
+          continue; // ON CONFLICT DO NOTHING returns no row
         } else state.tables[table].push(full);
         result.push(state.tables[table].find((existing) => existing.user_id === user.id && sameKey(existing, full, key)));
       }
@@ -175,6 +179,7 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
       return representation ? json(response, 201, result) : json(response, 201);
     }
     if (method === "PATCH") {
+      if (["user_cards", "user_words"].includes(table)) body[0].updated_at = new Date(Date.now() + ++counter).toISOString();
       const result = rows.map((row) => ({ ...row, ...body[0] }));
       state.tables[table] = state.tables[table].map((row) => (row.user_id === user.id && matches(row, filters) ? { ...row, ...body[0] } : row));
       return representation ? json(response, 200, result) : json(response, 204);

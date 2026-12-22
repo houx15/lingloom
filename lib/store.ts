@@ -1,6 +1,6 @@
 "use client";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import type { GeneratedText, LangCode, Mode, UiLang, WordStatus } from "./types";
 import type { Anchor } from "./core/sizing";
 import { CURRENT_THEME } from "./content/themes";
@@ -67,7 +67,13 @@ export type SyncSlice = "profile" | "langs" | "wordStatus" | "cards" | "userMnem
  * the revision (`rev`) of the change. It is persisted with the state and only cleared after a successful
  * write, so a failed write or a killed page never loses work. `reviewLogs` carries the rows themselves.
  */
-export type JournalEntry = { key: string; rev: number; row?: Record<string, unknown> };
+export type JournalEntry = {
+  key: string;
+  rev: number;
+  row?: Record<string, unknown>;
+  /** Original editable fields, for distinguishing a deliberate change from a stale copy. */
+  base?: Record<string, unknown>;
+};
 export type OutboxEntry = { upsert: JournalEntry[]; remove: JournalEntry[] };
 export type OutboxKey = SyncSlice | "reviewLogs";
 export type Outbox = Partial<Record<OutboxKey, OutboxEntry>>;
@@ -341,7 +347,7 @@ export const useApp = create<AppState>()(
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),
       reset: () => set({ ...initial }),
     }),
-    { name: "lingloom-v1" },
+    { name: "lingloom-v1", storage: createJSONStorage(() => localStorage) },
   ),
 );
 

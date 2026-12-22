@@ -99,7 +99,7 @@ async function guestSignsIn() {
 // B. Writes fail, the page is killed, the app reopens while reads succeed: nothing is erased, then it syncs.
 async function failedWritesRelaunch({ context, page }) {
   console.log("B. Cloud rejects writes for words, texts and activity; page killed; reopened with reads working");
-  await double.control("/__control/fail", { labels: ["POST texts", "POST user_words", "POST daily_activity", "PATCH profiles"], times: 100_000 });
+  await double.control("/__control/fail", { labels: ["POST texts", "POST user_words", "POST daily_activity", "PATCH daily_activity", "PATCH profiles"], times: 100_000 });
   await page.getByRole("link", { name: "学习" }).click();
   await page.waitForURL(/\/learn/);
   await readSample(page, "我的猫");
@@ -175,7 +175,7 @@ async function olderDevice({ context }) {
   const older = await context.storageState();
   await context.close();
   const cloudNow = await db();
-  const third = "66666666-6666-4666-8666-666666666666";
+  const third = crypto.randomUUID();
   const texts = [...cloudNow.texts, { ...cloudNow.texts[0], id: third, topic: "週末の予定", created_at: "2026-12-21T10:00:00.000Z" }];
   const later = new Date(Date.now() + 86_400_000).toISOString();
   const cards = cloudNow.user_cards.map((row, index) => index === 0

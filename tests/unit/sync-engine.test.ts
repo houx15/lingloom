@@ -216,7 +216,7 @@ describe("an older pending card meets a newer rating from another device (review
     apply({ ...studied({ ownerId: USER }), outbox: {} });
     fake.resume(USER);
     const engine = track(await launch(fake));
-    fake.fail("POST user_cards", "POST review_logs", "POST daily_activity");
+    fake.fail("POST user_cards", "PATCH user_cards", "POST review_logs", "POST daily_activity", "PATCH daily_activity");
     const at = T0 + 60_000;
     rate("chikaku", "R2", Rating.Good, at);
     await engine.flush();
@@ -238,7 +238,7 @@ describe("an older pending card meets a newer rating from another device (review
     seedCloud(fake, USER, studied({ ownerId: USER }));
     apply({ ...studied({ ownerId: USER }), outbox: {} });
     fake.resume(USER);
-    fake.fail("POST user_cards");
+    fake.fail("POST user_cards", "PATCH user_cards");
     const engine = track(await launch(fake));
     rate("chikaku", "R2", Rating.Good, T0 + 60_000);
     await engine.flush();
@@ -398,5 +398,166 @@ describe("journal bookkeeping", () => {
   it("never stores guest work under an account or the other way round", () => {
     expect(GUEST_OWNER).toBe("guest");
     expect(local().outbox).toEqual({});
+  });
+});
+
+describe("progress conflicts and confirmations (review round 3)", () => {
+  async function startOwner() {
+    const state = studied({ ownerId: USER });
+    apply(state);
+    seedCloud(fake, USER, state);
+    fake.resume(USER);
+    return track(await launch(fake));
+  }
+
+  it("adopts newer cloud rows on foreground without an idle write, even with remote metadata", async () => {
+    const engine = await startOwner();
+    const db = fake.db(USER);
+    Object.assign(db.langs[0], { theme_no: 12, daily_new_limit: 15, added_at: "yesterday" });
+    for (const row of db.words) Object.assign(row, { status: "mastered", marked_known: true, updated_at: "today" });
+    db.mnemonics.push({ language: "ja", word_id: "mise", text: "new", user_id: USER });
+    await engine.retryNow();
+    db.mnemonics[0].text = "newer";
+    await engine.retryNow();
+    expect(local().langs[0]).toMatchObject({ theme: 12, dailyLimit: 15 });
+    expect(Object.values(local().wordStatus)).toEqual(Array(5).fill("mastered"));
+    expect(local().userMnemonics["ja:mise"]).toBe("newer");
+    expect(fake.writes()).toEqual([]);
+  });
+
+  it("merges pending edits with concurrent advancement and preserves unchanged preferences", async () => {
+    const engine = await startOwner();
+    local().set({ langs: [{ ...local().langs[0], mode: "light" }], silent: true });
+    local().setWordStatus("ja", "mise", "new");
+    local().markDone("C", 1, "ja");
+    const db = fake.db(USER);
+    Object.assign(db.langs[0], { theme_no: 12, daily_new_limit: 15 });
+    Object.assign(db.profile!, { display_name: "other device" });
+    Object.assign(db.words.find((r) => r.word_id === "mise")!, { status: "mastered", marked_known: true });
+    Object.assign(db.activity[0], { minutes: 20 });
+    await engine.flush();
+    expect(db.langs[0]).toMatchObject({ theme_no: 12, daily_new_limit: 15, mode: "light" });
+    expect(local().langs[0]).toMatchObject({ theme: 12, dailyLimit: 15, mode: "light" });
+    expect(db.profile).toMatchObject({ display_name: "other device", silent_default: true });
+    expect(local().wordStatus["ja:mise"]).toBe("mastered");
+    expect(minutes()).toBe(20);
+    expect(db.activity[0]).toMatchObject({ minutes: 20, kinds: ["A", "B", "C"] });
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it.each(["GET user_cards", "PATCH user_cards"])("keeps the repeat rating during %s", async (label) => {
+    const engine = await startOwner();
+    fake.hold(label);
+    rate("chikaku", "R2", Rating.Again, T0 + 1000);
+    const pending = engine.flush();
+    await vi.waitFor(() => expect(fake.state.held.get(label)).toHaveLength(1));
+    fake.cloudRates(USER, "chikaku", "R2", new Date(T0 + 2000).toISOString(), new Date(T0 + 5000).toISOString(), 2);
+    const repeat = rate("chikaku", "R2", Rating.Good, T0 + 3000);
+    fake.release(label);
+    await pending;
+    expect(lastReview("chikaku", "R2")).toBe(T0 + 3000);
+    const winner = cloudCard("chikaku", "R2")!.fsrs_state;
+    expect(winner.reps).toBe(3);
+    expect(new Date(winner.due!).getTime()).toBe(repeat.card.due.getTime());
+    expect(fake.db(USER).review_logs.map((row) => row.rating)).toEqual([Rating.Again, Rating.Good]);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it("re-reads on an update conflict before acknowledging, even without the SQL trigger", async () => {
+    const engine = await startOwner();
+    rate("chikaku", "R2", Rating.Good, T0 + 60_000);
+    fake.hold("PATCH user_cards");
+    const flight = engine.flush();
+    await vi.waitFor(() => expect(fake.state.held.get("PATCH user_cards")).toHaveLength(1));
+    fake.cloudRates(USER, "chikaku", "R2", new Date(T0 - 120_000).toISOString(), new Date(T0 + 86_400_000).toISOString(), 3);
+    fake.release("PATCH user_cards");
+    await flight;
+    expect(lastReview("chikaku", "R2")).toBe(T0 - 120_000);
+    expect(cloudCard("chikaku", "R2")?.fsrs_state.reps).toBe(3);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it("does not overwrite a concurrent first insert and adopts the winner", async () => {
+    const engine = await startOwner();
+    rate("neko", "R1", Rating.Good, T0);
+    fake.hold("POST user_cards");
+    const flight = engine.flush();
+    await vi.waitFor(() => expect(fake.state.held.get("POST user_cards")).toHaveLength(1));
+    fake.cloudRates(USER, "neko", "R1", new Date(T0 + 1).toISOString(), new Date(T0 + 60_000).toISOString(), 2);
+    fake.release("POST user_cards");
+    await flight;
+    expect(lastReview("neko", "R1")).toBe(T0 + 1);
+    expect(cloudCard("neko", "R1")?.fsrs_state.reps).toBe(2);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it("never reuploads a clean deleted card, sends a destructive deletion or resets a rated card", async () => {
+    const engine = await startOwner();
+    fake.db(USER).cards.shift();
+    await engine.retryNow();
+    expect(local().cards).toHaveLength(4);
+    expect(fake.writes("user_cards")).toHaveLength(0);
+    local().set({ cards: local().cards.filter((c) => c.wordId !== "mise") });
+    fake.cloudRates(USER, "mise", "K", new Date(T0 + 1).toISOString(), new Date(T0 + 60_000).toISOString(), 8);
+    await engine.flush();
+    expect(lastReview("mise", "K")).toBe(T0 + 1);
+    local().set({ cards: local().cards.map((c) => c.wordId === "mise" ?
+      { ...c, card: { ...c.card, last_review: undefined, reps: 0 } } : c) });
+    await engine.flush();
+    expect(lastReview("mise", "K")).toBe(T0 + 1);
+    expect(cloudCard("mise", "K")?.fsrs_state.reps).toBe(8);
+    expect(fake.writes("user_cards")).toHaveLength(0);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it("does not replay a sign-out snapshot after it has been restored and synced", async () => {
+    const engine = await startOwner();
+    fake.fail("POST review_logs", "PATCH user_cards");
+    rate("mise", "K", Rating.Good, T0 + 1000);
+    await engine.flush();
+    await fake.signOut();
+    fake.repair();
+    await fake.signIn(USER);
+    await engine.idle();
+    expect(loadOwnerSnapshot(USER)).toBeNull();
+    await fake.signOut();
+    await fake.signIn(USER);
+    await engine.idle();
+    expect(fake.db(USER).review_logs).toHaveLength(1);
+  });
+});
+
+describe("backup and preference intent", () => {
+  it("keeps imported guest progress even when the account settings already match", async () => {
+    const guest = studied();
+    apply(guest);
+    seedCloud(fake, USER, { ...guest, library: [], cards: [], wordStatus: {} });
+    const engine = track(await launch(fake));
+    await fake.signIn(USER);
+    await engine.idle();
+    expect(local().settingsChoice).toBe(false);
+    expect(loadOwnerSnapshot(GUEST_OWNER)?.state.library).toHaveLength(1);
+    await fake.signOut();
+    await fake.signIn(USER);
+    await engine.idle();
+    expect(loadOwnerSnapshot(GUEST_OWNER)?.state.library).toHaveLength(1);
+  });
+
+  it("sends a preference toggled back while the first write was in flight", async () => {
+    const owner = studied({ ownerId: USER });
+    seedCloud(fake, USER, owner);
+    apply(owner);
+    fake.resume(USER);
+    const engine = track(await launch(fake));
+    fake.hold("PATCH profiles", "PATCH user_languages");
+    local().set({ silent: true, langs: [{ ...owner.langs[0], dailyLimit: 15 }] });
+    const flight = engine.flush();
+    await vi.waitFor(() => expect(fake.state.held.get("PATCH user_languages")).toHaveLength(1));
+    local().set({ silent: false, langs: owner.langs });
+    fake.release("PATCH profiles", "PATCH user_languages");
+    await flight;
+    expect(fake.db(USER).profile?.silent_default).toBe(false);
+    expect(fake.db(USER).langs[0].daily_new_limit).toBe(10);
+    expect(local().outbox[USER]).toBeUndefined();
   });
 });

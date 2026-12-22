@@ -57,7 +57,8 @@ export default function Me() {
     const guest = saved?.state;
     if (guest) {
       app.set({
-        displayName: String(guest.displayName ?? ""),
+        displayName: String(guest.displayName || app.displayName),
+        uiLang: guest.uiLang === "en" ? "en" : "zh",
         anchor: guest.anchor as typeof app.anchor,
         sessionsPerDay: Number(guest.sessionsPerDay),
         silent: Boolean(guest.silent),
@@ -69,7 +70,12 @@ export default function Me() {
         showSilent: guest.showSilent !== false,
         showGender: guest.showGender !== false,
         fontScale: Number(guest.fontScale ?? 1),
-        langs: (Array.isArray(guest.langs) ? guest.langs : app.langs) as typeof app.langs,
+        langs: app.langs.map((lang) => {
+          const preference = (guest.langs as typeof app.langs | undefined)?.find((item) => item.code === lang.code);
+          if (!preference) return lang;
+          const { mode, dailyLimit, accent } = preference;
+          return { ...lang, mode, dailyLimit, accent };
+        }),
       });
     }
     app.set({ settingsChoice: false });

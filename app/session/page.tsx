@@ -41,6 +41,7 @@ export default function Session() {
   const app = useApp();
   const s = app.session;
   const text = s?.textId ? resolveText(s.textId) : undefined;
+  const hasText = Boolean(text);
   const sessionKey = s ? `${s.startedAt}:${s.lang}:${s.topic}:${s.genAttempt ?? 0}` : "";
   const [progressBySession, setProgressBySession] = useState<Record<string, GenerateProgress[]>>({});
   const [textLookup, setTextLookup] = useState<{ id: string; status: "loading" | "missing" | "ready" }>({ id: "", status: "loading" });
@@ -51,23 +52,23 @@ export default function Session() {
     : null;
 
   useEffect(() => {
-    if (!s?.textId || text) return;
+    if (!s?.textId || hasText) return;
     let active = true;
     setTextLookup({ id: s.textId, status: "loading" });
     void fetchGeneratedText(s.textId).then((saved) => {
       if (active) setTextLookup({ id: s.textId, status: saved ? "ready" : "missing" });
     });
     return () => { active = false; };
-  }, [s?.textId, Boolean(text)]);
+  }, [s?.textId, hasText]);
 
   useEffect(() => {
     if (!s) {
       router.replace("/learn");
       return;
     }
-    if (s.step !== "generating" && !text &&
+    if (s.step !== "generating" && !hasText &&
       textLookup.id === s.textId && textLookup.status === "missing") router.replace("/learn");
-  }, [s, Boolean(text), textLookup, router]);
+  }, [s, hasText, textLookup, router]);
 
   // One request per attempt. The effect is keyed to the attempt alone and reads everything else from
   // the store, so a session update that is not about the generation (a timer tick, the screen turning

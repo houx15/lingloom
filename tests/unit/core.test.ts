@@ -14,7 +14,7 @@ import { WORDS } from "@/lib/content";
 import type { LangState, StoredCard } from "@/lib/store";
 import type { WordStatus } from "@/lib/types";
 import { createEmptyCard, fsrs, generatorParameters, Rating } from "ts-fsrs";
-import { review, scheduler } from "@/lib/core/fsrs";
+import { preview, review, scheduler } from "@/lib/core/fsrs";
 
 describe("§4.2 recommendation (AC-F2.2)", () => {
   it("recommends B when due reviews take ≥ 60% of the anchor", () => {
@@ -370,4 +370,15 @@ describe("FSRS wrapper matches ts-fsrs reference (AC-F7.1)", () => {
     }
     expect(scheduler.parameters.request_retention).toBe(0.9);
   });
+});
+
+it("previews and rates a card from a faster clock without a negative FSRS interval", () => {
+  const now = new Date("2026-12-01T01:00:00Z");
+  const future = new Date("2026-12-26T01:00:00Z");
+  const previous = review(createEmptyCard(future), Rating.Easy, future);
+  expect(preview(previous, now)).toHaveLength(4);
+  const updated = review(previous, Rating.Good, now);
+  expect(updated.reps).toBe(previous.reps + 1);
+  expect(updated.last_review).toEqual(now);
+  expect(previous.last_review).toEqual(future);
 });

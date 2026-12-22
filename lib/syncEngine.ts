@@ -1,12 +1,10 @@
 "use client";
 import { useApp, type AppState } from "./store";
 import {
-  acknowledge,
-  adoptCards,
+  confirmedState,
   changedSyncSlices,
   commitReconciliation,
   freshGuest,
-  guardStaleCards,
   journalFor,
   needsSnapshot,
   outboxCount,
@@ -15,7 +13,6 @@ import {
   plannedLogs,
   pushOutbox,
   recordJournal,
-  remoteRowKey,
   reportSyncError,
   type PushOutcome,
   type SyncState,
@@ -63,6 +60,7 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
   let sessionEmail: string | null = null;
   let reconciledFor: string | null = null;
   let generation = 0;
+  let authEvent = 0;
   let inFlight: { user: string; promise: Promise<void> } | null = null;
   let applying = false;
   let hydrated = false;
@@ -122,17 +120,19 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
     retry = setTimeout(() => { void retryNow(); }, delay);
   }
 
-  /** Pulls when the session's data was never reconciled; otherwise writes what is pending. */
+  /** A foregrounded device needs to see another device's work even with an empty journal. */
   async function retryNow(): Promise<void> {
     if (stopped) return;
-    if (sessionUser && reconciledFor !== sessionUser) { await ensureReconciled(sessionUser); return; }
-    await flush();
+    const id = sessionUser;
+    if (!id) return;
+    if (flushPromise) await flushPromise;
+    if (!stopped && sessionUser === id) await ensureReconciled(id);
   }
 
   /** One reconciliation per user at a time; a result is applied only to the identity it was made for. */
   function ensureReconciled(userId: string): Promise<void> {
     if (inFlight?.user === userId) return inFlight.promise;
-    if (reconciledFor === userId && phase === "ready") { void flush(); return Promise.resolve(); }
+    clearTimeout(debounce);
     const gen = generation;
     phase = "connecting";
     publish();
@@ -189,13 +189,11 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
           if (stopped || gen !== generation || state.ownerId !== id || reconciledFor !== id) break;
           const journal = journalFor(state.outbox, id);
           const logs = plannedLogs(journal);
-          const { plan, adopt } = await guardStaleCards(id, planPush(id, state, journal));
-          if (stopped || gen !== generation || useApp.getState().ownerId !== id) break;
-          if (adopt.length) withApplying(() => useApp.setState(adoptCards(adopt)));
-          const outcome: PushOutcome = await pushOutbox(id, plan, logs);
-          if (stopped || gen !== generation || useApp.getState().ownerId !== id) break;
+          const active = () => !stopped && gen === generation && useApp.getState().ownerId === id && reconciledFor === id;
+          const outcome: PushOutcome = await pushOutbox(id, planPush(id, state, journal), logs, active);
+          if (!active()) break;
           state = useApp.getState();
-          setJournal(id, acknowledge(journalFor(state.outbox, id), outcome, adopt.map((row) => remoteRowKey("cards", row))));
+          withApplying(() => useApp.setState(confirmedState(id, state, outcome)));
           publish();
           if (outcome.failed.length) {
             onError?.();
@@ -204,6 +202,7 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
           }
           failures = 0;
           if (!outboxCount(useApp.getState().outbox[id])) break;
+          if (round === 4) scheduleRetry();
         }
       } catch (error) {
         if (!stopped) {
@@ -214,7 +213,10 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
       } finally {
         running = false;
         flushPromise = null;
-        if (!stopped) publish();
+        if (!stopped) {
+          publish();
+          if (gen !== generation && phase === "ready") scheduleFlush();
+        }
       }
     })();
     return flushPromise;
@@ -271,6 +273,7 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
   // In a browser the engine also retries when the network or the page comes back; outside one there is nothing to listen to.
   const inBrowser = typeof window !== "undefined";
   const whenBack = () => { void retryNow(); };
+  const whenShown = (event: PageTransitionEvent) => { if (event.persisted) whenBack(); };
   const whenVisible = () => { if (document.visibilityState === "visible") whenBack(); };
   const whenLeaving = () => { void flush(); };
 
@@ -281,20 +284,23 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
     unsubscribeStore = useApp.subscribe((state, previous) => record(state, previous));
     if (inBrowser) {
       window.addEventListener("online", whenBack);
-      window.addEventListener("pageshow", whenBack);
+      window.addEventListener("pageshow", whenShown);
       window.addEventListener("pagehide", whenLeaving);
       document.addEventListener("visibilitychange", whenVisible);
     }
-    if (!auth) { phase = "guest"; publish(); return; }
+    if (!auth) { phase = useApp.getState().ownerId ? "offline" : "guest"; publish(); return; }
     const { data, error } = await auth.getSession();
     if (stopped) return;
     if (error) reportSyncError(error);
     sessionUser = data.session?.user.id ?? null;
     sessionEmail = data.session?.user.email ?? null;
     const { data: { subscription } } = auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") sessionChanged(null, null);
-      else if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
-        setTimeout(() => sessionChanged(session.user.id, session.user.email ?? null), 0);
+      if (event === "SIGNED_OUT") {
+        authEvent += 1;
+        sessionChanged(null, null);
+      } else if (session && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        const scheduled = ++authEvent;
+        setTimeout(() => { if (scheduled === authEvent) sessionChanged(session.user.id, session.user.email ?? null); }, 0);
       }
     });
     unsubscribeAuth = () => subscription.unsubscribe();
@@ -316,7 +322,7 @@ export function createSyncEngine(options: { auth: AuthLike | null; onStatus: (st
     unsubscribeAuth?.();
     if (inBrowser) {
       window.removeEventListener("online", whenBack);
-      window.removeEventListener("pageshow", whenBack);
+      window.removeEventListener("pageshow", whenShown);
       window.removeEventListener("pagehide", whenLeaving);
       document.removeEventListener("visibilitychange", whenVisible);
     }

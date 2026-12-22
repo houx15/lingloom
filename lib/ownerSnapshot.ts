@@ -11,7 +11,7 @@ type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export type SavedOwner = { at: number; state: Record<string, unknown>; outbox: Outbox };
 
 const KEY = "lingloom-owner-snapshots";
-const MAX_SAVED = 6;
+
 const memory = new Map<string, string>();
 const memoryStorage: StorageLike = {
   getItem: (name) => memory.get(name) ?? null,
@@ -41,8 +41,6 @@ export function hasProgress(state: Record<string, unknown>, outbox: Outbox): boo
     || ["generatedTexts"].some((key) => count(key) > 0);
 }
 
-/** Everything the device holds for one owner: its data, its device-only texts and paused session, and its journal. */
-
 /**
  * Keeps a copy of what this device holds for `owner`. Returns false when nothing needed saving or when
  * storage refused it; callers must not discard the live copy in the second case.
@@ -59,28 +57,28 @@ export function saveOwnerSnapshot(
   if (!owner || (!force && !hasProgress(state, journal))) return false;
   const plain = Object.fromEntries(Object.entries(state).filter(([key, value]) => typeof value !== "function" && key !== "outbox"));
   const all = readAll(target);
-  const previous = all[owner];
-  // Never replace a richer copy with an emptier one (a guest copy is taken before every sign-in).
-  if (previous && !hasProgress(plain, journal) && hasProgress(previous.state, previous.outbox)) return true;
   all[owner] = { at: Date.now(), state: plain, outbox: journal };
-  for (const key of Object.keys(all).slice(0, Math.max(0, Object.keys(all).length - MAX_SAVED))) delete all[key];
+  // Never evict another owner's unconfirmed work to make room for this owner.
   try {
     target.setItem(KEY, JSON.stringify(all));
     return true;
   } catch {
-    // Storage is full: retry without the generated texts, which the cloud also holds for generated readings.
-    try {
-      target.setItem(KEY, JSON.stringify({ ...all, [owner]: { ...all[owner]!, state: { ...plain, generatedTexts: {} } } }));
-      return true;
-    } catch {
-      return false;
-    }
+    return false;
   }
 }
 
 export function loadOwnerSnapshot(owner: string, storage?: StorageLike): SavedOwner | null {
   const saved = readAll(storageFor(storage))[owner];
   return saved && saved.state && typeof saved.state === "object" ? saved : null;
+}
+
+/** Once persisted in the active store, a sign-out copy must never be replayed again. */
+export function consumeOwnerSnapshot(owner: string, storage?: StorageLike): void {
+  const target = storageFor(storage);
+  const all = readAll(target);
+  if (!all[owner]) return;
+  delete all[owner];
+  target.setItem(KEY, JSON.stringify(all));
 }
 
 export function clearOwnerSnapshots(storage?: StorageLike): void {

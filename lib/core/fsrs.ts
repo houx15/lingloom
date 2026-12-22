@@ -6,13 +6,20 @@ export type { Card, Grade };
 
 export const GRADES: Grade[] = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy];
 
+// A schedule received from a faster device can appear to be in the future.
+// FSRS rejects a negative elapsed day. Clamp only its input, keeping the
+// actual rating time and advancing the observed schedule as usual.
+function schedulingBase(card: Card, now: Date): Card {
+  return timestamp(card.last_review) > now.getTime() ? { ...card, last_review: now } : card;
+}
+
 export function preview(card: Card, now: Date) {
-  const rec = scheduler.repeat(card, now);
+  const rec = scheduler.repeat(schedulingBase(card, now), now);
   return GRADES.map((g) => ({ grade: g, card: rec[g].card, due: rec[g].card.due }));
 }
 
 export function review(card: Card, grade: Grade, now: Date): Card {
-  return scheduler.next(card, now, grade).card;
+  return scheduler.next(schedulingBase(card, now), now, grade).card;
 }
 
 export function formatInterval(from: Date, to: Date, ui: "zh" | "en"): string {

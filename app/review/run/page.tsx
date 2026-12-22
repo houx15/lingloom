@@ -99,14 +99,17 @@ export default function ReviewRun() {
     // midnight and rated after it must carry the new day's timestamp. The same moment versions the card.
     const ratedAt = new Date();
     const before = useApp.getState();
+    // The queue can outlive a pull. Rate the current schedule, including any review
+    // adopted since this card was shown, and advance its logical revision.
+    const current = before.cards.find((item) => item.lang === code && item.wordId === card.word.id && item.type === card.type) ?? card;
     const updatedCard: StoredCard = {
       id: `${code}:${card.type}:${card.word.id}`,
       lang: code,
       wordId: card.word.id,
       type: card.type,
-      lapses: card.lapses + (k === "again" ? 1 : 0),
-      card: review(card.card, g, ratedAt),
-      rev: nextRev(card.rev ?? timestamp(card.card.last_review), ratedAt.getTime()),
+      lapses: current.lapses + (k === "again" ? 1 : 0),
+      card: review(current.card, g, ratedAt),
+      rev: nextRev(current.rev ?? timestamp(current.card.last_review), ratedAt.getTime()),
       dev: before.deviceId,
     };
     before.set({

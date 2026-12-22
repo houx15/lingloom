@@ -63,11 +63,11 @@ const openApp = async (context, time = DAY1) => {
   return page;
 };
 /** Waits until Me says the account is synced and nothing is pending, i.e. the cloud has everything. */
-const waitSynced = (page) => until(async () => {
-  const { phase, text } = await accountStatus(page);
-  if (phase === "ready" && text.includes("进度已同步")) return true;
-  throw Object.assign(new Error(`account not synced: ${text} (${JSON.stringify(await page.evaluate(() => JSON.parse(localStorage.getItem("lingloom-v1") ?? "{}").state?.outbox ?? null))})`), { transient: true });
-}, { label: "account synced", timeout: 60_000 });
+const waitSynced = async (page) => {
+  await accountStatus(page);
+  await page.locator('[role="status"][data-phase="ready"]').filter({ hasText: "进度已同步" })
+    .waitFor({ timeout: 60_000 });
+};
 
 try {
   // A signed-in device with one reading, five reviewed cards and its data already in the cloud.
@@ -180,7 +180,7 @@ try {
   await double.control("/__control/user", { email: ESTABLISHED, password: PASSWORD, onboarded: true });
   const established = await db(ESTABLISHED);
   await double.control("/__control/rows", { email: ESTABLISHED, table: "profiles", rows: [{ ...established.profiles[0], display_name: "original", anchor_minutes: 15 }] });
-  await double.control("/__control/rows", { email: ESTABLISHED, table: "user_languages", rows: [{ user_id: established.profiles[0].user_id, language: "ja", mode: "main", daily_new_limit: 15, theme_no: 12, accent_pref: null, added_at: "2026-12-01T00:00:00.000Z", placement_result: null }] });
+  await double.control("/__control/rows", { email: ESTABLISHED, table: "user_languages", rows: [{ user_id: established.profiles[0].user_id, language: "ja", mode: "main", daily_new_limit: 15, theme_no: 12, accent_pref: null, added_at: "2026-12-01T00:00:00.000Z", placement_result: null }, { language: "fr", mode: "light", daily_new_limit: 10, theme_no: 9, accent_pref: null }] });
   context = await browser.newContext(PHONE);
   page = await openApp(context);
   watch(page, "R3");
@@ -213,8 +213,30 @@ try {
   await page.waitForURL(/\/today/, { timeout: 60_000 });
   await waitSynced(page);
   await page.getByRole("button", { name: "改用这台设备的设置" }).click();
-  await until(async () => { const chosen = await db(ESTABLISHED); return chosen.user_languages[0]?.theme_no === 6 && chosen.user_languages[0]?.daily_new_limit === 10 && chosen.profiles[0]?.anchor_minutes === 10; }, { label: "device settings written to the account" });
-  check(true, "choosing this device's settings writes them to the account");
+  await until(async () => { const chosen = await db(ESTABLISHED); return chosen.user_languages[0]?.theme_no === 12 && chosen.user_languages[0]?.daily_new_limit === 10 && chosen.profiles[0]?.anchor_minutes === 10; }, { label: "device settings written to the account" });
+  const chosen = await db(ESTABLISHED);
+  check(chosen.user_languages.find((row) => row.language === "fr")?.theme_no === 9 && chosen.profiles[0].display_name === "original",
+    "device preferences keep the account name, advanced theme and French language");
+  const idle = await context.storageState();
+  await context.close();
+  await double.control("/__control/rows", { email: ESTABLISHED, table: "user_languages", rows: chosen.user_languages.map((row) =>
+    row.language === "ja" ? { ...row, theme_no: 14, daily_new_limit: 15 } : row) });
+  await double.control("/__control/rows", { email: ESTABLISHED, table: "user_words", rows: chosen.user_words.map((row) =>
+    ({ ...row, status: "mastered", marked_known: true })) });
+  await double.control("/__control/rows", { email: ESTABLISHED, table: "user_cards", rows: chosen.user_cards.slice(1) });
+  await double.control("/__control/reset-log", {});
+  context = await browser.newContext({ ...PHONE, storageState: idle });
+  page = await openApp(context);
+  watch(page, "R3c");
+  await waitSynced(page);
+  const refreshed = await store(page);
+  const afterIdle = await db(ESTABLISHED);
+  check(refreshed.langs.find((l) => l.code === "ja")?.theme === 14 && afterIdle.user_languages[0].daily_new_limit === 15 &&
+    afterIdle.user_words.every((row) => row.status === "mastered") && Object.values(refreshed.wordStatus).every((value) => value === "mastered"),
+    "reopening a clean device adopts advanced themes, preferences and mastery");
+  check(afterIdle.user_cards.length === 4 && refreshed.cards.length === 4, "a clean device never resurrects a deleted cloud card");
+  check(!(await double.control("/__control/log")).some((entry) => entry.kind === "rest" && entry.method !== "GET"),
+    "an idle relaunch makes no cloud writes");
   await context.close();
 
   // ---- Blocker 4: an older pending card against a newer cloud card -----------------
@@ -224,7 +246,7 @@ try {
   watch(page, "R4");
   await waitSynced(page);
   await page.goto(`${BASE}/today/`, { waitUntil: "load" });
-  await double.control("/__control/hold", { labels: ["POST user_cards", "POST daily_activity", "POST review_logs"], mode: "fail", status: 500 });
+  await double.control("/__control/hold", { labels: ["POST user_cards", "PATCH user_cards", "POST daily_activity", "PATCH daily_activity", "POST review_logs"], mode: "fail", status: 500 });
   await page.getByText(/张卡片到期/).click();
   await page.waitForURL(/\/review/, { timeout: 30_000 });
   await click(page, "开始复习");
@@ -246,7 +268,7 @@ try {
   await double.control("/__control/rows", { email: OWNER, table: "user_cards", rows: cloudRows.user_cards.map((row) => row.word_id === wordId && row.card_type === type
     ? { ...row, fsrs_state: { due, stability: 9, difficulty: 5, elapsed_days: 1, scheduled_days: 5, reps: 2, lapses: 0, state: 2, last_review: new Date(later).toISOString() }, due_at: due, payload: { rev: later, dev: "device-b" } }
     : row) });
-  await double.control("/__control/release", { labels: ["POST user_cards", "POST daily_activity", "POST review_logs"] });
+  await double.control("/__control/release", { labels: ["POST user_cards", "PATCH user_cards", "POST daily_activity", "PATCH daily_activity", "POST review_logs"] });
   await context.close();
   // The device is killed with the journal intact and reopened once the cloud takes writes again.
   context = await browser.newContext({ ...PHONE, storageState: pendingState });

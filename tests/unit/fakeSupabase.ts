@@ -7,7 +7,7 @@ import type { ProfileRow, RemoteSnapshot } from "@/lib/sync";
 type Row = Record<string, unknown>;
 export type FakeDb = RemoteSnapshot & { review_logs: Row[] };
 /** `verb` is the HTTP method the real client would send (used for fail/hold labels); `action` is what to do. */
-type Op = { verb: string; action: string; rows: Row[]; filters: { column: string; value: unknown }[] };
+type Op = { offset?: number; limit?: number; ignore?: boolean; verb: string; action: string; rows: Row[]; filters: { column: string; value: unknown }[] };
 type Listener = (event: string, session: { user: { id: string; email?: string } } | null) => void;
 
 const KEYS: Record<string, string[]> = {
@@ -61,6 +61,7 @@ export function createFakeSupabase() {
   };
   const tableOf = (db: FakeDb, table: string): Row[] => (db as unknown as Record<string, Row[]>)[{ profiles: "langs", user_languages: "langs", user_words: "words", user_cards: "cards", user_mnemonics: "mnemonics", custom_words: "customWords", texts: "texts", daily_activity: "activity", review_logs: "review_logs" }[table] ?? table];
   const matches = (row: Row, filters: Op["filters"]) => filters.every(({ column, value }) => {
+    if (Array.isArray(row[column]) && typeof value === "string") return "{" + row[column].join(",") + "}" === value;
     if (value === "not-null") return row[column] !== null && row[column] !== undefined;
     return Array.isArray(value) ? value.includes(String(row[column])) : row[column] === value;
   });
@@ -85,11 +86,16 @@ export function createFakeSupabase() {
     if (!KEYS[table]) return { data: null, error: { message: `relation "${table}" does not exist` } };
     const key = KEYS[table]!;
     const selected = rows.filter((row) => matches(row, op.filters));
-    if (op.action === "SELECT") return { data: objectWanted ? selected[0] ?? null : selected, error: null };
+    if (op.action === "SELECT") return { data: JSON.parse(JSON.stringify(objectWanted ? selected[0] ?? null : selected.slice(op.offset, op.limit))), error: null };
+    if (op.verb === "PATCH") {
+      for (const row of selected) Object.assign(row, op.rows[0], { updated_at: "write-" + ++counter });
+      return { data: selected, error: null };
+    }
     if (op.action === "UPSERT") {
       const result: Row[] = [];
       for (const row of op.rows) {
         const index = rows.findIndex((existing) => sameKey(existing, row, key));
+        if (index >= 0 && op.ignore) continue;
         const next: Row = { ...row, user_id: user.id };
         if (index >= 0) rows[index] = { ...rows[index]!, ...next, updated_at: new Date().toISOString() };
         else rows.push({ ...next, created_at: next.created_at ?? new Date().toISOString(), updated_at: new Date().toISOString() });
@@ -110,19 +116,21 @@ export function createFakeSupabase() {
     from(table: string) {
       const op: Op = { verb: "", action: "", rows: [], filters: [] };
       const q: Record<string, unknown> = {
-        upsert: (rows: unknown) => { op.verb = "POST"; op.action = "UPSERT"; op.rows = Array.isArray(rows) ? rows as Row[] : [rows as Row]; return q; },
+        upsert: (rows: unknown, options?: { ignoreDuplicates?: boolean }) => { op.ignore = options?.ignoreDuplicates; op.verb = "POST"; op.action = "UPSERT"; op.rows = Array.isArray(rows) ? rows as Row[] : [rows as Row]; return q; },
         insert: (rows: unknown) => { op.verb = "POST"; op.action = "UPSERT"; op.rows = Array.isArray(rows) ? rows as Row[] : [rows as Row]; return q; },
         update: (row: unknown) => { op.verb = "PATCH"; op.action = "UPSERT"; op.rows = [row as Row]; return q; },
         delete: () => { op.verb = "DELETE"; op.action = "DELETE"; return q; },
         eq: (column: string, value: unknown) => { op.filters.push({ column, value }); return q; },
         in: (column: string, value: unknown[]) => { op.filters.push({ column, value }); return q; },
         not: (column: string, _operator: string, value: unknown) => { op.filters.push({ column, value: value === null ? "not-null" : value }); return q; },
+        is: (column: string, value: unknown) => { op.filters.push({ column, value }); return q; },
+        range: (offset: number, end: number) => { op.offset = offset; op.limit = end + 1; return q; },
         order: () => q,
       };
       const user = () => state.session?.user ?? { id: "anonymous" };
       const run = () => execute(user(), table, op, false);
       const runOne = () => execute(user(), table, op, true);
-      q.select = () => { op.verb = "GET"; op.action = "SELECT"; return q; };
+      q.select = () => { if (!op.verb) { op.verb = "GET"; op.action = "SELECT"; } return q; };
       q.maybeSingle = async () => runOne();
       q.single = async () => runOne();
       q.then = (onFulfilled: (value: unknown) => unknown, onRejected: (value: unknown) => unknown) => run().then(onFulfilled, onRejected);
@@ -132,7 +140,10 @@ export function createFakeSupabase() {
       getSession: async () => ({ data: { session: state.session ? { user: state.session.user, access_token: "token", refresh_token: "refresh" } : null }, error: null }),
       onAuthStateChange: (callback: Listener) => {
         state.listeners.add(callback);
-        setTimeout(() => callback("INITIAL_SESSION", state.session), 0);
+        // Capture the initial session at subscription. A later sign-in must
+        // not be re-emitted as a second, delayed INITIAL_SESSION.
+        const initial = state.session;
+        queueMicrotask(() => { if (state.listeners.has(callback)) callback("INITIAL_SESSION", initial); });
         return { data: { subscription: { unsubscribe: () => state.listeners.delete(callback) } } };
       },
     },
@@ -164,6 +175,7 @@ export function createFakeSupabase() {
       const index = cards.findIndex((row) => row.word_id === wordId && row.card_type === type);
       const state_ = { due, stability: 12, difficulty: 5, elapsed_days: 4, scheduled_days: 5, reps, lapses: 0, state: 2, last_review: laterReview };
       const row = index >= 0 ? { ...cards[index]!, fsrs_state: { ...(cards[index]!.fsrs_state as Row), ...state_ }, due_at: due } : { user_id: userId, language: "ja", word_id: wordId, card_type: type, fsrs_state: state_, due_at: due, lapses: 0 };
+      Object.assign(row, { payload: { rev: Date.parse(laterReview), dev: "device-b" }, updated_at: "cloud-" + ++counter });
       if (index >= 0) cards[index] = row; else cards.push(row);
     },
   };
