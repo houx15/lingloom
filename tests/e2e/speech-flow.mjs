@@ -38,6 +38,18 @@ try {
   // builds the utterance and handles all playback and UI transitions.
   await page.addInitScript(() => {
     window.spoken = [];
+    window.abortedSpeech = 0;
+    const fetch = window.fetch.bind(window);
+    window.fetch = async (input, options) => {
+      try {
+        return await fetch(input, options);
+      } catch (error) {
+        if (String(input.url ?? input).endsWith("/functions/v1/speech") && error.name === "AbortError") {
+          window.abortedSpeech++;
+        }
+        throw error;
+      }
+    };
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class {
       constructor(text) { this.text = text; }
     } });
@@ -60,9 +72,23 @@ try {
   await page.mouse.up();
   await phase(all, "loading");
   await phase(sentence, "loading");
+  await until(() => page.evaluate(() => window.spoken.length), { label: "native speech pending" });
   await shot("03-loading");
-  await all.evaluate((el) => { el.click(); el.click(); });
-  await sentence.evaluate((el) => el.click());
+  assert.match(await all.getAttribute("aria-label"), /取消/);
+  assert.equal(await all.getAttribute("aria-disabled"), null);
+  await all.tap();
+  await phase(all, "idle");
+  await phase(sentence, "idle");
+  await page.evaluate(() => {
+    const cancelled = window.spoken.shift();
+    cancelled.onstart();
+    cancelled.onend();
+  });
+  assert.equal(await page.evaluate(() => window.spoken.length), 0);
+  await phase(all, "idle");
+  await shot("03-cancelled");
+  await all.tap();
+  await until(() => page.evaluate(() => window.spoken.length), { label: "native speech retry" });
   assert.deepEqual(await page.evaluate(() => window.spoken.map((u) => [u.text, u.lang, u.voice.lang])),
     [["わたしはまいあさコーヒーをのみます。", "ja-JP", "ja-JP"]]);
   await page.evaluate(() => {
@@ -91,8 +117,19 @@ try {
   assert.equal(await page.evaluate(() => window.spoken.length), 3);
   await shot("06-stopped");
 
-  // Use a real signed-in SDK request on loopback. Hold it while tapping again,
-  // then return a short silent WAV for the browser media element to play.
+  await page.getByText("コーヒー", { exact: true }).first().tap();
+  const word = page.getByRole("dialog").locator("button[data-speech]");
+  await word.tap();
+  await phase(word, "loading");
+  await until(() => page.evaluate(() => window.spoken.length === 4), { label: "word speech pending" });
+  assert.equal(await page.evaluate(() => window.spoken.at(-1).text), "コーヒー");
+  await shot("06-word-loading");
+  await word.tap();
+  await phase(word, "idle");
+  assert.equal(await page.evaluate(() => window.spoken.length), 4);
+
+  // Hold the signed-in SDK request until the second tap aborts the actual
+  // fetch. A deliberate retry gets a silent WAV for the media element.
   const email = "speech@example.com";
   const password = "local-test-only";
   await double.control("/__control/user", { email, password, onboarded: true });
@@ -116,15 +153,23 @@ try {
   await sentence.tap();
   await until(() => requests.length, { label: "cloud speech request", timeout: 6000 });
   await phase(sentence, "loading");
-  await sentence.evaluate((el) => { el.click(); el.click(); });
   await shot("07-cloud-loading");
+  await sentence.tap();
+  await phase(sentence, "idle");
+  await phase(all, "idle");
+  await until(() => page.evaluate(() => window.abortedSpeech === 1), { label: "speech fetch aborted" });
+  assert.equal(requests.length, 1);
+  await shot("07-cloud-cancelled");
   release();
+  await sentence.tap();
   await phase(sentence, "playing");
   await shot("08-cloud-playing");
   await phase(sentence, "idle");
-  assert.deepEqual(requests, [{ op: "tts", lang: "ja", text: "わたしはまいあさコーヒーをのみます。", speed: 0.95 }]);
+  const expected = { op: "tts", lang: "ja", text: "わたしはまいあさコーヒーをのみます。", speed: 0.95 };
+  assert.deepEqual(requests, [expected, expected]);
+  assert.equal(await page.evaluate(() => window.spoken.length), 0);
   assert.deepEqual(errors, []);
-  console.log("PASS one cloud request, annotated kana with furigana hidden, no page errors");
+  console.log("PASS one aborted fetch, one deliberate retry, no fallback, no page errors");
 } finally {
   await browser.close();
   await double.close();

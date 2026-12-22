@@ -75,6 +75,16 @@ describe("speech uses the Japanese sentence reading independently of the display
     expect(sentenceText(sample, "ja")).toBe("私は毎朝コーヒーを飲みます。");
   });
 
+  it.each([
+    ["コーヒー", "こーひー"], ["モモ", "もも"], ["アイス・ティー", "あいすてぃー"],
+  ])("preserves %s on word buttons and in annotated sentences", (word, reading) => {
+    expect(spokenWord(word, "ja", reading)).toBe(word);
+    const sentence: Sentence = { tokens: [
+      { s: word, ruby: [[word, reading]] }, { s: "を" }, { s: "買う", ruby: [["買", "か"], ["う"]] },
+    ], tr };
+    expect(sentenceText(spokenSentence(sentence, "ja"), "ja")).toBe(word + "をかう");
+  });
+
   it("uses kana for dictionary words without substituting a conjugated reading for the lemma", () => {
     expect(spokenWord("喫茶店", "ja", "きっさてん")).toBe("きっさてん");
     expect(spokenWord("飲む", "ja", "のみ")).toBe("飲む");

@@ -27,13 +27,10 @@ export function useSpeechPlayback(trackWords = false) {
       index = active.index;
       chain = active.chain;
     }
-    if (active.index === index || chain) {
-      // Guard the request synchronously, even before React renders the spinner.
-      if (active.phase === "loading") return;
-      if (active.phase === "playing") {
-        stopSpeaking();
-        return;
-      }
+    // A second tap cancels even before React renders the loading state.
+    if ((active.index === index || chain) && (active.phase === "loading" || active.phase === "playing")) {
+      stopSpeaking();
+      return;
     }
     function start(i: number) {
       speak(lines[i], lang, rate, (stopped) => {
@@ -72,9 +69,8 @@ export function SpeechControl({ phase, onClick, label, size, className, showLabe
       data-speech={phase}
       aria-label={title}
       aria-busy={loading}
-      aria-disabled={loading}
       title={title}
-      onClick={() => { if (!loading) onClick(); }}
+      onClick={onClick}
       className={clsx(
         className,
         "touch-manipulation transition-transform active:scale-90 active:brightness-75",
@@ -82,7 +78,10 @@ export function SpeechControl({ phase, onClick, label, size, className, showLabe
         playing && "!bg-sound-ink !text-surface",
       )}
     >
-      <Icon aria-hidden size={size} className={clsx(loading && "animate-spin", playing && "fill-current")} />
+      <span aria-hidden className="relative inline-grid shrink-0 place-items-center">
+        <Icon size={size} className={clsx(loading && "animate-spin", playing && "fill-current")} />
+        {loading && <Square size={Math.round(size * 0.4)} className="absolute fill-current" />}
+      </span>
       {showLabel && title}
       <span className="sr-only" role="status">{phase === "idle" ? "" : playing ? t("playingAudio") : title}</span>
     </button>

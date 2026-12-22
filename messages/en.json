@@ -242,7 +242,7 @@
   },
   "reader": {
     "tip": "Tap any word for meaning and sound; shaded words are new.",
-    "loadingAudio": "Loading audio",
+    "loadingAudio": "Cancel loading",
     "playingAudio": "Playing audio",
     "retryAudio": "Failed. Retry",
     "playAll": "Play all",

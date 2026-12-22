@@ -38,6 +38,7 @@ export function activeTokenIndexes(
 // lemma. Keep one output token per input token so kana offsets can highlight
 // the corresponding kanji without changing the text shown or used for lookup.
 const kana = /^[\p{Script=Hiragana}\p{Script=Katakana}ー゙゚]+$/u;
+const katakana = /^[\p{Script=Katakana}ー・゙゚]+$/u;
 
 export function spokenSentence(sentence: Sentence, lang: LangCode): Sentence {
   if (lang !== "ja") return sentence;
@@ -46,14 +47,16 @@ export function spokenSentence(sentence: Sentence, lang: LangCode): Sentence {
     tokens: sentence.tokens.map((token) => {
       const segments = token.ruby;
       if (!segments?.length || segments.map(([base]) => base).join("") !== token.s) return token;
-      const s = segments.map(([base, reading]) => reading && kana.test(reading) ? reading : base).join("");
+      const s = segments.map(([base, reading]) =>
+        reading && kana.test(reading) && !katakana.test(base) ? reading : base
+      ).join("");
       return { ...token, s };
     }),
   };
 }
 
 export function spokenWord(text: string, lang: LangCode, reading?: string): string {
-  if (lang !== "ja" || !reading || !kana.test(reading)) return text;
+  if (lang !== "ja" || !/\p{Script=Han}/u.test(text) || !reading || !kana.test(reading)) return text;
   // Generated vocabulary can carry an inflected surface reading for a lemma.
   const ending = text.match(/[ぁ-ゖ]+$/u)?.[0];
   return ending && !reading.endsWith(ending) ? text : reading;

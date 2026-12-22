@@ -489,6 +489,23 @@ describe("speech playback lifecycle", () => {
     expect(ended).toHaveBeenCalledOnce();
   });
 
+  it("cancels before native speech starts without advancing or reporting a timeout", async () => {
+    const api = stubSpeechApis();
+    const { speak, stopSpeaking } = await freshSpeech();
+    vi.useFakeTimers();
+    const phases: string[] = [];
+    const ended = vi.fn();
+    speak("いえ", "ja", 1, ended, undefined, (phase) => phases.push(phase));
+    api.cancel.mockClear();
+    stopSpeaking();
+    expect(api.cancel).toHaveBeenCalledOnce();
+    api.utterances[0].onstart?.();
+    api.utterances[0].onend?.();
+    vi.advanceTimersByTime(40_000);
+    expect(phases).toEqual(["loading", "idle"]);
+    expect(ended.mock.calls).toEqual([[true]]);
+  });
+
   it("reports silent engine startup failure instead of spinning forever", async () => {
     const api = stubSpeechApis();
     const { speak } = await freshSpeech();
