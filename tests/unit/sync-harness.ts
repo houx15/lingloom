@@ -11,8 +11,10 @@ export const USER = "11111111-1111-4111-8111-111111111111";
 export const OTHER = "22222222-2222-4222-8222-222222222222";
 export const TEXT_COFFEE = "33333333-3333-4333-8333-333333333333";
 export const TEXT_CAT = "44444444-4444-4444-8444-444444444444";
-export const DAY = "2026-12-21";
-export const T0 = Date.parse(`${DAY}T13:00:00.000Z`);
+// "Today" on the machine running the tests: the app stamps activity with the real local date.
+const today = new Date();
+export const DAY = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+export const T0 = Date.parse(`${DAY}T00:30:00.000Z`);
 const MINUTE = 60_000;
 
 export const text = (id: string, textId: string, topic: string, at: number): LibraryEntry =>
