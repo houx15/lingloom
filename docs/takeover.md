@@ -33,7 +33,8 @@
 - AI 文本生成：`supabase/functions/generate`。需要登录用户、公网可达的 `ANALYZER_URL`、以及 `LLM_API_KEY` 加 `LLM_FORMAT` / `LLM_BASE_URL` / `LLM_MODEL`（OpenAI 或 Anthropic 兼容，DashScope 走 OpenAI 兼容）。缺任何一样，前端会退回示例文本并显示“暂时无法生成文本”。
 - 问 AI、写作批改、情景对话：`supabase/functions/ai`。未登录或失败时分别退回预设回答、示例批改、示例脚本，界面上的“示例”徽标就是这种情况。
 - 云端语音（火山引擎 TTS / 语音识别）：`supabase/functions/speech`。未登录时用浏览器自带的语音合成。
-- 云端同步规则见 `implementation-notes.md` 的 “The merge rule”。请先在 Supabase 上应用 `supabase/migrations/20261222000000_card_monotonic.sql`，再切换设备。迁移会保护复习记录，阻止旧客户端直接删除卡片，不影响删除整个账号。GitHub Pages 不会自动执行数据库迁移。
+- 云端同步规则见 `implementation-notes.md` 的 “The merge rule”。发布前备份数据库，关闭旧页面并保留浏览器数据。先在 SQL 编辑器运行 `supabase/preflight/20261222000000_card_monotonic.sql`，结果必须为 0。若有异常，先核实时间并转换成 UTC。确认只有这次迁移待执行，再在 Supabase 上应用 `supabase/migrations/20261222000000_card_monotonic.sql`，再切换设备。迁移会保护复习记录，阻止旧客户端直接删除卡片，不影响删除整个账号。GitHub Pages 不会自动执行数据库迁移。
+- 先用原来有学习记录的设备打开新版。它会一次性合并旧版已登录账号的本地进度。看到“进度已同步”后，再切换设备并检查词汇、主题、分钟数和待复习卡片。请开启系统自动校时，复习日期依赖设备时间。多台设备同时离线时，同一天同一语言的各项计数取较大值，不会相加。
 - 纠错卡（E 卡型）：复习界面和排程都有，但没有生成纠错卡的功能。原型的做法是塞一张写死的示例卡；本次改成只对已经排过这张卡的老用户显示。
 - 学习提醒：开关只保存偏好，没有任何通知实现。
 

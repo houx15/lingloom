@@ -100,6 +100,8 @@ export type DoneByDate = {
 
 export type AppState = {
   ownerId: string | null;
+  /** Main predates the journal. Import this owner's unconfirmed progress once. */
+  legacyUnjournaled: boolean;
   onboarded: boolean;
   uiLang: UiLang;
   displayName: string;
@@ -158,6 +160,7 @@ export const todayKey = () => localDateKey(new Date());
 
 const initial = {
   ownerId: null,
+  legacyUnjournaled: false,
   onboarded: false,
   uiLang: "zh" as UiLang,
   displayName: "",
@@ -347,7 +350,20 @@ export const useApp = create<AppState>()(
       seeTip: (k) => set((s) => ({ tipsSeen: { ...s.tipsSeen, [k]: true } })),
       reset: () => set({ ...initial }),
     }),
-    { name: "lingloom-v1", storage: createJSONStorage(() => localStorage) },
+    {
+      name: "lingloom-v1",
+      storage: createJSONStorage(() => localStorage),
+      version: 1,
+      migrate: (persisted, version) => {
+        // The pre-release journal build also wrote version 0, but had a device
+        // id. Its clean rows must still follow the cloud, including deletions.
+        const saved = persisted as AppState;
+        if (version === 0 && saved.ownerId && !saved.deviceId) {
+          return { ...saved, legacyUnjournaled: true };
+        }
+        return saved;
+      },
+    },
   ),
 );
 

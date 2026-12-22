@@ -315,6 +315,23 @@ describe("work in progress and pending work across sign-out", () => {
     expect(local().outbox[USER]).toBeUndefined();
   });
 
+  it("replays an accepted log once without collapsing separate taps at the same time", async () => {
+    seedCloud(fake, USER, studied({ ownerId: USER }));
+    apply({ ...studied({ ownerId: USER }), outbox: {} });
+    fake.resume(USER);
+    const engine = track(await launch(fake));
+    rate("yomu", "K", Rating.Again, T0 + 60_000);
+    const pending = structuredClone(local().outbox[USER]!.reviewLogs);
+    await engine.flush();
+    expect(fake.db(USER).review_logs).toHaveLength(1);
+    // Resume from the last persisted journal as if the first response was lost.
+    apply({ ...local(), outbox: { [USER]: { reviewLogs: pending } } });
+    rate("yomu", "K", Rating.Good, T0 + 60_000);
+    await engine.flush();
+    expect(fake.db(USER).review_logs.map((row) => row.rating)).toEqual([Rating.Again, Rating.Good]);
+    expect(local().outbox[USER]?.reviewLogs).toBeUndefined();
+  });
+
   it("retries a failed review log until the cloud takes it", async () => {
     seedCloud(fake, USER, studied({ ownerId: USER }));
     apply({ ...studied({ ownerId: USER }), outbox: {} });
@@ -558,6 +575,126 @@ describe("backup and preference intent", () => {
     await flight;
     expect(fake.db(USER).profile?.silent_default).toBe(false);
     expect(fake.db(USER).langs[0].daily_new_limit).toBe(10);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+});
+
+describe("upgrading signed-in main storage", () => {
+  async function hydrateV0(state: ReturnType<typeof studied>, hasJournal = false) {
+    const blob = JSON.parse(JSON.stringify(state));
+    delete blob.legacyUnjournaled;
+    if (!hasJournal) {
+      delete blob.deviceId;
+      delete blob.outbox;
+      for (const row of [...blob.cards, ...blob.library]) {
+        delete row.rev;
+        delete row.dev;
+      }
+    }
+    localStorage.setItem("lingloom-v1", JSON.stringify({ version: 0, state: blob }));
+    await useApp.persist.rehydrate();
+  }
+
+  const ahead = () => {
+    const device = studied({ ownerId: USER });
+    device.cards.push(card("neko", "R1"));
+    device.wordStatus["ja:neko"] = "learning";
+    device.wordStatus["ja:mise"] = "mastered";
+    device.langs[0].theme = 9;
+    device.doneByDate[DAY].minutes = 25;
+    device.doneByDate[DAY].minutesByLang = { ja: 25 };
+    return device;
+  };
+
+  it("imports the extra card, word, mastery, theme and 15 minutes once, then honors cloud absence", async () => {
+    seedCloud(fake, USER, studied({ ownerId: USER, displayName: "Account", anchor: 15 }));
+    await hydrateV0(ahead());
+    fake.resume(USER);
+    const engine = track(await launch(fake));
+    const cloud = fake.db(USER);
+    expect(local().cards).toHaveLength(6);
+    expect(cloud.cards).toHaveLength(6);
+    expect(local().wordStatus["ja:neko"]).toBe("learning");
+    expect(cloud.words).toHaveLength(6);
+    expect(cloud.words.find((row) => row.word_id === "mise")?.status).toBe("mastered");
+    expect([minutes(), cloud.activity[0].minutes]).toEqual([25, 25]);
+    expect([local().langs[0].theme, cloud.langs[0].theme_no]).toEqual([9, 9]);
+    expect(local()).toMatchObject({ displayName: "Account", anchor: 15, outbox: {}, legacyUnjournaled: false });
+    expect(JSON.parse(localStorage.getItem("lingloom-v1")!).version).toBe(1);
+
+    engine.stop();
+    cloud.cards = cloud.cards.filter((row) => row.word_id !== "neko");
+    cloud.words = cloud.words.filter((row) => row.word_id !== "neko");
+    fake.state.log.length = 0;
+    await useApp.persist.rehydrate();
+    track(await launch(fake));
+    expect(local().cards).toHaveLength(5);
+    expect(local().wordStatus["ja:neko"]).toBeUndefined();
+    expect(fake.writes()).toHaveLength(0);
+  });
+
+  it("does not write over an account that is already ahead", async () => {
+    const cloud = ahead();
+    cloud.langs[0].dailyLimit = 15;
+    seedCloud(fake, USER, cloud);
+    await hydrateV0(studied({ ownerId: USER }));
+    fake.resume(USER);
+    track(await launch(fake));
+    expect(local().cards).toHaveLength(6);
+    expect(local().wordStatus["ja:mise"]).toBe("mastered");
+    expect(local().langs[0]).toMatchObject({ theme: 9, dailyLimit: 15 });
+    expect(minutes()).toBe(25);
+    expect(fake.writes()).toHaveLength(0);
+  });
+
+  it("recognizes a clean pre-version PR device by its device id", async () => {
+    seedCloud(fake, USER, studied({ ownerId: USER }));
+    await hydrateV0(ahead(), true);
+    fake.resume(USER);
+    track(await launch(fake));
+    expect(local().cards).toHaveLength(5);
+    expect(local().wordStatus["ja:neko"]).toBeUndefined();
+    expect(minutes()).toBe(10);
+    expect(fake.writes()).toHaveLength(0);
+  });
+
+  it("keeps an unimported owner through a failed pull, restart, sign-out and different account", async () => {
+    seedCloud(fake, USER, studied({ ownerId: USER }));
+    await hydrateV0(ahead());
+    fake.resume(USER);
+    fake.fail("GET profiles");
+    const first = track(await launch(fake));
+    first.stop();
+    await useApp.persist.rehydrate();
+    const engine = track(await launch(fake));
+    await fake.signOut();
+    fake.repair();
+    await fake.signIn(OTHER);
+    await engine.idle();
+    expect(fake.db(OTHER).cards).toHaveLength(0);
+    expect(local().ownerId).toBe(OTHER);
+    await fake.signIn(USER);
+    await engine.idle();
+    expect(fake.db(USER).cards).toHaveLength(6);
+    expect(fake.db(USER).activity[0].minutes).toBe(25);
+    expect(local().outbox[USER]).toBeUndefined();
+  });
+
+  it("converts the import to durable exact-key retries when the first writes fail", async () => {
+    seedCloud(fake, USER, studied({ ownerId: USER }));
+    await hydrateV0(ahead());
+    fake.resume(USER);
+    fake.fail("POST user_cards", "POST user_words", "PATCH daily_activity");
+    const engine = track(await launch(fake));
+    expect(local().outbox[USER]?.cards?.upsert.map((e) => e.key)).toEqual(["ja:neko:R1"]);
+    expect(local().legacyUnjournaled).toBe(false);
+    engine.stop();
+    await useApp.persist.rehydrate();
+    fake.repair();
+    track(await launch(fake));
+    expect(fake.db(USER).cards).toHaveLength(6);
+    expect(fake.db(USER).words).toHaveLength(6);
+    expect(fake.db(USER).activity[0].minutes).toBe(25);
     expect(local().outbox[USER]).toBeUndefined();
   });
 });

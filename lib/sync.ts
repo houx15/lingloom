@@ -620,8 +620,15 @@ export async function pushOutbox(userId: string, plan: PushPlan, logs: PlannedRo
     jobs.push((async () => {
       try {
         if (!supabase) return;
-        const { error } = await supabase.from("review_logs").insert(logs.map((entry) => entry.row));
-        checkError(error);
+        const { error } = await supabase.from("review_logs").upsert(
+          logs.map(({ key, row }) => ({ ...row, client_event_id: key })),
+          { onConflict: "user_id,client_event_id", ignoreDuplicates: true },
+        );
+        // An old schema explicitly rejected the request before inserting rows.
+        // Never switch to an unkeyed insert on an ambiguous network failure.
+        if (error?.code === "PGRST204" && error.message.includes("client_event_id")) {
+          checkError((await supabase.from("review_logs").insert(logs.map((entry) => entry.row))).error);
+        } else checkError(error);
       } catch {
         failed.push("reviewLogs");
       }
@@ -753,26 +760,33 @@ export function reconcileSnapshot(userId: string, input: {
   established: boolean;
 }): { snapshot: RemoteSnapshot; pending: Outbox } {
   const { snapshot, local, journal, established } = input;
-  const rows = (slice: SyncSlice) => rowsForSlice(userId, slice, local);
+  // A signed-in main build had no durable record of failed writes. Treat its
+  // progress like a guest import once, retaining the real journal for edits
+  // made during this pull and preserving known cloud preferences.
+  const legacy = local.legacyUnjournaled;
+  const source = legacy ? { ...local, ...normalizedLocalIds(local) } : local;
+  const rows = (slice: SyncSlice) => rowsForSlice(userId, slice, source);
   /** This device changed the record and the cloud has not confirmed it yet. */
   const journaledKey = (slice: SyncSlice) => (mine: KeyedRow): boolean => isJournaled(journal, slice, mine.key);
+  const importKey = (slice: SyncSlice) => (mine: KeyedRow): boolean => legacy || isJournaled(journal, slice, mine.key);
   const always = (): boolean => true;
   const mergePending = (slice: "langs" | "wordStatus" | "doneByDate") =>
     (remote: Record<string, unknown>, mine: Record<string, unknown>) => {
       const base = journal?.[slice]?.upsert.find((item) => item.key === remoteRowKey(slice, mine))?.base;
       // An established account keeps its preferences when importing guest work.
-      return mergeProgress(slice, remote, mine, !journal && established && slice === "langs" ? mine : base);
+      const keepSettings = slice === "langs" && ((!journal && established) || (legacy && !base));
+      return mergeProgress(slice, remote, mine, keepSettings ? mine : base);
     };
 
   const merged: RemoteSnapshot = {
     profile: snapshot.profile,
-    langs: mergeRows("langs", rows("langs"), snapshot.langs, journal, { keepLocalOnly: journaledKey("langs"), keep: journaledKey("langs"), combine: mergePending("langs") }),
-    words: mergeRows("wordStatus", rows("wordStatus"), snapshot.words, journal, { keepLocalOnly: journaledKey("wordStatus"), keep: journaledKey("wordStatus"), combine: mergePending("wordStatus") }),
-    cards: mergeRows("cards", rows("cards"), snapshot.cards, journal, { keepLocalOnly: journaledKey("cards"), keep: (mine, remote) => localIsNewerCard(mine.row, remote) }),
-    mnemonics: mergeRows("userMnemonics", rows("userMnemonics"), snapshot.mnemonics, journal, { keepLocalOnly: journaledKey("userMnemonics"), keep: journaledKey("userMnemonics") }),
-    customWords: mergeRows("customWords", rows("customWords"), snapshot.customWords, journal, { keepLocalOnly: journaledKey("customWords"), keep: journaledKey("customWords") }),
+    langs: mergeRows("langs", rows("langs"), snapshot.langs, journal, { keepLocalOnly: importKey("langs"), keep: importKey("langs"), combine: mergePending("langs") }),
+    words: mergeRows("wordStatus", rows("wordStatus"), snapshot.words, journal, { keepLocalOnly: importKey("wordStatus"), keep: importKey("wordStatus"), combine: mergePending("wordStatus") }),
+    cards: mergeRows("cards", rows("cards"), snapshot.cards, journal, { keepLocalOnly: importKey("cards"), keep: (mine, remote) => localIsNewerCard(mine.row, remote) }),
+    mnemonics: mergeRows("userMnemonics", rows("userMnemonics"), snapshot.mnemonics, journal, { keepLocalOnly: importKey("userMnemonics"), keep: journaledKey("userMnemonics") }),
+    customWords: mergeRows("customWords", rows("customWords"), snapshot.customWords, journal, { keepLocalOnly: importKey("customWords"), keep: journaledKey("customWords") }),
     texts: mergeRows("library", rows("library"), snapshot.texts, journal, { keepLocalOnly: always, keep: journaledKey("library") }),
-    activity: mergeRows("doneByDate", rows("doneByDate"), snapshot.activity, journal, { keepLocalOnly: journaledKey("doneByDate"), keep: journaledKey("doneByDate"), combine: mergePending("doneByDate") }),
+    activity: mergeRows("doneByDate", rows("doneByDate"), snapshot.activity, journal, { keepLocalOnly: importKey("doneByDate"), keep: importKey("doneByDate"), combine: mergePending("doneByDate") }),
   };
   if (snapshot.profile) {
     const remote = snapshot.profile as unknown as Record<string, unknown>;
@@ -828,7 +842,7 @@ function pendingChanges(remote: RemoteSnapshot, merged: RemoteSnapshot, journal:
 
 // ---- lifecycle: startup, sign-in, guest data, account switch, sign-out -----
 
-const SNAPSHOT_KEYS = ["displayName", "uiLang", "onboarded", "activeLang", "pinnedLang", "anchor", "sessionsPerDay", "silent", "autoAdjust", "reminder", "reminderTime", "furigana", "showStress", "showSilent", "showGender", "fontScale", "recentTopics", "tipsSeen", "langs", "wordStatus", "library", "doneByDate", "cards", "userMnemonics", "customWords", "generatedTexts", "wordMemoryActive", "session"] as const satisfies readonly (keyof AppState)[];
+const SNAPSHOT_KEYS = ["legacyUnjournaled", "displayName", "uiLang", "onboarded", "activeLang", "pinnedLang", "anchor", "sessionsPerDay", "silent", "autoAdjust", "reminder", "reminderTime", "furigana", "showStress", "showSilent", "showGender", "fontScale", "recentTopics", "tipsSeen", "langs", "wordStatus", "library", "doneByDate", "cards", "userMnemonics", "customWords", "generatedTexts", "wordMemoryActive", "session"] as const satisfies readonly (keyof AppState)[];
 
 /** A fresh guest dataset that keeps every owner's journal and this device's id. */
 export function freshGuest(from: SyncState): Partial<AppState> {
@@ -837,7 +851,7 @@ export function freshGuest(from: SyncState): Partial<AppState> {
 
 /** True when this dataset holds something the cloud does not have yet. */
 export function needsSnapshot(state: SyncState): boolean {
-  return outboxCount(journalFor(state.outbox, state.ownerId)) > 0
+  return state.legacyUnjournaled || outboxCount(journalFor(state.outbox, state.ownerId)) > 0
     || Object.keys(state.generatedTexts).length > 0
     || state.session !== null;
 }
@@ -970,6 +984,8 @@ export function commitReconciliation(plan: ReconcilePlan, apply: (partial: Parti
     ...localFromRemote(plan.userId, plan.snapshot, plan.mode === "switch" ? {} : state.doneByDate),
     ...plan.restore,
     ownerId: plan.userId,
+    // Commit the one-time import and its retry journal in the same persisted write.
+    legacyUnjournaled: false,
     outbox,
     settingsChoice: plan.settingsChoice || (plan.mode === "owner" ? Boolean(state.settingsChoice) : false),
   });

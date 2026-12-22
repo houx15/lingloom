@@ -65,10 +65,11 @@ export function mergeProgress(slice: ProgressSlice, remote: Row, mine: Row, base
 }
 
 /** Read a complete, stable key order even beyond PostgREST's per-request row cap. */
-export async function readRows(userId: string, table: string, keys: string[], savedOnly = false): Promise<Row[]> {
+export async function readRows(userId: string, table: string, keys: string[], savedOnly = false, match?: Row): Promise<Row[]> {
   const rows: Row[] = [];
   for (;;) {
     let query = supabase!.from(table).select("*", { count: "exact" }).eq("user_id", userId);
+    if (match) for (const key of keys) query = query.eq(key, match[key]);
     if (savedOnly) query = query.not("saved_at", "is", null);
     for (const key of keys) query = query.order(key);
     const { data, error, count } = await query.range(rows.length, rows.length + 499);
@@ -93,7 +94,10 @@ export async function pushProgress(
 ) {
   const { table, keys } = tables[slice];
   const keyOf = (row: Row) => keys.map((key) => row[key]).join(":");
-  const remote = new Map((await readProgress(userId, slice)).map((row) => [keyOf(row), row]));
+  // A single rating should only read the affected record. Keep one paginated
+  // scan for batches and removals, which may have no original row.
+  const match = part.upsert.length === 1 && !part.remove.length ? part.upsert[0]?.row : undefined;
+  const remote = new Map((await readRows(userId, table, keys, false, match)).map((row) => [keyOf(row), row]));
   const confirmed: Confirmation[] = [];
   const additions: PlannedRow[] = [];
   const changed = async (item: JournalEntry, kind: "upsert" | "remove") => {

@@ -37,7 +37,7 @@ export function hasProgress(state: Record<string, unknown>, outbox: Outbox): boo
     if (value && typeof value === "object") return Object.keys(value).length;
     return 0;
   };
-  return Boolean(outbox && Object.keys(outbox).length) || state.session != null
+  return state.legacyUnjournaled === true || Boolean(outbox && Object.keys(outbox).length) || state.session != null
     || ["generatedTexts"].some((key) => count(key) > 0);
 }
 

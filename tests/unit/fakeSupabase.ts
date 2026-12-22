@@ -80,7 +80,10 @@ export function createFakeSupabase() {
       return { data: objectWanted ? db.profile : [db.profile], error: null };
     }
     if (table === "review_logs") {
-      for (const row of op.rows) rows.push({ id: ++counter, reviewed_at: new Date().toISOString(), ...row });
+      for (const row of op.rows) {
+        if (op.ignore && row.client_event_id && rows.some((r) => r.client_event_id === row.client_event_id)) continue;
+        rows.push({ id: ++counter, reviewed_at: new Date().toISOString(), ...row });
+      }
       return { data: objectWanted ? rows.at(-1) : op.rows, error: null };
     }
     if (!KEYS[table]) return { data: null, error: { message: `relation "${table}" does not exist` } };

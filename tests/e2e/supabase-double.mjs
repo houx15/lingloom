@@ -153,12 +153,14 @@ export function startDouble({ port = 4390, host = "127.0.0.1" } = {}) {
       const upsert = prefer.includes("resolution=merge-duplicates");
       const result = [];
       if (table === "review_logs") {
-        // Append-only: every insert is a new row with a generated id.
-        const inserted = body.map((row) => {
+        const inserted = [];
+        for (const row of body) {
+          if (prefer.includes("resolution=ignore-duplicates") && row.client_event_id &&
+              state.tables.review_logs.some((r) => r.user_id === user.id && r.client_event_id === row.client_event_id)) continue;
           const full = { reviewed_at: new Date().toISOString(), ...row, user_id: user.id, id: ++counter };
           state.tables.review_logs.push(full);
-          return full;
-        });
+          inserted.push(full);
+        }
         return json(response, 201, objectWanted ? inserted[0] : representation ? inserted : undefined);
       }
       for (const row of body) {

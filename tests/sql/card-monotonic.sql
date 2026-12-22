@@ -40,6 +40,9 @@ begin
   assert (select grade = 'successor' from ratings);
   assert (select revision = 1767225600123 from public.card_version('{"last_review":"2026-01-01T00:00:00.123456Z"}', null));
   assert (select not rated from public.card_version('{"last_review":"2026-02-31T00:00:00Z"}', null));
+  assert (select not rated from public.card_version('{"last_review":"2026-12-20T10:00:00+00:00"}', null));
+  assert exists (select from pg_index where indexrelid = 'public.review_logs_owner_event'::regclass
+    and indrelid = 'public.review_logs'::regclass and indisvalid and indisunique);
   assert exists (select from pg_trigger where tgrelid = 'public.user_cards'::regclass and tgname = 'user_cards_keep_newer' and tgenabled = 'O');
 end $$;
 rollback;

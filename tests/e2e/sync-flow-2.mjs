@@ -358,7 +358,17 @@ try {
   await click(page, "回到今日");
   await page.waitForURL(/\/today/, { timeout: 30_000 });
   await until(async () => (await db()).review_logs.length === logsBefore + answers, { label: "review logs written", timeout: 60_000 });
+  // Logs and schedules are independent writes. The log response can arrive
+  // first, before the last card is updated or even inserted.
+  await until(async () => {
+    const current = await store(page);
+    return current.ownerId && !current.outbox[current.ownerId];
+  }, { label: "all review writes confirmed", timeout: 60_000 });
   const logged = await db();
+  const rated = await store(page);
+  check(rated.cards.length === logged.user_cards.length && logged.user_cards.every((row) =>
+    rated.cards.some((card) => card.lang === row.language && card.wordId === row.word_id && card.type === row.card_type && card.card.reps === row.fsrs_state.reps)),
+  "every final schedule matches before reload");
   check(logged.review_logs.length === logsBefore + answers && logged.review_logs.slice(logsBefore).every((row) => row.target_id && row.rating >= 1 && row.reviewed_at), `${answers} review log rows reached the cloud`);
   check(logged.user_cards.every((row) => row.payload?.rev > 0 && row.fsrs_state?.last_review), "every cloud card carries its version");
   await shot(page, "r6-review-done");
@@ -368,6 +378,38 @@ try {
   const reloaded = await store(page);
   check(Object.entries(before).every(([key, reps]) => reloaded.cards.find((card) => `${card.wordId}:${card.type}` === key)?.card.reps === reps), "after a reload the device shows the same ratings");
   check((await db()).review_logs.length === logsBefore + answers, "the reload did not write the logs again");
+  // Recreate the storage shape of main, already signed in but without a
+  // journal. Its last session finished offline and never reached the server.
+  console.log("S1. Upgrading a signed-in main device with unsynced progress");
+  const seed = await context.storageState();
+  await context.close();
+  const blob = seed.origins.flatMap((origin) => origin.localStorage).find((item) => item.name === "lingloom-v1");
+  const legacy = JSON.parse(blob.value).state;
+  delete legacy.outbox;
+  delete legacy.deviceId;
+  delete legacy.legacyUnjournaled;
+  for (const record of [...legacy.cards, ...legacy.library]) {
+    delete record.rev;
+    delete record.dev;
+  }
+  legacy.cards.push({ ...legacy.cards[0], id: "ja:R1:upgrade-neko", wordId: "upgrade-neko", type: "R1" });
+  legacy.wordStatus["ja:upgrade-neko"] = "learning";
+  const activity = legacy.doneByDate[day];
+  activity.minutes += 15;
+  activity.minutesByLang.ja += 15;
+  blob.value = JSON.stringify({ state: legacy, version: 0 });
+  context = await browser.newContext({ ...PHONE, storageState: seed });
+  page = await openApp(context, DAY1 + 3 * 24 * 3600 * 1000);
+  watch(page, "S1");
+  await waitSynced(page);
+  const upgraded = await store(page);
+  const imported = await db();
+  check(upgraded.cards.some((card) => card.wordId === "upgrade-neko") && imported.user_cards.some((row) => row.word_id === "upgrade-neko"), "the local-only card reached the account");
+  check(upgraded.wordStatus["ja:upgrade-neko"] === "learning" && imported.user_words.some((row) => row.word_id === "upgrade-neko" && row.status === "learning"), "the local-only word reached the account");
+  check(upgraded.doneByDate[day].minutes === activity.minutes && imported.daily_activity.find((row) => row.date === day && row.language === "ja")?.minutes === activity.minutes, "the account kept the extra 15 minutes");
+  await page.reload();
+  await waitSynced(page);
+  check((await store(page)).legacyUnjournaled === false && (await db()).user_cards.length === logged.user_cards.length + 1, "the next launch has one extra card and no pending upgrade");
   await context.close();
 } catch (error) {
   report(`script stopped: ${String(error.message).split("\n").slice(0, 14).join(" | ").slice(0, 900)}`);

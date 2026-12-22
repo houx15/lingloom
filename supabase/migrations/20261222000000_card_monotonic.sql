@@ -35,6 +35,21 @@ begin
   return next;
 end $$;
 
+-- An offset timestamp can be valid ISO while looking unrated to the client.
+-- Check the actual comparator (including calendar validity) before enabling it.
+do $$
+begin
+  lock table public.user_cards in share row exclusive mode;
+  if exists (
+    select 1 from public.user_cards c
+    cross join lateral public.card_version(c.fsrs_state, c.payload) v
+    where c.fsrs_state ->> 'last_review' is not null and not v.rated
+  ) then
+    raise exception 'Non-canonical user_cards.last_review. Inspect and normalize to UTC before retrying.'
+      using errcode = '22007';
+  end if;
+end $$;
+
 create or replace function public.keep_newer_card() returns trigger
 language plpgsql set search_path = '' as $$
 declare
@@ -68,3 +83,9 @@ create trigger user_cards_keep_newer before insert or update on public.user_card
 drop policy if exists preserve_card_history on public.user_cards;
 create policy preserve_card_history on public.user_cards as restrictive
   for delete to authenticated using (false);
+
+-- A retry after a lost response must not duplicate a review. Old clients can
+-- still append rows without a key. Two taps at the same time are distinct.
+alter table public.review_logs add column if not exists client_event_id uuid;
+create unique index if not exists review_logs_owner_event
+  on public.review_logs (user_id, client_event_id);
