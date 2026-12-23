@@ -88,6 +88,16 @@
             "pos": "NOUN",
             "gap": 2
           }
+        ],
+        [
+          {
+            "s": "l'",
+            "pos": "DET"
+          },
+          {
+            "pos": "NOUN",
+            "gap": 2
+          }
         ]
       ]
     }
@@ -230,7 +240,10 @@
             "opt": true
           },
           {
-            "pos": "NOUN"
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
           }
         ],
         [
@@ -251,7 +264,10 @@
             "opt": true
           },
           {
-            "pos": "NOUN"
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ]
           }
         ]
       ]
@@ -278,12 +294,67 @@
               "VerbForm": "Fin"
             }
           }
+        ],
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "s_re": ".+(?:es|e|ons|ez|ent)",
+            "morph": {
+              "Tense": "",
+              "VerbForm": "Fin"
+            }
+          }
+        ],
+        [
+          {
+            "pos": "VERB",
+            "lemma_re": ".+er",
+            "s_re": ".+(?:es|e|ons|ez|ent)",
+            "morph": {
+              "Tense": "",
+              "VerbForm": ""
+            }
+          }
+        ],
+        [
+          {
+            "pos": [
+              "DET",
+              "NUM"
+            ]
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "dep": "nsubj",
+            "gap": 1
+          },
+          {
+            "lemma_re": ".+er",
+            "s_re": ".+ent",
+            "dep": "ROOT"
+          }
         ]
       ],
       "not": [
         [
           {
             "s_re": ".*(?:erai|irai|eras|iras|era|ira|erons|irons|erez|irez|eront|iront)$"
+          }
+        ],
+        [
+          {
+            "s_re": ".*(?:ais|ait|aient|ai|as|a|âmes|âtes|èrent)$",
+            "lemma_re": "(?!.*ayer$).+"
+          }
+        ],
+        [
+          {
+            "s_re": ".*y(?:ais|ait|aient|ions|iez|a|as|ai|âmes|âtes|èrent)$",
+            "lemma_re": ".+ayer"
           }
         ],
         [
@@ -298,6 +369,27 @@
               "renvoyer"
             ],
             "s_re": ".*rrons$"
+          }
+        ],
+        [
+          {
+            "pos": [
+              "DET",
+              "NUM"
+            ]
+          },
+          {
+            "pos": [
+              "NOUN",
+              "PROPN"
+            ],
+            "dep": "nsubj",
+            "gap": 1
+          },
+          {
+            "lemma": "aller",
+            "s_re": ".+ent",
+            "dep": "ROOT"
           }
         ]
       ]
@@ -347,6 +439,12 @@
           {
             "s": "-ce",
             "gap": 1
+          }
+        ],
+        [
+          {
+            "s": "?",
+            "pos": "PUNCT"
           }
         ]
       ]

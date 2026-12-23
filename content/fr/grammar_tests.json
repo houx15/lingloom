@@ -103,6 +103,10 @@
       {
         "s": "La rivière est ici.",
         "also": ["fr-01-etre"]
+      },
+      {
+        "s": "Nous attendons l'autobus.",
+        "also": []
       }
     ],
     "neg": [
@@ -293,6 +297,10 @@
       {
         "s": "Il habite dans une grande maison.",
         "also": ["fr-01-article","fr-04-er-present"]
+      },
+      {
+        "s": "Le vieux Québec reste vivant.",
+        "also": ["fr-01-gender"]
       }
     ],
     "neg": [
@@ -314,6 +322,18 @@
       },
       {
         "s": "Il habite dans une maison immense.",
+        "near": true
+      },
+      {
+        "s": "Le rideau rouge cache la fenêtre.",
+        "near": true
+      },
+      {
+        "s": "Une carte ancienne repose sur la table.",
+        "near": true
+      },
+      {
+        "s": "Le vélo électrique attend dehors.",
         "near": true
       }
     ]
@@ -339,6 +359,22 @@
       {
         "s": "Les enfants jouent dans la cour.",
         "also": ["fr-01-article"]
+      },
+      {
+        "s": "Deux amis discutent dans le jardin.",
+        "also": ["fr-01-article","fr-06-number"]
+      },
+      {
+        "s": "Le guide détaille le programme.",
+        "also": ["fr-01-article"]
+      },
+      {
+        "s": "Nous étudions la carte ensemble.",
+        "also": ["fr-01-article"]
+      },
+      {
+        "s": "Ils essaient une nouvelle recette.",
+        "also": ["fr-01-article", "fr-03-adjective-position"]
       }
     ],
     "neg": [
@@ -360,6 +396,10 @@
       },
       {
         "s": "Ils ont vendu leur maison.",
+        "near": true
+      },
+      {
+        "s": "Les enfants mangeaient dans le jardin.",
         "near": true
       }
     ]
@@ -385,6 +425,10 @@
       {
         "s": "Est-ce qu'ils viennent ce soir ?",
         "also": ["fr-08-venir","fr-12-demonstrative"]
+      },
+      {
+        "s": "Vous aimez les sentiers côtiers?",
+        "also": ["fr-01-article","fr-04-er-present","fr-07-aimer"]
       }
     ],
     "neg": [
@@ -406,6 +450,10 @@
       },
       {
         "s": "Nous avons réservé une table.",
+        "near": true
+      },
+      {
+        "s": "Vous aimez les sentiers côtiers.",
         "near": true
       }
     ]
@@ -552,7 +600,7 @@
     "pos": [
       {
         "s": "Combien coûte cette chambre ?",
-        "also": ["fr-04-er-present","fr-12-demonstrative"]
+        "also": ["fr-04-er-present","fr-05-question-forms","fr-12-demonstrative"]
       },
       {
         "s": "Le manteau coûte quatre-vingts euros.",
@@ -568,7 +616,7 @@
       },
       {
         "s": "Votre café coûte combien ?",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present","fr-05-question-forms"]
       }
     ],
     "neg": [
@@ -660,7 +708,7 @@
       },
       {
         "s": "Tu prends du riz ou des pâtes ?",
-        "also": ["fr-08-prendre"]
+        "also": ["fr-05-question-forms","fr-08-prendre"]
       }
     ],
     "neg": [
@@ -694,7 +742,7 @@
       },
       {
         "s": "Vous allez souvent à la piscine ?",
-        "also": ["fr-01-article","fr-09-preposition-a"]
+        "also": ["fr-01-article","fr-05-question-forms","fr-09-preposition-a"]
       },
       {
         "s": "Le bus va jusqu'au centre-ville.",
@@ -834,7 +882,7 @@
       },
       {
         "s": "Les enfants aiment prendre des cours de dessin.",
-        "also": ["fr-01-article"]
+        "also": ["fr-01-article", "fr-04-er-present"]
       },
       {
         "s": "Tu veux prendre ce livre.",
@@ -957,7 +1005,7 @@
     "pos": [
       {
         "s": "Ils jouent au basket après l'école.",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present", "fr-01-article"]
       },
       {
         "s": "Je vais au bureau à pied.",
@@ -1007,7 +1055,7 @@
       },
       {
         "s": "Elle passe l'après-midi chez son amie.",
-        "also": ["fr-04-er-present"]
+        "also": ["fr-04-er-present", "fr-01-article"]
       },
       {
         "s": "Le colis est resté chez le gardien.",
@@ -1108,7 +1156,7 @@
       },
       {
         "s": "Tu te lèves à quelle heure ?",
-        "also": ["fr-09-preposition-a"]
+        "also": ["fr-05-question-forms","fr-09-preposition-a"]
       }
     ],
     "neg": [
@@ -1284,7 +1332,7 @@
       },
       {
         "s": "Nous avons vendu l'ancien canapé.",
-        "also": ["fr-02-avoir"]
+        "also": ["fr-02-avoir", "fr-01-article"]
       },
       {
         "s": "Les élèves ont compris la consigne.",
@@ -1561,7 +1609,7 @@
       },
       {
         "s": "Tu lui racontes toute l'histoire ?",
-        "also": []
+        "also": ["fr-05-question-forms", "fr-01-article"]
       },
       {
         "s": "Le serveur lui apporte un verre d'eau.",
@@ -1653,7 +1701,7 @@
       },
       {
         "s": "Vous y allez en métro ?",
-        "also": ["fr-08-aller","fr-09-preposition-en"]
+        "also": ["fr-05-question-forms","fr-08-aller","fr-09-preposition-en"]
       },
       {
         "s": "Il y travaille depuis septembre.",
@@ -1912,7 +1960,7 @@
       },
       {
         "s": "Elle finira ses études l'année prochaine.",
-        "also": []
+        "also": ["fr-01-article"]
       },
       {
         "s": "Nous irons au bord de la mer en août.",
@@ -2113,7 +2161,7 @@
       },
       {
         "s": "Tu veux que je prenne un taxi ?",
-        "also": ["fr-01-article","fr-08-prendre"]
+        "also": ["fr-01-article","fr-05-question-forms","fr-08-prendre"]
       }
     ],
     "neg": [
